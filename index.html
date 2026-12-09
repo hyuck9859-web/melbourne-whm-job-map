@@ -2,432 +2,871 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>멜버른 워홀 잡 지도</title>
-<meta name="claude:search" content="멜버른 시티와 리치먼드 주변에서 한인 워킹홀리데이 메이커가 지원할 만한 한식당, 한인 마트, 이벤트 경기장, 갤러리를 실제 구글 지도 위에 핀으로 보여주는 구직 대시보드. 분야 필터, 검색, 평점·거리 정렬, 장소 상세 서랍, 채용 페이지 링크, 진행 상태 표시가 있고 모든 정보에 구글지도 대조 결과와 출처가 붙어 있다. 잡 보드, 구인 지도, 워홀 가이드.">
+<meta name="description" content="한인 워킹홀리데이 메이커가 멜버른 시티에서 지원할 수 있는 가게와 지금 올라온 공고를 실제 구글 지도 위에 표시한 구직 지도. 2026년 12월 9일 구글지도·호주바다·공식 채용 포털 대조.">
+<meta name="claude:search" content="멜버른 시티 한인 워홀 구직 지도. 실제 구글 지도를 드래그·확대하며 한식당, 포차, 뷰티숍, 경기장, 미술관의 위치와 지금 올라온 구인 공고(호주바다), 공식 채용 포털 현황, 구글 평점·영업시간·전화를 본다. 적합도 정렬, 지금 영업 중 필터, 저장과 진행 상태, 길찾기, 공고 원문 링크, 검증 기록 포함.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@500;800&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE everyday work tool; every fact sourced (see DESIGN.md)
-   IDEA her résumé sheet turned into a job board: crimson, white paper, black rules
-   PICTURE a real Google Map filling the screen with category pins and km rings from Richmond
-   COLOUR paper white, ink, résumé crimson; blue events, amber shops, violet culture
-   TYPE Gothic A1 800 + Noto Sans KR
-   LAYOUT laptop: header+KPIs+tabs, sidebar 380 | map, drawer over map; phone: KPIs, tabs, map, list, bottom sheet */
-:root{color-scheme:light dark;--primary:light-dark(#b3121f,#ff5a63);--ink:light-dark(#151515,#f2efee);--paper:light-dark(#ffffff,#141313);--surface:light-dark(#f6f4f3,#1e1c1c);--rule:light-dark(#d9d4d2,#3a3636);--muted:light-dark(#5e5a59,#b3adab);--kr:light-dark(#b3121f,#ff5a63);--ev:light-dark(#1d5bbf,#6ea4ff);--sh:light-dark(#b25e00,#f2a33a);--cu:light-dark(#6c3aa8,#b48cf0);--pool:light-dark(#1d5bbf,#6ea4ff);--ask:light-dark(#9a5200,#f2a33a);--closed:light-dark(#5e5a59,#b3adab);--focus:#1d5bbf;--shadow:0 2px 10px rgb(0 0 0/.14)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
-a{color:inherit}
-h1,h2,h3{font-family:"Gothic A1","Noto Sans KR",sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1.1;margin:0}
-:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+/* Design tokens: Astryx neutral theme — @astryxdesign/theme-neutral@0.7.21, @astryxdesign/core@0.7.21
+   (MIT, Copyright (c) Meta Platforms, Inc. and affiliates). Map interaction modelled on Google Maps. See DESIGN.md. */
+:root{color-scheme:light;
+--bg:#f1f1f1;--surface:#fff;--muted:#f6f6f6;--hover:#0000000d;--pressed:#0000001a;
+--text:#000;--text-2:#474747;--text-3:#6b6b6b;
+--accent:#1b1b1b;--on-accent:#fff;
+--info:#0074e2;--info-text:#0067ce;--info-soft:#e8f1fd;
+--border:#00000014;--border-2:#d4d4d4;--border-3:#848484;
+--ok:#137333;--bad:#c5221f;
+--b-blue:#b9d7ff;--t-blue:#003978;--b-gray:#e2e2e2;--t-gray:#1b1b1b;--b-red:#ffc4be;--t-red:#76000c;--b-green:#c6ebd0;--t-green:#0b4a1f;--b-yellow:#fae19e;--t-yellow:#4b3900;
+--kr:#c9303a;--ev:#0074e2;--sh:#df843f;--cu:#a24bbf;--hire:#1e8e3e;
+--font:Figtree,"Noto Sans KR",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+--r-in:6px;--r-el:10px;--r-box:12px;--r-full:999px;
+--sh-low:0 1px 2px rgb(0 0 0/6%),0 2px 6px rgb(0 0 0/8%);
+--sh-med:0 2px 4px rgb(0 0 0/6%),0 4px 12px rgb(0 0 0/12%);
+--sh-high:0 4px 6px rgb(0 0 0/10%),0 12px 28px rgb(0 0 0/18%);
+--fast:125ms;--med:300ms;--tap:36px}
+@media (pointer:coarse){:root{--tap:44px}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font:400 15px/1.5 var(--font);color:var(--text);background:var(--bg);display:flex;flex-direction:column;overflow:hidden;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:break-word}
+a{color:var(--info-text)}
 button,select,input{font:inherit;color:inherit}
-.app{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr)}
-header{border-bottom:2px solid var(--ink);padding:14px 20px 0}
-.top{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;justify-content:space-between}
-h1{font-size:28px;color:var(--primary)}
-.by{font-size:13px;color:var(--muted);margin-top:4px}
-.kpis{display:grid;grid-template-columns:repeat(4,auto);gap:4px 28px}
-.kpi b{display:block;font:800 22px/1.1 "Gothic A1",sans-serif;white-space:nowrap}
-.kpi span{font-size:13px;color:var(--muted)}
-nav{display:flex;gap:4px;overflow-x:auto;margin-top:10px;scrollbar-width:none}
-nav a{flex:none;min-height:44px;display:flex;align-items:center;padding:0 14px;text-decoration:none;color:var(--muted);font-weight:500;border-bottom:3px solid transparent}
-nav a:hover{color:var(--ink)}
-nav a[aria-current=page]{color:var(--ink);border-color:var(--primary);font-weight:700}
-.view{min-height:0}
-.view[hidden]{display:none!important}
-#v-map{display:grid;grid-template-columns:380px minmax(0,1fr);height:100%}
-.side{border-right:1px solid var(--rule);display:grid;grid-template-rows:auto auto minmax(0,1fr);min-height:0}
-.find{padding:14px 16px 8px;display:grid;gap:10px}
-#q{min-height:44px;padding:0 14px;border:1.5px solid var(--rule);border-radius:6px;background:var(--paper);font-size:16px}
-#q:focus{border-color:var(--ink)}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{min-height:40px;padding:0 12px;border-radius:999px;border:1.5px solid var(--rule);background:var(--paper);cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:14px;transition:background .15s,border-color .15s}
-.chip:hover{border-color:var(--ink)}
-.chip[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+:focus-visible{outline:2px solid var(--info);outline-offset:2px}
+svg{flex:none}
+[hidden]{display:none!important}
+
+/* app bar */
+.top{flex:none;height:56px;display:flex;align-items:center;gap:16px;padding:0 16px;background:var(--surface);border-bottom:1px solid var(--border);position:relative;z-index:6}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{width:32px;height:32px;border-radius:var(--r-el);background:var(--accent);color:var(--on-accent);display:grid;place-items:center;flex:none}
+.brand h1{font:600 16px/1.2 var(--font);margin:0;white-space:nowrap}
+.brand .by{font-size:12px;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tabs{margin-left:auto;display:flex;gap:2px;padding:3px;background:var(--bg);border-radius:var(--r-box);overflow-x:auto;scrollbar-width:none;flex:none;max-width:100%}
+.tabs::-webkit-scrollbar{display:none}
+.tabs a{display:flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:9px;color:var(--text-2);text-decoration:none;font-weight:500;font-size:14px;white-space:nowrap;transition:background var(--fast),color var(--fast)}
+.tabs a:hover{color:var(--text);background:var(--hover)}
+.tabs a[aria-current=page]{background:var(--surface);color:var(--text);box-shadow:var(--sh-low)}
+.tabs .n{font-size:12px;font-weight:600;background:var(--b-green);color:var(--t-green);border-radius:var(--r-full);padding:0 7px;line-height:18px}
+
+.view{flex:1;min-height:0}
+
+/* ---------- map view ---------- */
+#v-map{display:grid;grid-template-columns:400px 1fr;position:relative;--sheet:0px}
+.panel{grid-column:1;grid-row:1;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;min-height:0;position:relative;z-index:3}
+.grab{display:none}
+.phead{flex:none;padding:12px 16px 0;border-bottom:1px solid var(--border)}
+.search{display:flex;align-items:center;gap:10px;height:44px;padding:0 4px 0 14px;border:1px solid var(--border-2);border-radius:var(--r-full);background:var(--surface);color:var(--text-2);transition:border-color var(--fast),box-shadow var(--fast)}
+.search:focus-within{border-color:var(--info);box-shadow:0 0 0 3px #0074e229}
+.search input{flex:1;min-width:0;border:0;outline:0;background:none;height:100%;font-size:15px;color:var(--text)}
+.search input::-webkit-search-cancel-button{display:none}
+.search input::placeholder{color:var(--text-3)}
+.iconbtn{width:var(--tap);height:var(--tap);border-radius:50%;border:0;background:none;display:grid;place-items:center;color:var(--text-2);cursor:pointer;flex:none;transition:background var(--fast)}
+.iconbtn:hover{background:var(--hover);color:var(--text)}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.sum button{border:1px solid var(--border);background:var(--muted);border-radius:var(--r-el);padding:7px 10px 8px;text-align:left;cursor:pointer;transition:background var(--fast),border-color var(--fast)}
+.sum button:hover{border-color:var(--border-2)}
+.sum b{display:block;font-size:19px;font-weight:600;line-height:1.25}
+.sum span{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text-2)}
+.sum span i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.sum button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.sum button[aria-pressed=true] span{color:#ffffffd0}
+.sortrow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;font-size:13px;color:var(--text-2)}
+.sortrow select{border:1px solid var(--border-2);border-radius:8px;height:30px;padding:0 6px;background:var(--surface);font-size:13px;color:var(--text);cursor:pointer}
+.activef{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:10px}
+.activef:empty{display:none}
+.tag{display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 6px 0 10px;border-radius:var(--r-full);background:var(--info-soft);color:var(--t-blue);border:0;font-size:12px;font-weight:600;cursor:pointer}
+.list{flex:1;overflow:auto;overscroll-behavior:contain}
+.empty{padding:32px 20px;text-align:center;color:var(--text-2);font-size:14px}
+.item{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--border);padding:14px 16px 14px 18px;cursor:pointer;position:relative;transition:background var(--fast)}
+.item:hover{background:#f8f8f8}
+.item.on{background:var(--info-soft)}
+.item.on::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--info)}
+.it1{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.nm{font-weight:600;font-size:15px;line-height:1.35}
+.cd{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:7px;vertical-align:2px}
+.rt{display:flex;align-items:center;flex-wrap:wrap;gap:4px;font-size:13px;color:var(--text-2);margin-top:2px}
+.rt b{color:var(--text);font-weight:500}
+.stars{position:relative;display:inline-block;font-size:12px;letter-spacing:1px;line-height:1;color:#dadce0}
+.stars::before{content:"★★★★★"}
+.stars i{position:absolute;left:0;top:0;overflow:hidden;white-space:nowrap;color:#fbbc04;width:calc(var(--r)/5*100%)}
+.stars i::before{content:"★★★★★"}
+.ad{font-size:13px;color:var(--text-2);margin-top:1px}
+.op{font-size:13px;margin-top:1px;color:var(--text-2)}
+.open{color:var(--ok);font-weight:600}.shut{color:var(--bad);font-weight:600}
+.hr{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.badge{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:var(--r-in);font-size:12px;font-weight:600;white-space:nowrap}
+.badge.g{background:var(--b-green);color:var(--t-green)}
+.badge.b{background:var(--b-blue);color:var(--t-blue)}
+.badge.n{background:var(--b-gray);color:var(--t-gray)}
+.badge.y{background:var(--b-yellow);color:var(--t-yellow)}
+.badge.r{background:var(--b-red);color:var(--t-red)}
+.badge.dot::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.badge.mine{background:var(--accent);color:var(--on-accent)}
+.jl{font-size:13px;color:var(--text);margin-top:6px;display:flex;gap:6px;align-items:baseline}
+.jl small{color:var(--text-3);font-size:12px;white-space:nowrap}
+
+/* detail */
+.detail{flex:1;overflow:auto;overscroll-behavior:contain}
+.dtop{position:sticky;top:0;background:var(--surface);display:flex;align-items:center;gap:4px;padding:6px 8px;border-bottom:1px solid var(--border);z-index:2}
+.dtop .crumb{flex:1;font-size:13px;color:var(--text-2);font-weight:500;padding-left:4px}
+.dhead{padding:16px 20px 4px}
+.dhead h2{font:600 22px/1.3 var(--font);margin:0 0 4px;letter-spacing:-.01em}
+.dhead .rt{font-size:14px}
+.dhead .gc{font-size:14px;color:var(--text-2);margin-top:2px}
+.dhead .op{font-size:14px;margin-top:4px}
+.acts{display:flex;justify-content:space-around;padding:14px 8px 16px;border-bottom:1px solid var(--border)}
+.act{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;font-size:12px;font-weight:500;line-height:1.2;color:var(--info-text);cursor:pointer;text-decoration:none;min-width:58px;padding:0}
+.act i{width:40px;height:40px;border-radius:50%;border:1px solid var(--border-2);display:grid;place-items:center;color:var(--info-text);transition:background var(--fast)}
+.act:hover i{background:var(--info-soft)}
+.act.pri i{background:var(--info);border-color:var(--info);color:#fff}
+.act.pri:hover i{background:var(--info-text)}
+.act[aria-pressed=true] i{background:var(--info-soft);border-color:var(--info)}
+.act.dis{color:var(--text-3);pointer-events:none}.act.dis i{color:var(--text-3);opacity:.5}
+.sec{padding:16px 20px;border-bottom:1px solid var(--border)}
+.sec h3{font:600 15px/1.3 var(--font);margin:0 0 4px;display:flex;align-items:center;gap:8px}
+.sec h3 svg{color:var(--text-2)}
+.sec p{margin:6px 0 0;font-size:14px;color:var(--text-2)}
+.job{border:1px solid var(--border-2);border-radius:var(--r-box);padding:12px 14px;margin-top:12px;background:var(--surface)}
+.job.old{opacity:.6}
+.job .jt{font-weight:600;font-size:15px;line-height:1.35}
+.job .jm{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px}
+.kv{display:grid;grid-template-columns:44px 1fr;gap:5px 10px;font-size:13px;margin:0}
+.kv dt{color:var(--text-3)}.kv dd{margin:0}
+.why{font-size:13px;color:var(--text);margin:10px 0 0;padding:8px 10px;border-radius:8px;background:var(--muted)}
+.note{font-size:12px;color:var(--text-3);margin:8px 0 0}
+.jf{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;font-size:12px;color:var(--text-3)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:var(--tap);padding:0 14px;border-radius:var(--r-el);border:1px solid var(--border-2);background:var(--surface);font-weight:500;font-size:14px;color:var(--text);text-decoration:none;cursor:pointer;white-space:nowrap;transition:background var(--fast)}
+.btn:hover{background:var(--muted)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.pri:hover{background:#333}
+.btn.sm{height:32px;padding:0 10px;font-size:13px}
+.portal{margin-top:12px;padding:12px 14px;border-radius:var(--r-box);background:var(--muted)}
+.portal b{display:block;font-size:14px}
+.portal p{margin:4px 0 10px;font-size:13px}
+.rows{padding:6px 0;border-bottom:1px solid var(--border)}
+.row{display:flex;gap:16px;padding:9px 20px;align-items:flex-start;font-size:14px}
+.row>svg{color:var(--info-text);margin-top:1px}
+.row .rv{flex:1;min-width:0}
+.row a{color:var(--text);text-decoration:none}
+.row a:hover{text-decoration:underline}
+.row .sub{display:block;font-size:12px;color:var(--text-3)}
+.row .mini{border:0;background:none;color:var(--info-text);font-size:13px;font-weight:500;cursor:pointer;padding:0;margin-left:6px}
+.wk{border-collapse:collapse;font-size:13px;margin-top:6px}
+.wk td{padding:2px 16px 2px 0;vertical-align:top}
+.wk tr.today td{font-weight:600}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.seg button{height:32px;padding:0 12px;border-radius:var(--r-full);border:1px solid var(--border-2);background:var(--surface);font-size:13px;font-weight:500;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.foot{padding:14px 20px 28px;font-size:12px;color:var(--text-3)}
+.foot a{color:var(--text-2)}
+
+/* map */
+.mapwrap{grid-column:2;grid-row:1;position:relative;isolation:isolate;z-index:1;overflow:hidden;background:#e5e3df;touch-action:none;outline:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.mapwrap.drag{cursor:grabbing}
+.mapwrap:focus-visible{box-shadow:inset 0 0 0 3px var(--info)}
+.frames,.pins{position:absolute;inset:0}
+.frames iframe{position:absolute;left:0;top:0;border:0;pointer-events:none;transform-origin:50% 50%;opacity:0;transition:opacity .25s ease}
+.frames iframe.ready{opacity:1}
+.pin{position:absolute;left:0;top:0;width:28px;height:38px;padding:0;border:0;background:none;cursor:pointer;will-change:transform}
+.pin svg{display:block;filter:drop-shadow(0 1px 1.5px rgb(0 0 0/.4));transform-origin:50% 100%;transition:transform var(--fast)}
+.pin .hb{position:absolute;top:-3px;right:-4px;width:13px;height:13px;border-radius:50%;background:var(--hire);border:2px solid #fff;box-shadow:0 0 0 1px rgb(0 0 0/.15)}
+.pin .lb{position:absolute;left:28px;top:5px;white-space:nowrap;font-size:12px;font-weight:600;line-height:1.2;color:#1b1b1b;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff,0 0 4px #fff;pointer-events:none;display:none}
+.pins.showlb .pin .lb,.pin:hover .lb,.pin.on .lb,.pin.hl .lb{display:block}
+.pin:hover svg,.pin.hl svg{transform:scale(1.15)}
+.pin.on{z-index:5}.pin.on svg{transform:scale(1.32)}
+.pin.on .lb{left:32px;top:2px;font-size:13px}
+.home{position:absolute;left:0;top:0;display:flex;align-items:center;gap:6px;pointer-events:none}
+.home i{width:24px;height:24px;border-radius:7px;background:var(--accent);color:#fff;display:grid;place-items:center;box-shadow:0 1px 3px rgb(0 0 0/.4)}
+.home span{font-size:12px;font-weight:600;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff,0 0 4px #fff}
+.chips{position:absolute;top:12px;left:12px;right:12px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;pointer-events:none;padding:2px;z-index:2}
+.chips::-webkit-scrollbar{display:none}
+.chip{pointer-events:auto;flex:none;height:34px;padding:0 14px;border-radius:var(--r-full);border:0;background:var(--surface);box-shadow:var(--sh-med);font-size:14px;font-weight:500;display:inline-flex;align-items:center;gap:8px;cursor:pointer;transition:background var(--fast)}
+.chip:hover{background:#f3f3f3}
 .chip i{width:10px;height:10px;border-radius:50%}
-.chip small{font-size:13px;opacity:.7}
-.sortbar{display:flex;justify-content:space-between;align-items:center;padding:4px 16px 8px;font-size:13px;color:var(--muted);border-bottom:1px solid var(--rule)}
-.sortbar select{min-height:36px;border:1.5px solid var(--rule);border-radius:6px;background:var(--paper);padding:0 6px;font-size:13px}
-.list{overflow-y:auto;min-height:0}
-.row{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:4px 10px;width:100%;text-align:left;padding:12px 16px;border:0;border-bottom:1px solid var(--rule);background:var(--paper);cursor:pointer;box-shadow:inset 0 0 0 transparent;transition:background .15s}
-.row:hover{background:var(--surface)}
-.row.on{background:var(--surface);box-shadow:inset 4px 0 0 var(--primary)}
-.row i{width:12px;height:12px;border-radius:50%;margin-top:6px}
-.row b{font-weight:700;display:block}
-.row .s{font-size:13px;color:var(--muted)}
-.row .r{text-align:right;font-size:13px;white-space:nowrap}
-.row .r em{display:block;font-style:normal;color:var(--muted)}
-.pill{display:inline-block;font-size:13px;font-weight:700;padding:1px 9px;border-radius:999px;margin-top:4px}
-.pill.pool{background:color-mix(in srgb,var(--pool) 14%,transparent);color:var(--pool)}
-.pill.ask{background:color-mix(in srgb,var(--ask) 16%,transparent);color:var(--ask)}
-.pill.closed{background:color-mix(in srgb,var(--closed) 16%,transparent);color:var(--closed)}
-.empty{padding:28px 16px;color:var(--muted);text-align:center}
-.empty button{margin-top:8px}
-.map{position:relative;overflow:hidden;background:var(--surface)}
-#gmap{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
-.map.detail #gmap{pointer-events:auto}
-.map.detail .layer,.map.detail .legend{display:none}
-.map.detail .mctl{top:auto;bottom:28px;left:12px}
-.layer{position:absolute;inset:0;pointer-events:none}
-.layer svg{position:absolute;inset:0;width:100%;height:100%}
-.pin{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border:0;background:none;padding:0;pointer-events:auto;cursor:pointer;display:grid;place-items:center}
-.pin i{width:18px;height:18px;border-radius:50%;border:2.5px solid #fff;box-shadow:0 1px 4px rgb(0 0 0/.45);transition:transform .15s}
-.pin:hover i{transform:scale(1.25)}
-.pin.on{z-index:3}
-.pin.on i{transform:scale(1.45);border-color:#151515}
-.pin.dim{opacity:.22}
-.plabel{position:absolute;transform:translate(-50%,-150%);background:#151515;color:#fff;font-size:13px;font-weight:700;padding:3px 9px;border-radius:6px;white-space:nowrap;pointer-events:none;z-index:4}
-.mctl{position:absolute;top:12px;left:12px;display:flex;flex-wrap:wrap;gap:6px;z-index:5;max-width:calc(100% - 24px)}
-.mctl button,.mbtn{min-height:40px;padding:0 12px;border-radius:6px;border:1.5px solid var(--ink);background:#fff;color:#151515;font-size:14px;font-weight:500;cursor:pointer;box-shadow:var(--shadow)}
-.mctl button[aria-pressed=true]{background:#151515;color:#fff}
-.legend{position:absolute;left:12px;bottom:28px;background:#fff;color:#151515;border-radius:10px;padding:8px 12px;font-size:13px;box-shadow:var(--shadow);display:grid;gap:2px;z-index:5}
-.legend span{display:flex;align-items:center;gap:6px}
-.legend i{width:10px;height:10px;border-radius:50%}
-.hint{position:absolute;right:12px;bottom:28px;background:#fff;color:#151515;border-radius:10px;padding:6px 10px;font-size:13px;box-shadow:var(--shadow);max-width:260px;z-index:5}
-.nomap{position:absolute;top:60px;left:12px;right:12px;background:#fff7e6;color:#5a3500;border:1.5px solid #e0b060;border-radius:10px;padding:10px 12px;font-size:14px;z-index:5}
-.drawer{position:absolute;top:12px;right:12px;bottom:12px;width:380px;max-width:calc(100% - 24px);background:var(--paper);border:1.5px solid var(--ink);border-radius:10px;box-shadow:var(--shadow);overflow-y:auto;padding:16px;z-index:6;transform:translateX(0);transition:transform .22s cubic-bezier(.2,.8,.2,1)}
-.drawer[hidden]{display:block;transform:translateX(calc(100% + 24px));visibility:hidden}
-.dh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
-.dh h2{font-size:20px}
-.x{width:44px;height:44px;flex:none;border:1.5px solid var(--rule);border-radius:6px;background:var(--paper);cursor:pointer;display:grid;place-items:center}
-.x:hover{border-color:var(--ink)}
-.cat{font-size:13px;font-weight:700}
-.rate{font-size:14px;margin-top:6px;white-space:nowrap}
-.fit{margin:10px 0;font-size:15px;background:var(--surface);border-radius:6px;padding:10px 12px}
-dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 12px;margin:0;font-size:15px}
-dt{color:var(--muted)}
-dd{margin:0;overflow-wrap:anywhere}
-.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
-.btn{min-height:44px;padding:0 12px;border-radius:6px;border:1.5px solid var(--ink);background:var(--paper);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;font-size:14px;font-weight:500;text-align:center;transition:background .15s}
-.btn:hover{background:var(--surface)}
-.btn.pri{background:var(--primary);border-color:var(--primary);color:#fff;grid-column:1/-1}
-.btn.pri:hover{filter:brightness(.93)}
-.btn svg{width:14px;height:14px;flex:none}
-.mark{margin-top:12px;display:grid;gap:4px;font-size:13px;color:var(--muted)}
-.mark select{min-height:44px;border:1.5px solid var(--rule);border-radius:6px;background:var(--paper);padding:0 8px;font-size:15px;color:var(--ink)}
-.src{font-size:13px;color:var(--muted);margin-top:12px;border-top:1px solid var(--rule);padding-top:10px}
-.page{overflow-y:auto;height:100%;padding:28px max(20px,4vw) 48px}
-.page>*{max-width:1180px;margin-inline:auto}
-.page h2{font-size:26px;margin-bottom:6px}
-.lead{color:var(--muted);margin:0 0 20px;max-width:70ch}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
-.card{border:1.5px solid var(--rule);border-radius:10px;padding:16px;display:grid;gap:8px;align-content:start}
-.card h3{font-size:19px}
-.card p{margin:0;font-size:15px}
-.card .why{color:var(--muted);font-size:14px}
-.card .btn{justify-self:start}
-.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-bottom:32px}
-.fact{background:var(--surface);border-radius:10px;padding:16px}
-.fact b{display:block;font:800 30px/1.1 "Gothic A1",sans-serif;white-space:nowrap}
-.fact p{margin:6px 0 0;font-size:15px}
-.tl{list-style:none;margin:0;padding:0}
-.tl li{display:grid;grid-template-columns:9em minmax(0,1fr);gap:16px;padding:12px 0;border-bottom:1px solid var(--rule)}
-.tl .d{font:800 16px "Gothic A1",sans-serif;white-space:nowrap}
-.tl .u{display:inline-block;font-size:13px;font-weight:700;color:var(--ask)}
-.boards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
-.boards a{display:grid;gap:2px;border:1.5px solid var(--rule);border-radius:10px;padding:14px 16px;text-decoration:none;transition:border-color .15s}
-.boards a:hover{border-color:var(--ink)}
-.boards span{font-size:14px;color:var(--muted)}
-.scroll{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:14px}
-th,td{text-align:left;padding:8px;border-bottom:1px solid var(--rule);vertical-align:top}
-th{font-weight:700;border-bottom:2px solid var(--ink)}
-td.ok{color:var(--pool);font-weight:700;white-space:nowrap}
-td.no{color:var(--primary);font-weight:700;white-space:nowrap}
-h3.sec{font-size:19px;margin:28px 0 10px}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 18px;border-radius:999px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
-.toast.show{opacity:1}
-@media(max-width:1100px){.kpis{grid-template-columns:repeat(2,auto)}}
-@media(max-width:980px){.app{height:auto;display:block}#v-map{display:flex;flex-direction:column-reverse;height:auto}.side{border-right:0}.list{max-height:none;overflow:visible}.map{height:58vh;min-height:360px}.page{height:auto}.drawer{position:fixed;top:auto;left:0;right:0;bottom:0;width:auto;max-width:none;max-height:72vh;border-radius:14px 14px 0 0;border-width:1.5px 0 0}.drawer[hidden]{transform:translateY(100%)}}
-@media(max-width:600px){header{padding:12px 16px 0}h1{font-size:24px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:8px 16px}.kpi b{font-size:19px}.legend{display:none}.hint{left:12px;right:auto;bottom:12px;max-width:calc(100% - 24px)}.tl li{grid-template-columns:minmax(0,1fr);gap:2px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--rule)}.stack td{border:0;padding:2px 0}.stack td::before{content:attr(data-l) " · ";color:var(--muted)}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.chip[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
+.ctl{position:absolute;right:12px;bottom:32px;display:flex;flex-direction:column;gap:8px;align-items:flex-end;z-index:2}
+.cb{width:40px;height:40px;border-radius:var(--r-el);background:var(--surface);border:0;box-shadow:var(--sh-med);display:grid;place-items:center;color:var(--text);cursor:pointer}
+.cb:hover{background:#f3f3f3}
+.zoom{display:flex;flex-direction:column;background:var(--surface);border-radius:var(--r-el);box-shadow:var(--sh-med);overflow:hidden}
+.zoom button{width:40px;height:40px;border:0;background:none;display:grid;place-items:center;cursor:pointer;color:var(--text)}
+.zoom button:hover{background:#f3f3f3}
+.zoom button+button{border-top:1px solid var(--border)}
+.legend{position:absolute;left:12px;bottom:12px;background:#fffffff0;border-radius:var(--r-el);box-shadow:var(--sh-low);padding:6px 10px;font-size:12px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;color:var(--text-2);max-width:calc(100% - 90px);z-index:2}
+.legend span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.legend i{width:9px;height:9px;border-radius:50%}
+.legend .lh{width:11px;height:11px;border:2px solid #fff;background:var(--hire);box-shadow:0 0 0 1px rgb(0 0 0/.2)}
+.attr{position:absolute;right:0;bottom:0;font-size:11px;background:#ffffffd9;padding:2px 8px;border-top-left-radius:6px;color:#444;z-index:2;white-space:nowrap}
+.attr a{color:#444}
+.loadbar{position:absolute;top:0;left:0;height:3px;width:0;background:var(--info);opacity:0;z-index:3;transition:width 1.4s cubic-bezier(.2,.7,.3,1),opacity .3s}
+.loadbar.on{opacity:1;width:85%}
+.maphint{position:absolute;left:50%;top:58px;transform:translateX(-50%);background:#1b1b1be6;color:#fff;font-size:13px;padding:7px 14px;border-radius:var(--r-full);pointer-events:none;opacity:0;transition:opacity .4s;z-index:3;white-space:nowrap}
+.maphint.show{opacity:1}
+.nomap{position:absolute;inset:0;display:grid;place-items:center;background:#ececec;padding:24px;z-index:4;text-align:center}
+.nomap div{max-width:380px;background:var(--surface);border-radius:var(--r-box);box-shadow:var(--sh-med);padding:20px 22px}
+.nomap b{display:block;font-size:16px;margin-bottom:6px}
+.nomap p{margin:0 0 14px;font-size:14px;color:var(--text-2)}
+
+/* ---------- pages ---------- */
+.page{overflow:auto}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 24px 72px}
+.page h2{font:600 26px/1.25 var(--font);margin:0 0 6px;letter-spacing:-.01em}
+.page h3.h{font:600 18px/1.3 var(--font);margin:36px 0 4px}
+.lead{color:var(--text-2);margin:0 0 18px;max-width:76ch}
+.card{background:var(--surface);border-radius:var(--r-box);box-shadow:var(--sh-low)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0 22px}
+.kpi{padding:14px 16px}
+.kpi span{display:block;font-size:13px;color:var(--text-2)}
+.kpi b{display:block;font-size:24px;font-weight:600;line-height:1.3}
+.kpi small{font-size:12px;color:var(--text-3)}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:14px}
+.bar .chip{box-shadow:none;border:1px solid var(--border-2);height:32px;font-size:13px}
+.bar .chip[aria-pressed=true]{border-color:var(--accent)}
+.bar .sp{flex:1}
+.bar select{border:1px solid var(--border-2);border-radius:8px;height:32px;padding:0 8px;background:var(--surface);font-size:13px}
+.jgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+.jc{padding:16px 18px;display:flex;flex-direction:column}
+.jc .emp{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:var(--text-2)}
+.jc .jt{font:600 17px/1.35 var(--font);margin:6px 0 8px}
+.jc .kv{grid-template-columns:44px 1fr}
+.jc .jf{margin-top:auto;padding-top:14px}
+.jc.old{opacity:.6}
+.tablecard{overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{background:var(--muted);text-align:left;font-weight:600;font-size:13px;color:var(--text-2);padding:10px 12px;white-space:nowrap}
+td{padding:10px 12px;border-top:1px solid var(--border);vertical-align:top}
+td a{word-break:break-all}
+.boards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.boards a{display:block;padding:14px 16px;text-decoration:none;color:var(--text);transition:box-shadow var(--fast)}
+.boards a:hover{box-shadow:var(--sh-med)}
+.boards b{display:flex;align-items:center;gap:6px;font-size:15px}
+.boards span{display:block;font-size:13px;color:var(--text-2);margin-top:2px}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.rc{padding:18px;display:flex;flex-direction:column;gap:8px}
+.rc h3{font:600 17px/1.3 var(--font);margin:0;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.rc p{margin:0;font-size:14px;color:var(--text-2)}
+.rc .w{color:var(--text)}
+.rc .ft{margin-top:auto;padding-top:8px;display:flex;gap:8px;flex-wrap:wrap}
+.facts{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.fact{padding:18px}
+.fact span{font-size:13px;color:var(--text-2)}
+.fact b{display:block;font-size:22px;font-weight:600;margin:2px 0 6px}
+.fact p{margin:0;font-size:14px;color:var(--text-2)}
+.tl{list-style:none;margin:0;padding:6px 0}
+.tl li{display:grid;grid-template-columns:110px 1fr;gap:14px;padding:12px 18px;border-top:1px solid var(--border);font-size:14px}
+.tl li:first-child{border-top:0}
+.tl .d{font-weight:600}
+.tl .u{display:inline-block;font-size:12px;color:var(--text-3);margin-left:6px}
+.method{margin:0;padding:16px 18px 16px 36px;font-size:14px;color:var(--text-2)}
+.method li{margin:4px 0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#1b1b1b;color:#fff;padding:10px 16px;border-radius:var(--r-el);font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50;box-shadow:var(--sh-high)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- responsive ---------- */
+@media (max-width:1100px){#v-map{grid-template-columns:360px 1fr}.kpis{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:820px){
+  .top{gap:10px;padding:0 10px 0 12px}
+  .brand .by{display:none}
+  .brand h1{font-size:15px}
+  .tabs a{padding:0 10px;font-size:13px}
+  .tabs .lg{display:none}
+  #v-map{display:block}
+  .mapwrap{position:absolute;inset:0}
+  .panel{position:absolute;left:0;right:0;bottom:0;height:var(--sheet);border-right:0;border-radius:16px 16px 0 0;box-shadow:var(--sh-high);transition:height .28s cubic-bezier(.2,.8,.2,1)}
+  .panel.dragging{transition:none}
+  .grab{display:flex;justify-content:center;padding:8px 0 4px;touch-action:none;cursor:grab;flex:none}
+  .grab i{width:36px;height:4px;border-radius:2px;background:#c4c4c4}
+  .phead{padding-top:2px}
+  .ctl{bottom:calc(var(--sheet) + 12px)}
+  .legend{display:none}
+  .attr{bottom:var(--sheet)}
+  .chips{right:12px}
+  .maphint{top:54px}
+  .wrap{padding:20px 16px 64px}
+  .facts{grid-template-columns:1fr}
+  .jgrid,.rgrid{grid-template-columns:1fr}
+  .tl li{grid-template-columns:1fr;gap:2px}
+  table.stack thead{display:none}
+  table.stack tr{display:block;border-top:1px solid var(--border);padding:8px 0}
+  table.stack td{display:grid;grid-template-columns:96px 1fr;gap:8px;border:0;padding:4px 14px}
+  table.stack td::before{content:attr(data-l);color:var(--text-3);font-size:12px;font-weight:600}
+}
+@media (max-width:560px){.brand>div{display:none}.top{gap:8px}}
+@media (max-width:420px){.kpis{grid-template-columns:1fr 1fr}.kpi b{font-size:20px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
-<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<div class="app">
-<header>
-  <div class="top">
-    <div>
-      <h1>멜버른 워홀 잡 지도</h1>
-      <div class="by">이벤트·게스트 응대 5년 · 아트디렉터 · RSA 보유 이력 기준 · 2026년 12월 9일 구글지도·공식 출처 대조</div>
+<header class="top">
+  <div class="brand">
+    <span class="logo" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span>
+    <div style="min-width:0">
+      <h1>멜버른 <span class="lg">워홀 </span>잡 지도</h1>
+      <div class="by">이벤트·게스트 응대 5년 · 아트디렉터 · RSA 이력 기준 · 2026.12.9 확인</div>
     </div>
-    <div class="kpis" id="kpis"></div>
   </div>
-  <nav aria-label="화면">
-    <a href="#map">지도</a><a href="#roles">직무 매칭</a><a href="#rules">일정·규정</a><a href="#boards">잡 보드</a><a href="#sources">검증 기록</a>
+  <nav class="tabs" aria-label="화면">
+    <a href="#map">지도</a>
+    <a href="#jobs">지금 공고 <span class="n" id="jobsN"></span></a>
+    <a href="#roles">직무<span class="lg"> 매칭</span></a>
+    <a href="#rules"><span class="lg">일정·</span>규정</a>
+    <a href="#sources">검증<span class="lg"> 기록</span></a>
   </nav>
 </header>
 
 <main class="view" id="v-map">
-  <aside class="side" aria-label="장소 목록">
-    <div class="find">
-      <input id="q" type="search" placeholder="이름·주소·업종으로 검색" aria-label="장소 검색">
-      <div class="chips" id="chips" role="group" aria-label="분야 필터"></div>
-    </div>
-    <div class="sortbar"><span id="count" aria-live="polite"></span>
-      <label>정렬 <select id="sort"><option value="d">리치먼드역에서 가까운 순</option><option value="r">구글 평점 순</option><option value="n">리뷰 많은 순</option></select></label></div>
-    <div class="list" id="list"></div>
-  </aside>
-  <section class="map" id="mapbox" aria-label="지도">
-    <iframe id="gmap" title="구글 지도" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
-    <div class="layer" id="layer"><svg id="rings" aria-hidden="true"></svg></div>
-    <div class="mctl" id="mctl">
-      <button id="zAll" aria-pressed="true">전체 보기</button>
-      <button id="zCbd" aria-pressed="false">시티 확대</button>
-      <button id="back" hidden>← 전체 지도로</button>
+  <section class="mapwrap" id="map" tabindex="0" aria-label="구글 지도. 드래그로 이동, 휠·두 손가락·더블클릭으로 확대, 방향키로 이동, +와 −로 확대 축소">
+    <div class="frames" id="frames"></div>
+    <div class="pins" id="pins"></div>
+    <div class="loadbar" id="loadbar"></div>
+    <div class="chips" id="chips" role="toolbar" aria-label="업종 필터"></div>
+    <div class="ctl">
+      <button class="cb" id="fitAll" title="표시된 장소 전체 보기" aria-label="표시된 장소 전체 보기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      <button class="cb" id="goHome" title="리치먼드역으로" aria-label="리치먼드역으로 이동"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="3" width="14" height="13" rx="3"/><path d="M5 10h14M9 19l-2 2M15 19l2 2M9 13h.01M15 13h.01"/></svg></button>
+      <div class="zoom"><button id="zin" aria-label="확대"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><button id="zout" aria-label="축소"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"/></svg></button></div>
     </div>
     <div class="legend" id="legend"></div>
-    <div class="hint" id="hint">핀을 누르면 상세 정보가 열립니다. 지도를 직접 움직이려면 상세에서 '지도에서 자세히'.</div>
-    <aside class="drawer" id="drawer" hidden aria-label="장소 상세"></aside>
+    <div class="attr">지도 데이터 ©2026 Google · <a id="gmLink" href="https://www.google.com/maps" target="_blank" rel="noopener">Google 지도에서 열기</a></div>
+    <div class="maphint" id="maphint">드래그로 이동 · 휠이나 두 손가락으로 확대</div>
+    <div class="nomap" id="nomap" hidden><div><b>이 미리보기에서는 구글 지도를 불러올 수 없습니다</b><p>미리보기 화면이 외부 지도를 차단합니다. 같은 앱을 GitHub Pages에서 열면 드래그되는 구글 지도가 보입니다. 목록과 상세 정보는 여기서도 모두 볼 수 있습니다.</p><a class="btn pri" href="https://hyuck9859-web.github.io/melbourne-whm-job-map/" target="_blank" rel="noopener">지도 버전 열기</a></div></div>
+  </section>
+  <section class="panel" id="panel" aria-label="장소 목록">
+    <div class="grab" id="grab" aria-hidden="true"><i></i></div>
+    <div class="phead">
+      <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="가게·주소·직무 검색 (예: 홀, 리셉션)" aria-label="가게, 주소, 직무 검색" autocomplete="off"><button class="iconbtn" id="qx" type="button" aria-label="검색어 지우기" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></label>
+      <div class="sum" id="sum"></div>
+      <div class="sortrow"><span id="count" aria-live="polite"></span><label>정렬 <select id="sort" aria-label="정렬"><option value="fit">추천순 (구인·적합도)</option><option value="new">최신 공고순</option><option value="dist">리치먼드역에서 가까운 순</option><option value="rating">구글 평점순</option></select></label></div>
+      <div class="activef" id="activef"></div>
+    </div>
+    <div class="list" id="list" role="list" aria-label="장소"></div>
+    <div class="detail" id="detail" hidden aria-label="장소 상세"></div>
   </section>
 </main>
 
-<main class="view page" id="v-roles" hidden>
-  <div>
-    <h2>이력서로 노릴 수 있는 잡</h2>
-    <p class="lead">경력과 맞는 순서입니다. 2월 도착이면 1월 호주오픈은 끝난 뒤라 3–4월 축제·AFL 시즌 인력 모집이 첫 기회입니다. 각 카드의 버튼을 누르면 해당 장소만 지도에 표시됩니다.</p>
-    <div class="cards" id="roleCards"></div>
-  </div>
-</main>
-
-<main class="view page" id="v-rules" hidden>
-  <div>
-    <h2>도착 전에 알아둘 숫자와 규칙</h2>
-    <p class="lead">공식 기관 페이지 기준입니다. 비자 조건은 출국 전 Home Affairs 원문을 한 번 더 확인하세요.</p>
-    <div class="facts">
-      <div class="fact"><b>$33.05 / 시간</b><p>2026년 7월 1일부터 국가 최저임금 캐주얼 시급($26.44 + 캐주얼 가산 25%). 업종 어워드가 적용되면 그 기준이 우선합니다. <a href="https://www.fairwork.gov.au/newsroom/media-releases/2026-media-releases/july-2026/20260701-minimum-wage-increase-media-release" target="_blank" rel="noopener">Fair Work</a></p></div>
-      <div class="fact"><b>RSA 브리징</b><p>타주 RSA는 무료 온라인 'RSA Refresher'(약 90분)로 빅토리아 인정. 조건: 승인 과정, 3년 이내 이수, 온라인 이수라면 당시 타주·해외 거주. 처리 약 10영업일. 미보유 시 첫 주류 서빙 후 1개월 내 이수. <a href="https://www.vic.gov.au/rsa-training" target="_blank" rel="noopener">vic.gov.au</a></p></div>
-      <div class="fact"><b>한 고용주 6개월</b><p>워홀 비자 조건 8547: 같은 고용주 밑에서 최대 6개월. 예외와 연장 허가 신청이 있으니 장기 근무 제안을 받으면 확인하세요. <a href="https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/work-holiday-417/6-month-work-limitation" target="_blank" rel="noopener">Home Affairs</a></p></div>
-    </div>
-    <h2>2027년 상반기 채용 타이밍</h2>
-    <p class="lead">공식 발표가 없는 일정은 그렇게 표시했습니다.</p>
-    <ul class="tl">
-      <li><span class="d">지금 바로</span><span>MCG 캐주얼 이벤트 스태프는 공식 페이지 기준 "보통 1년에 한두 번" 모집. 채용 포털에서 잡 알림 등록. <span class="u">mcg.org.au</span></span></li>
-      <li><span class="d">1월 10–31일</span><span>호주오픈 2027 (멜버른 파크). 도착 전이라 지원 대상은 아님. <span class="u">ausopen.com 공식</span></span></li>
-      <li><span class="d">2월</span><span>도착. TFN·은행 계좌·RSA 브리징 신청을 먼저. 한식당은 이력서 직접 방문 드롭이 빠릅니다.</span></li>
-      <li><span class="d">~4월 11일</span><span>NGV 트리엔날레 2026 전시 기간(2026.12.13–2027.4.11). <span class="u">ngv.vic.gov.au 공식</span></span></li>
-      <li><span class="d">3–4월</span><span>코미디 페스티벌(비공식 출처 3.24–4.18, 공식 미발표), F1 그랑프리·AFL 개막(2027 일정 공식 미발표). <span class="u">일정 미확정</span></span></li>
-    </ul>
-  </div>
-</main>
-
-<main class="view page" id="v-boards" hidden>
-  <div>
-    <h2>실시간 공고는 여기서</h2>
-    <p class="lead">지도는 '어디에 문을 두드릴지'를 보여주고, 지금 열린 공고는 계속 바뀝니다. 매주 이 보드들을 확인하세요.</p>
+<main class="view page" id="v-jobs" hidden>
+  <div class="wrap">
+    <h2>지금 올라온 공고</h2>
+    <p class="lead">2026년 12월 9일, 멜번 한인 커뮤니티 <a href="https://hojubada.com/jobs/area/melbourne-cbd" target="_blank" rel="noopener">호주바다</a>의 시티 구인글과 경기장·리조트·미술관의 공식 채용 포털을 직접 확인한 결과입니다. 손님을 응대하는 직무만 골랐고, 가게는 모두 구글지도에서 위치를 대조했습니다. 2월 도착 때는 대부분 마감됐을 수 있으니 <b>어떤 가게가 어떤 조건으로 뽑는지</b> 보는 자료로 쓰고, 도착 후 같은 게시판에서 새 공고를 확인하세요.</p>
+    <div class="kpis" id="jobKpis"></div>
+    <div class="bar" id="jobBar"></div>
+    <div class="jgrid" id="jobGrid"></div>
+    <h3 class="h">공식 채용 포털 (12/9 확인)</h3>
+    <p class="lead">경기장·리조트·미술관은 자체 포털로만 뽑습니다. 지금은 손님 응대 캐주얼 공고가 없어서, 잡 알림을 등록해 두는 것이 가장 확실합니다.</p>
+    <div class="card tablecard"><table class="stack"><thead><tr><th>기관</th><th>12/9 확인 결과</th><th>다음 행동</th><th>포털</th></tr></thead><tbody id="portalRows"></tbody></table></div>
+    <h3 class="h">도착 후 매주 확인할 곳</h3>
+    <p class="lead">위 공고는 스냅샷입니다. 새 공고는 아래 게시판에 올라옵니다.</p>
     <div class="boards" id="boardList"></div>
   </div>
 </main>
 
-<main class="view page" id="v-sources" hidden>
-  <div>
-    <h2>검증 기록</h2>
-    <p class="lead">2026년 12월 9일, 모든 장소를 구글지도에서 직접 검색해 멜버른시 공식 가이드·각 기관 공식 페이지와 대조했습니다. 좌표와 평점은 구글지도 기준입니다.</p>
-    <h3 class="sec">구글지도 대조표</h3>
-    <div class="scroll"><table class="stack"><thead><tr><th>장소</th><th>구글지도 주소</th><th>구글 전화</th><th>평점</th><th>대조 결과</th></tr></thead><tbody id="gTable"></tbody></table></div>
-    <h3 class="sec">제외하거나 보류한 정보</h3>
-    <div class="scroll"><table class="stack"><thead><tr><th>항목</th><th>사유</th></tr></thead><tbody>
-      <tr><td>Paik's Noodle CBD (470 Little Lonsdale St)</td><td>멜버른시 가이드에는 있으나 구글지도에 '영구 폐업' 표시. 목록에서 제외</td></tr>
-      <tr><td>Miga Korean Jeongsik, HongDae</td><td>Indeed 공고 스니펫에서만 확인. 공식 출처로 대조하지 못해 제외</td></tr>
-      <tr><td>Arts Centre Melbourne 이벤트 어텐던트</td><td>공고 링크 404(마감). 제외</td></tr>
-      <tr><td>ACMI·State Library·Museums Victoria 채용 페이지</td><td>404/403으로 열리지 않음. ACMI는 위치만 표시</td></tr>
-      <tr><td>Marvel Stadium 자체 채용</td><td>공식 페이지에 "Applications are currently closed"(2023년 게시)</td></tr>
-      <tr><td>Hwaro 홀 스태프 공고</td><td>2022년 게시로 오래됨. 현재 채용 여부는 직접 문의</td></tr>
-      <tr><td>영업시간</td><td>시 가이드와 구글지도가 다른 곳이 있어(예: BBQ King) 표시하지 않음. 구글지도 상세에서 확인</td></tr>
-    </tbody></table></div>
-    <h3 class="sec">출처 목록</h3>
-    <div class="scroll"><table class="stack"><thead><tr><th>출처</th><th>확인한 내용</th></tr></thead><tbody id="srcTable"></tbody></table></div>
-    <p class="lead" style="margin-top:20px">채용 여부는 바뀝니다. 지원 전 각 링크에서 최신 정보를 확인하세요. 진행 상태 표시는 이 브라우저에만 저장됩니다.</p>
+<main class="view page" id="v-roles" hidden>
+  <div class="wrap">
+    <h2>이력서로 노릴 수 있는 잡</h2>
+    <p class="lead">이벤트 현장 운영·게스트 응대 5년, 아트디렉터, RSA 보유 이력과 맞는 순서입니다. 카드마다 12/9에 올라와 있던 공고 수를 붙였습니다. 버튼을 누르면 해당 장소만 지도에 표시됩니다.</p>
+    <div class="rgrid" id="roleCards"></div>
   </div>
 </main>
-</div>
-<div class="toast" id="toast" role="status"></div>
+
+<main class="view page" id="v-rules" hidden>
+  <div class="wrap">
+    <h2>도착 전에 알아둘 숫자와 규칙</h2>
+    <p class="lead">공식 기관 페이지 기준입니다. 비자 조건은 출국 전 Home Affairs 원문을 한 번 더 확인하세요.</p>
+    <div class="facts">
+      <div class="fact card"><span>캐주얼 최저시급 (2026.7.1부터)</span><b>$33.05</b><p>국가 최저시급 $26.44에 캐주얼 가산 25%. 업종 어워드가 적용되면 그 기준이 우선합니다. <a href="https://www.fairwork.gov.au/newsroom/media-releases/2026-media-releases/july-2026/20260701-minimum-wage-increase-media-release" target="_blank" rel="noopener">Fair Work</a></p></div>
+      <div class="fact card"><span>공고 급여 읽는 법</span><b>$26.44 = 캐주얼 아님</b><p>호주바다 공고에 많이 보이는 $26.44는 풀·파트타임 최저시급입니다. 캐주얼로 일한다면 25% 가산이 붙어야 합니다. 면접 때 고용 형태(캐주얼/파트타임)와 적용 어워드를 확인하세요.</p></div>
+      <div class="fact card"><span>빅토리아 RSA</span><b>브리징 과정</b><p>타주 RSA는 무료 온라인 'RSA Refresher'(약 90분)로 빅토리아에서 인정. 조건: 승인 과정, 3년 이내 이수, 온라인 이수라면 당시 타주·해외 거주. 처리 약 10영업일. 미보유 시 첫 주류 서빙 후 1개월 안에 이수. <a href="https://www.vic.gov.au/rsa-training" target="_blank" rel="noopener">vic.gov.au</a></p></div>
+      <div class="fact card"><span>워홀 비자 조건 8547</span><b>한 고용주 6개월</b><p>같은 고용주 밑에서 최대 6개월. 예외와 연장 허가 신청이 있으니 장기 근무 제안을 받으면 확인하세요. <a href="https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/work-holiday-417/6-month-work-limitation" target="_blank" rel="noopener">Home Affairs</a></p></div>
+      <div class="fact card"><span>급여명세서</span><b>현금만 주는 곳은 피하기</b><p>고용주는 급여 지급 후 1영업일 안에 급여명세서를 줘야 합니다. '캐쉬' 지급을 내세우는 공고는 이 앱에서 제외했습니다. <a href="https://www.fairwork.gov.au/pay-and-wages/paying-wages/pay-slips" target="_blank" rel="noopener">Fair Work</a></p></div>
+      <div class="fact card"><span>공고에 자주 나오는 조건</span><b>RSA · TFN · 영어</b><p>12/9 손님 응대 공고 <span id="nG"></span>건 중 RSA 언급 <span id="nR"></span>건, 영어 응대 필수·우대 <span id="nE"></span>건. 도착 직후 TFN 신청과 RSA 브리징을 먼저 해 두면 지원 가능한 공고가 늘어납니다.</p></div>
+    </div>
+    <h3 class="h">2027년 상반기 채용 타이밍</h3>
+    <p class="lead">공식 발표가 없는 일정은 그렇게 표시했습니다.</p>
+    <ul class="tl card">
+      <li><span class="d">지금</span><span>MCG 채용 포털 공고 0건(12/9). 캐주얼 이벤트 스태프는 공식 페이지 기준 "보통 1년에 한두 번" 모집 → 포털에서 잡 알림 등록.<span class="u">mcg.org.au</span></span></li>
+      <li><span class="d">1월 10–31일</span><span>호주오픈 2027(멜버른 파크). 도착 전이라 지원 대상은 아님.<span class="u">ausopen.com 공식</span></span></li>
+      <li><span class="d">2월 도착 주</span><span>TFN·은행 계좌·RSA 브리징 신청 → 호주바다 시티 공고에 이메일 지원 → 공고 없는 가게는 이력서 직접 전달.</span></li>
+      <li><span class="d">~4월 11일</span><span>NGV 트리엔날레 2026 전시 기간(2026.12.13–2027.4.11).<span class="u">ngv.vic.gov.au 공식</span></span></li>
+      <li><span class="d">3–4월</span><span>코미디 페스티벌(비공식 출처 3.24–4.18, 공식 미발표), F1 그랑프리·AFL 개막(2027 일정 공식 미발표).<span class="u">일정 미확정</span></span></li>
+    </ul>
+  </div>
+</main>
+
+<main class="view page" id="v-sources" hidden>
+  <div class="wrap">
+    <h2>검증 기록</h2>
+    <p class="lead">이 앱의 모든 숫자와 연락처가 어디서 왔는지 남겨 둡니다. 확인일은 2026년 12월 9일입니다.</p>
+    <div class="card"><ol class="method">
+      <li>모든 가게를 구글지도에서 직접 검색해 이름·주소·전화·평점·리뷰 수·좌표·영업시간을 옮겼습니다. 폐업 표시가 있는 곳은 뺐습니다.</li>
+      <li>공고는 호주바다 각 글의 구조화 데이터(게시일·게시 기간·업체명)와 본문을 읽었고, 공고의 주소·업체명·근무시간이 구글지도와 맞는지 대조했습니다.</li>
+      <li>공고 속 개인 이메일·휴대폰 번호는 옮기지 않았습니다. 지원 연락처는 공고 원문 링크에서 확인하세요. 표시한 전화번호는 구글지도에 등록된 가게 번호입니다.</li>
+      <li>경기장·리조트·미술관은 공식 채용 포털을 열어 그날 공고 수를 셌습니다.</li>
+    </ol></div>
+    <h3 class="h">장소 대조표</h3>
+    <div class="card tablecard"><table class="stack"><thead><tr><th>장소</th><th>구글지도 주소</th><th>전화</th><th>평점</th><th>대조 결과</th></tr></thead><tbody id="gTable"></tbody></table></div>
+    <h3 class="h">공고 대조표</h3>
+    <div class="card tablecard"><table class="stack"><thead><tr><th>공고</th><th>업체</th><th>게시</th><th>구글지도 대조</th></tr></thead><tbody id="jTable"></tbody></table></div>
+    <h3 class="h">제외하거나 보류한 정보</h3>
+    <div class="card tablecard"><table class="stack"><thead><tr><th>항목</th><th>사유</th></tr></thead><tbody id="xTable"></tbody></table></div>
+    <h3 class="h">출처</h3>
+    <div class="card tablecard"><table class="stack"><thead><tr><th>출처</th><th>확인한 내용</th></tr></thead><tbody id="srcTable"></tbody></table></div>
+    <p class="lead" style="margin-top:20px">채용 여부는 바뀝니다. 지원 전 각 링크에서 최신 정보를 확인하세요. 저장과 진행 상태는 이 브라우저에만 저장됩니다.</p>
+  </div>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
-{
-const CATS={kr:{n:'한식당·한인 F&B'},ev:{n:'이벤트·경기장'},sh:{n:'마트·리테일'},cu:{n:'갤러리·문화'}};
+(()=>{
+'use strict';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const HB='https://hojubada.com/jobs/';
 const WO='https://whatson.melbourne.vic.gov.au';
 const KT=WO+'/article/your-guide-to-melbournes-unofficial-koreatown';
 const DN='https://careers.delawarenorth.com/';
-const ST={pool:'상시 모집 풀',ask:'공개 공고 없음 · 직접 문의',closed:'마감 · 공고 없음'};
-// g: [구글 평점, 리뷰 수], gq: 구글지도 검색어(대조에 사용), chk: 대조 결과
+const rep=(s,n)=>Array(n).fill(s).join('|');
+const CATS={kr:{n:'한식당·주점',c:'#c9303a'},ev:{n:'이벤트·리조트',c:'#0074e2'},sh:{n:'리테일·뷰티',c:'#df843f'},cu:{n:'갤러리·문화',c:'#a24bbf'}};
+const DAYS=['월','화','수','목','금','토','일'];
+
+/* ---------- 장소: 2026-12-09 구글지도 대조 ----------
+   g:[평점,리뷰수] h:영업시간 월|화|수|목|금|토|일 ('x'=휴무, 종료가 시작보다 이르면 다음날) */
 const P=[
-{id:'hwaro',cat:'kr',name:'Melbourne Hwaro Korean BBQ',sub:'궁중식 한식 BBQ',lat:-37.815158,lon:144.955702,g:[4.5,1819],gq:'Melbourne Hwaro Korean BBQ 562 Little Bourke St Melbourne',addr:'562 Little Bourke St, Melbourne 3000',tel:'+61 3 9642 5696',web:'http://www.hwaro.com.au/',st:'ask',stt:'2022년 홀 스태프 공고 이력이 있음. 현재는 직접 문의',fit:'고급 한식 홀 응대 + 주류 서빙(RSA). 저녁 영업 중심',src:WO+'/eat-and-drink/melbourne-hwaro-korean-bbq-restaurant',chk:'일치 (주소·전화)'},
-{id:'sevenstar',cat:'kr',name:'Seven Star Pocha Koreatown',sub:'포차 · 부대찌개·전골',lat:-37.8132664,lon:144.9557856,g:[4.7,4807],gq:'Seven Star Pocha Koreatown 535 Little Lonsdale St Melbourne',addr:'Shop H/535 Little Lonsdale St, Melbourne 3000',tel:'+61 412 278 419',web:'https://www.se7enstar.com.au/',st:'ask',stt:'공개 공고 없음. 이력서 방문 드롭',fit:'시 가이드 기준 금·토 새벽 2시까지 영업. 야간 시프트 가능 조건과 맞음',src:WO+'/eat-and-drink/seven-star-pocha',chk:'주소 일치 · 전화는 구글에서 보완'},
-{id:'paiksbbq',cat:'kr',name:"PAIK'S BBQ",sub:'숯불 돼지고기 BBQ',lat:-37.8130562,lon:144.956322,g:[4.6,2568],gq:"PAIK'S BBQ 525 Little Lonsdale St Melbourne",addr:'525 Little Lonsdale St, Melbourne 3000',tel:'+61 3 9972 2043',st:'ask',stt:'공개 공고 없음. 방문 또는 전화',fit:'한국 프랜차이즈 운영 방식에 익숙한 한국어·영어 홀 인력',src:KT,chk:'주소 일치 · 전화는 구글에서 보완'},
-{id:'koreatown',cat:'kr',name:'Korea Town',sub:'심야 한식당',lat:-37.8113698,lon:144.958632,g:[4.7,782],gq:'Korea Town 365 La Trobe St Melbourne',addr:'365 La Trobe St, Melbourne 3000',tel:'+61 3 9642 7512',mail:'Info@koreatown.com',web:'https://ktown.au',st:'ask',stt:'공개 공고 없음. 이메일·방문',fit:'시 가이드 기준 월–토 새벽 2시까지. 야간 시프트 수요',src:WO+'/eat-and-drink/korea-town',chk:'일치 (주소·전화) · 웹사이트 보완'},
-{id:'bbqking',cat:'kr',name:'BBQ King',sub:'무한리필 한식 BBQ',lat:-37.8135256,lon:144.9546386,g:[4.5,1871],gq:'BBQ King 280 King St Melbourne',addr:'280 King St, Melbourne 3000',tel:'+61 493 550 100',mail:'bbqkingmel@gmail.com',web:'https://www.bbqkingmelbourne.com.au/',st:'ask',stt:'공개 공고 없음. 이메일로 이력서',fit:'단체 손님 많은 대형 매장. 1만 명 이상 동선 관리 경험이 강점',src:WO+'/eat-and-drink/bbq-king-melbourne',chk:'주소 일치 · 전화는 구글에서 보완'},
-{id:'mistypot',cat:'kr',name:'Misty Pot Korean Grill & Bar',sub:'순두부·전골·그릴',lat:-37.8060128,lon:144.9426219,g:[4.7,306],gq:'Misty Pot 35 Dryburgh St West Melbourne',addr:'Shop 1, 35 Dryburgh St, West Melbourne 3003',tel:'+61 3 7057 8737',mail:'info@mistypot.com.au',web:'https://www.mistypot.com.au',st:'ask',stt:'공개 공고 없음. 이메일로 이력서',fit:'점심 영업이 있어 주간 근무 가능',src:WO+'/eat-and-drink/misty-pot-korean-grill-cafe-and-bar',chk:'일치 (주소·전화)'},
-{id:'healeys',cat:'kr',name:'Healeys Lane 코리아타운',sub:'Sao Bar & BBQ · Sukbong 토스트 · Dong Dae Mun 김밥',lat:-37.8135775,lon:144.9558571,g:null,gq:'Healeys Lane Melbourne VIC',addr:'Healeys Ln, Melbourne 3000 (Little Lonsdale St–Spencer St 사이)',st:'ask',stt:'소규모 매장 밀집. 한 번에 돌며 이력서 드롭',fit:'멜버른시가 공식 코리아타운으로 소개한 골목. 주변 한식당이 모두 도보 2분 안',src:KT,chk:'골목 위치 일치'},
-{id:'hanaro',cat:'sh',name:'Hanaromart Melbourne Central',sub:'아시안·한국 식료품',lat:-37.809615,lon:144.9623021,g:[3.6,66],gq:'Hanaromart 228 La Trobe St Melbourne',addr:'Aurora Melbourne Central, Shop 1/228 La Trobe St, Melbourne 3000',tel:'+61 494 756 312',mail:'hanaromartau@gmail.com',web:'https://www.hanaromartonline.com/',st:'ask',stt:'공개 공고 없음. 이메일·방문',fit:'시 가이드 기준 매일 밤 11시까지. 주말·야간 시프트 많음',src:WO+'/shop/hanaromart-asian-grocery-store',chk:'주소 일치 · 전화는 구글에서 보완'},
-{id:'tokyohome',cat:'sh',name:'Tokyo Hometown',sub:'일본·한국 식료품 마트',lat:-37.8087813,lon:144.9609312,g:[4.2,324],gq:'Tokyo Hometown 440 Elizabeth St Melbourne',addr:'1/440 Elizabeth St, Melbourne 3000',tel:'+61 3 9663 2603',st:'ask',stt:'공개 공고 없음. 방문 문의',fit:'한국 제품을 두 언어로 설명할 수 있는 직원이 강점',src:WO+'/shop/tokyo-hometown-japanese-korean-supermarket',chk:'일치 (주소·전화)'},
-{id:'ikon',cat:'sh',name:'iKON Store Bourke',sub:'편의점·한국 식품',lat:-37.812804,lon:144.968633,g:[4.5,185],gq:'iKON Store 163 Bourke St Melbourne',addr:'Shop 3/163 Bourke St, Melbourne 3000',tel:'0406 159 179',mail:'ikoncstore@gmail.com',web:'https://www.ikonstores.com.au/',st:'ask',stt:'공개 공고 없음. 이메일·방문',fit:'시 가이드 기준 금·토 새벽 2시 30분까지. 야간 시프트 수요',src:WO+'/shop/ikon-store-bourke',chk:'주소 일치 · 전화는 시 가이드(구글에 없음)'},
-{id:'koconut',cat:'sh',name:'Koconut',sub:'K-뷰티 스킨케어 숍',lat:-37.8156553,lon:144.9530082,g:[4.7,7],gq:'Koconut Korean skincare Melbourne',addr:'Shop 210T/220 Spencer St (Upper West Side), Melbourne 3000',tel:'+61 490 030 230',web:'https://koconutmel.com.au',st:'ask',stt:'공개 공고 없음. 웹사이트·방문',fit:'디자인 감각 + 한국 화장품 이해도',src:KT,chk:'시 가이드는 "West Side Place 일대"만 → 구글로 주소·전화 확정'},
-{id:'mcg',cat:'ev',name:'MCG (Melbourne Cricket Ground)',sub:'AFL·크리켓 경기장 · MCC 운영',lat:-37.8199669,lon:144.9834493,g:[4.7,30797],gq:'Melbourne Cricket Ground',addr:'Brunton Ave, Richmond 3002',tel:'+61 3 9657 8888',careers:'https://jobs.dayforcehcm.com/en-AU/mcc1838/CANDIDATEPORTALMCG',web:'https://mcg.org.au/about/mcg-jobs/event-day-staff',dn:true,st:'pool',stt:'캐주얼 이벤트 스태프. 보통 연 1–2회 모집. 잡 알림 등록 가능',fit:'고객 안내·주차 안내·수퍼바이저 직무. 주말·공휴일·야간 가능자. 경기일 F&B는 Delaware North',src:'https://mcg.org.au/about/mcg-jobs/event-day-staff',chk:'주소·전화 구글에서 보완'},
-{id:'rodlaver',cat:'ev',name:'Melbourne Park · Rod Laver Arena',sub:'호주오픈·콘서트 · Melbourne & Olympic Parks',lat:-37.8216161,lon:144.9785584,g:[4.7,8008],gq:'Rod Laver Arena',addr:'200 Batman Ave, Melbourne 3004',tel:'+61 3 9286 1600',careers:'https://mopt.csod.com/ux/ats/careersite/4/home?c=mopt',web:'https://www.melbournepark.com.au/about/our-people/',st:'pool',stt:'"항상 인재를 찾는다" 명시. 채용 포털에서 공고 확인',fit:'대형 공연·경기 운영팀(Venues and Events). 리치먼드역 바로 옆',src:'https://www.melbournepark.com.au/about/our-people/',chk:'주소·전화 구글에서 보완'},
-{id:'mcec',cat:'ev',name:'MCEC 컨벤션·전시센터',sub:'박람회·컨퍼런스',lat:-37.825377,lon:144.9514306,g:[4.5,10429],gq:'Melbourne Convention and Exhibition Centre',addr:'1 Convention Centre Pl, South Wharf 3006',tel:'+61 3 9235 8000',careers:'https://www.seek.com.au/companies/melbourne-convention-n-exhibition-centre-795585',web:'https://mcec.com.au/work-with-us',st:'pool',stt:'공고는 SEEK 기업 페이지에 게시',fit:'이벤트 기획·운영·F&B 직무. 팝업·전시 운영 경력과 직결',src:'https://mcec.com.au/contact-us',chk:'일치 (주소·전화)'},
-{id:'marvel',cat:'ev',name:'Marvel Stadium',sub:'AFL·콘서트 · Docklands',lat:-37.8164974,lon:144.9475972,g:[4.3,15485],gq:'Marvel Stadium Docklands',addr:'740 Bourke St, Docklands 3008',tel:'+61 3 8625 7700',web:'https://www.marvelstadium.com.au/careers',dn:true,st:'closed',stt:'자체 채용 "현재 마감" 표기. 경기장 F&B는 Delaware North로 지원',fit:'경기일 매점·바·케이터링은 Delaware North가 운영',src:'https://www.marvelstadium.com.au/careers',chk:'주소·전화 구글에서 보완'},
-{id:'crown',cat:'ev',name:'Crown Melbourne',sub:'리조트·카지노·레스토랑',lat:-37.8240922,lon:144.9574598,g:[4.4,55446],gq:'Crown Melbourne Southbank',addr:'8 Whiteman St, Southbank 3006',tel:'+61 3 9292 8888',careers:'https://crownresorts.wd3.myworkdayjobs.com/crown_careers',web:'https://www.crownresorts.com.au/careers',st:'pool',stt:'캐주얼 포지션 운영. 임시 비자 소지자 캐주얼 고려 명시',fit:'18세 이상·경찰 확인·근로 자격 필요. 일부 직무는 게이밍 라이선스',src:'https://www.crownresorts.com.au/careers',chk:'주소·전화 구글에서 보완'},
-{id:'ngv',cat:'cu',name:'NGV International',sub:'빅토리아 국립미술관',lat:-37.8225942,lon:144.9689278,g:[4.7,26588],gq:'NGV International 180 St Kilda Rd',addr:'180 St Kilda Rd, Melbourne 3006',tel:'+61 3 8620 2222',careers:'https://careers.ngv.vic.gov.au/jobs/search',web:'https://www.ngv.vic.gov.au/about/people-and-careers/join-the-team/',st:'closed',stt:'12/9 기준 열린 공고는 재무직 1건. 캐주얼 공고는 수시 게시',fit:'과거 캐주얼: 고객서비스·관객참여·디자인 스토어(시급 $38.01). 시각디자인 전공 강점',src:'https://careers.ngv.vic.gov.au/',chk:'전화 일치 · 주소 구글에서 보완'},
-{id:'ianpotter',cat:'cu',name:'NGV Australia · Ian Potter Centre',sub:'Federation Square',lat:-37.8170507,lon:144.9697357,g:[4.7,2914],gq:'The Ian Potter Centre NGV Australia Federation Square',addr:'Federation Square, Flinders St & Russell St, Melbourne 3000',tel:'+61 3 8620 2222',careers:'https://careers.ngv.vic.gov.au/jobs/search',st:'closed',stt:'NGV 통합 채용 포털 사용',fit:'NGV 채용은 두 관 공통',src:'https://www.ngv.vic.gov.au/contact-us/',chk:'전화 일치 · 주소 구글에서 보완'},
-{id:'acmi',cat:'cu',name:'ACMI',sub:'영상·디지털 문화 박물관',lat:-37.8175974,lon:144.9686881,g:[4.7,6650],gq:'ACMI Federation Square Melbourne',addr:'Federation Square, Flinders St, Melbourne 3000',tel:'+61 3 8663 2200',web:'https://www.acmi.net.au/visit/',st:'closed',stt:'채용 페이지 확인 불가. 방문·숍 문의',fit:'디자인·영상 관심사와 맞는 뮤지엄 숍(숍 전화 +61 3 8663 2227)',src:'https://www.acmi.net.au/visit/',chk:'위치 일치 · 대표전화 구글에서 보완'}
+{id:'onbeauty',cat:'sh',name:'ON:BEAUTY Melbourne',sub:'K-뷰티 살롱',gcat:'뷰티 살롱',lat:-37.8140249,lon:144.9605605,g:[4.9,705],addr:'Suite 3, Level 1/190 Queen St, Melbourne 3000',tel:'+61 421 304 615',web:'https://onbeautymelbourne.as.me/',h:'1000-1900|1000-1900|1000-1900|1000-2000|1000-2000|1000-1700|x',gq:'ON:BEAUTY Melbourne 190 Queen St',fit:'리셉션 공고가 Canva·CapCut 사용과 SNS 콘텐츠 제작을 우대합니다. 아트디렉터 경력이 그대로 강점이 되는 공고입니다.',chk:'공고 업체명 "온뷰티"(작성자 OnBeautymelbourne) = 구글지도 ON:BEAUTY Melbourne'},
+{id:'upstairs360',cat:'kr',name:'upstairs360 (이층술집)',sub:'한식 주점',gcat:'한식당',lat:-37.8107383,lon:144.9592878,g:[4.7,827],addr:'Level 1/360 La Trobe St, Melbourne 3000',tel:'+61 3 9326 4585',web:'https://www.upstairs360.com/',h:'1730-2330|1730-2330|1730-2330|1730-2330|1730-0100|1730-0100|x',gq:'upstairs360 360 La Trobe St Melbourne',fit:'주 3–4일·18–25시간 파트타임 홀 공고. 희망 근무 조건과 가장 가깝습니다.',chk:'공고 업체명 Upstairs360 = 구글지도. 공고 근무시간이 구글 영업시간과 일치'},
+{id:'obongzip',cat:'kr',name:'Obongzip (오봉집)',sub:'한식당 · 코리아타운',gcat:'한식당',lat:-37.8133157,lon:144.9556677,g:[4.7,607],addr:'Shop 4&5/551 Little Lonsdale St, Melbourne 3000',tel:'+61 433 770 642',web:'https://obongzip-en.imweb.me/',h:rep('1200-1500,1700-2300',7),gq:'Obongzip melbourne 551 Little Lonsdale St',fit:'평일 4일 근무 홀 공고. 주 3–4일 희망과 맞습니다.',chk:'공고 주소 551 Little Lonsdale St = 구글지도 일치'},
+{id:'ssam',cat:'kr',name:'SSAM Korean BBQ (CBD)',sub:'한식 BBQ',gcat:'한식 바비큐',lat:-37.815747,lon:144.9550532,g:[4.7,6008],addr:'189 King St, Melbourne 3000',tel:'+61 481 388 456',web:'https://www.ssamkoreanbbq.com.au/',h:'1200-1430,1700-2330|1200-1430,1700-2330|1200-1430,1700-2330|1200-1430,1700-2330|1200-1430,1700-2400|1200-0030|1200-2400',gq:'SSAM Korean BBQ 189 King St Melbourne',fit:'리뷰 6천 건이 넘는 대형 BBQ. 주 3일 저녁 푸드 러너와 예약·전화를 맡는 카운터 캐셔 공고가 있습니다.',chk:'공고 근무지 189 King St = 구글지도 일치'},
+{id:'namoo',cat:'kr',name:'Namoo Izakaya',sub:'이자카야',gcat:'레스토랑',lat:-37.8146416,lon:144.9603246,g:[4.4,721],addr:'Shop 1/167 Queen St, Melbourne 3000',tel:'+61 3 9043 1447',web:'https://kpos.com.au/namoo/',h:'1100-1600,1700-2400|1100-1600,1700-2400|1100-1600,1700-2400|1100-1600,1700-2400|1100-1600,1700-0130|1700-0130|1700-2400',gq:'Namoo Izakaya 167 Queen St Melbourne',fit:'워홀 지원을 환영한다고 적은 저녁 홀 공고. 풀타임·파트타임을 고를 수 있습니다.',chk:'공고에 주소 없음 → 구글지도 "Namoo Izakaya" 검색 결과로 표시. 공고 근무시간이 구글 영업시간과 일치'},
+{id:'jinro',cat:'kr',name:'Jinro Pocha (진로포차)',sub:'포차',gcat:'한식당',lat:-37.8123517,lon:144.9607964,g:[4.9,923],addr:'Basement/388 Lonsdale St, Melbourne 3000',tel:'+61 406 554 388',web:'https://www.jinropocha.com.au/',h:'1700-0100|1700-0100|1700-0100|1700-0100|1700-0200|1700-0200|1700-0100',gq:'Jinro Pocha 388 Lonsdale St Melbourne',fit:'구글 평점 4.9의 지하 포차. 야간 홀 공고이고 RSA·영어·호주 경력을 봅니다.',chk:'공고 주소 388 Lonsdale St = 구글지도 일치'},
+{id:'janggun',cat:'kr',name:'Jang Gun (장군)',sub:'한식당 · Healeys Lane',gcat:'한식당',lat:-37.8135432,lon:144.9559217,g:[4.6,2229],addr:'3/21 Healeys Ln, Melbourne 3000',tel:'+61 3 9642 0081',web:'http://www.kpos.com.au/janggun/',h:'1145-1500,1700-0030|1145-1500,1700-0030|1145-1500,1700-0030|1145-1500,1700-0030|1145-1500,1700-0200|1145-1500,1700-0200|1145-1500,1700-0030',gq:'Jang Gun CBD Korean Restaurant Healeys Ln',fit:'멜버른시가 소개한 코리아타운 골목(Healeys Lane)의 한식당. 점심·저녁 영업, 홀 공고.',chk:'공고 주소 3/21 Healeys Ln = 구글지도 일치'},
+{id:'hongdae',cat:'kr',name:'HongDae (홍대)',sub:'한식당·바',gcat:'한식당',lat:-37.8091183,lon:144.9687348,g:[4.8,1289],addr:'100 Little Lonsdale St, Melbourne 3000',tel:'+61 493 541 320',web:'https://www.instagram.com/hongdae_korean_restaurant_/',h:'1130-1500,1730-0130|1130-1500,1730-0130|1130-1500,1730-0130|1130-1500,1730-0130|1130-1500,1730-0130|1730-0130|1730-0130',gq:'HongDae Korean Restaurant 100 Little Lonsdale St',fit:'홀 스태프 공고. 근무시간은 면접 때 협의.',chk:'공고 주소 100 Little Lonsdale St = 구글지도 일치'},
+{id:'gangnampocha',cat:'kr',name:'Gangnam Pocha (강남포차)',sub:'포차',gcat:'한식당',lat:-37.8137798,lon:144.9548156,g:[4.5,913],addr:'1/270 King St, Melbourne 3000',tel:'+61 3 9642 8005',h:'1200-0200|1200-0200|1200-0200|1200-0200|1200-0200|1200-0200|1700-0200',gq:'Gangnam Pocha 270 King St Melbourne',fit:'새벽 2시까지 일하는 파트타임 홀 공고. 심야 근무가 가능하면 맞습니다.',chk:'공고에 주소 없음 → 구글지도 "Gangnam Pocha" 시티 매장으로 표시. 공고 근무 종료(02:00)가 구글 영업 종료와 일치'},
+{id:'whitetomato',cat:'kr',name:'White Tomato (화이트토마토)',sub:'한식 BBQ',gcat:'한식 바비큐',lat:-37.8124804,lon:144.9684743,g:[4.5,1445],addr:'160-162 Bourke St, Melbourne 3000',tel:'+61 3 9663 0370',web:'http://www.whitetomatokorean.com/',h:'1200-1500,1700-2200|1200-1500,1700-2200|1200-1500,1700-2200|1200-1500,1700-2200|1700-2200|1700-2200|1700-2200',gq:'White Tomato 160 Bourke St Melbourne',fit:'밤 10시에 닫는 BBQ. 홀·주방 파트타임 공고라 늦은 귀가 부담이 적습니다.',chk:'공고 주소 160 Bourke St = 구글지도 160-162 Bourke St'},
+{id:'doma',cat:'kr',name:'Doma (DOMA Korean Eatery)',sub:'한식당',gcat:'한식당',lat:-37.8117759,lon:144.9605197,g:[4.6,933],addr:'385 Little Lonsdale St, Melbourne 3000',tel:'+61 435 768 228',h:'1700-2230|1700-2230|1700-2230|1700-2230|1700-0130|1700-0130|1700-2230',gq:'Doma Korean 385 Little Lonsdale St Melbourne',fit:'영어로 소통 가능한 프런트(홀) 스태프 공고.',chk:'공고에 주소 없음 → 구글지도 "Doma". 공고 근무시간(17:00–22:30, 금·토 새벽)이 구글 영업시간과 일치'},
+{id:'cjlunch',cat:'kr',name:'CJ Lunch Bar (으뜸분식)',sub:'분식',gcat:'한식당',lat:-37.8118031,lon:144.9603567,g:[4.4,1011],addr:'Shop 2/391 Little Lonsdale St, Melbourne 3000',tel:'+61 483 896 785',h:'1130-1530,1700-2100|1130-1530,1700-2100|1130-1530,1700-2100|1130-1530,1700-2100|x|1130-1530,1700-2100|x',gq:'CJ Lunch Bar 391 Little Lonsdale St',fit:'낮 영업 위주 분식집. 홀과 키친핸드를 함께 하는 공고.',chk:'공고 업체명 "으뜸분식 CJ lunch bar" = 구글지도 CJ Lunch Bar'},
+{id:'seoulo',cat:'kr',name:'Seoulo | Korean Food',sub:'한식 테이크어웨이',gcat:'패스트푸드',lat:-37.811377,lon:144.9695916,g:[4.5,40],addr:'Shop 1/101-103 Little Bourke St, Melbourne 3000',tel:'+61 480 094 307',web:'https://linktr.ee/seoulo.bowl',h:'1030-1900|1030-1900|1030-1900|1030-1900|1030-1900|1130-1900|x',gq:'Seoulo Korean Food 101 Little Bourke St',fit:'푸드코트 테이크어웨이 올라운더. 손님 대부분이 로컬 직장인이라 영어 응대가 핵심입니다.',chk:'공고 위치 "Paramount Food Court (108 Bourke St)" · 구글지도 등록 주소는 101-103 Little Bourke St'},
+{id:'sevenstar',cat:'kr',name:'Seven Star Pocha (칠성포차)',sub:'포차 · 코리아타운',gcat:'한식당',lat:-37.8132664,lon:144.9557856,g:[4.7,4807],addr:'Shop H/535 Little Lonsdale St, Melbourne 3000',tel:'+61 412 278 419',web:'https://www.se7enstar.com.au/',h:'1200-1530,1700-0230|1200-1530,1700-0230|1200-1530,1700-0230|1200-1530,1700-0230|1200-1530,1700-0330|1200-1530,1700-0330|1200-1530,1700-0230',gq:'Seven Star Pocha Koreatown 535 Little Lonsdale St Melbourne',fit:'야간·주말·공휴일 수당과 식사 제공을 적은 홀 공고. 다만 "시티에서 걸어서 15분 안에 사는 사람"만 받습니다.',chk:'공고 주소 Shop H/535 Little Lonsdale St = 구글지도 일치'},
+{id:'hwaro',cat:'kr',name:'Melbourne Hwaro (화로구이)',sub:'한식 BBQ',gcat:'한식 바비큐',lat:-37.815158,lon:144.955702,g:[4.5,1819],addr:'562 Little Bourke St, Melbourne 3000',tel:'+61 3 9642 5696',web:'http://www.hwaro.com.au/',h:'1730-2400|1730-2400|1730-2400|1730-2400|1730-2400|1630-2400|1630-2230',gq:'Melbourne Hwaro Korean BBQ 562 Little Bourke St',fit:'지금 공고는 주방 직무뿐입니다. 홀은 이력서로 직접 문의하세요.',chk:'구글지도 주소·전화 = 멜버른시 가이드 일치. 공고 업체명 "멜번 화로구이"'},
+{id:'koreatown',cat:'kr',name:'Korea Town',sub:'심야 한식당',gcat:'한식당',lat:-37.8113698,lon:144.958632,g:[4.7,782],addr:'365 La Trobe St, Melbourne 3000',tel:'+61 3 9642 7512',mail:'Info@koreatown.com',web:'https://ktown.au',h:'1700-0200|1700-0200|1700-0200|1700-0200|1700-0200|1700-0200|x',gq:'Korea Town 365 La Trobe St Melbourne',fit:'월–토 새벽 2시까지 영업. 지금 공고는 주방 직무뿐이라 홀은 이메일로 문의하세요.',chk:'구글지도 주소·전화 = 멜버른시 가이드 일치. 주방 공고 업체명 "Korea Town"의 근무 요일(월–토)이 영업 요일과 일치'},
+{id:'paiksbbq',cat:'kr',name:"PAIK'S BBQ",sub:'숯불 돼지고기 BBQ',gcat:'한식 바비큐',lat:-37.8130562,lon:144.956322,g:[4.6,2568],addr:'525 Little Lonsdale St, Melbourne 3000',tel:'+61 3 9972 2043',h:'1700-2330|1700-2330|1700-2330|1700-2330|1700-2400|1700-2400|1700-2400',gq:"PAIK'S BBQ 525 Little Lonsdale St Melbourne",fit:'한국 프랜차이즈. 공개 공고가 없어 방문이나 전화로 문의.',chk:'주소 = 멜버른시 가이드 일치 · 전화는 구글지도'},
+{id:'bbqking',cat:'kr',name:'BBQ King',sub:'무한리필 한식 BBQ',gcat:'한식 바비큐',lat:-37.8135256,lon:144.9546386,g:[4.5,1871],addr:'280 King St, Melbourne 3000',tel:'+61 493 550 100',mail:'bbqkingmel@gmail.com',web:'https://www.bbqkingmelbourne.com.au/',h:rep('1200-1600,1630-0100',7),gq:'BBQ King 280 King St Melbourne',fit:'점심·저녁 모두 여는 대형 매장. 공고가 없어 공식 이메일로 이력서.',chk:'주소·이메일 = 멜버른시 가이드 · 전화·영업시간은 구글지도'},
+{id:'mistypot',cat:'kr',name:'Misty Pot Korean Grill & Bar',sub:'순두부·전골·그릴',gcat:'한식당',lat:-37.8060128,lon:144.9426219,g:[4.7,306],addr:'Shop 1, 35 Dryburgh St, West Melbourne 3003',tel:'+61 3 7057 8737',mail:'info@mistypot.com.au',web:'https://www.mistypot.com.au',h:'1130-1500,1730-2100|1130-1500,1730-2100|x|1130-1500,1730-2100|1130-1500,1730-2130|1200-1500,1730-2100|1200-1500,1730-2100',gq:'Misty Pot 35 Dryburgh St West Melbourne',fit:'점심 영업이 있어 낮 근무가 가능합니다. 공고가 없어 공식 이메일로 이력서.',chk:'주소·전화·이메일 = 멜버른시 가이드 일치'},
+{id:'hanaro',cat:'sh',name:'Hanaromart Melbourne Central',sub:'아시안·한국 식료품',gcat:'아시아 식료품점',lat:-37.809615,lon:144.9623021,g:[3.6,66],addr:'Aurora Melbourne Central, Shop 1/228 La Trobe St, Melbourne 3000',tel:'+61 494 756 312',mail:'hanaromartau@gmail.com',web:'https://www.hanaromartonline.com/',h:rep('1000-2300',7),gq:'Hanaromart 228 La Trobe St Melbourne',fit:'매일 밤 11시까지 영업해 주말·야간 시프트가 많습니다. 공고가 없어 이메일·방문.',chk:'주소·이메일 = 멜버른시 가이드 · 전화는 구글지도'},
+{id:'tokyohome',cat:'sh',name:'Tokyo Hometown',sub:'일본·한국 식료품',gcat:'일본 식료품점',lat:-37.8087813,lon:144.9609312,g:[4.2,324],addr:'1/440 Elizabeth St, Melbourne 3000',tel:'+61 3 9663 2603',h:'0830-2330|0830-2330|0830-2330|0830-2330|0830-2330|0830-2330|0900-2330',gq:'Tokyo Hometown 440 Elizabeth St Melbourne',fit:'아침 8:30부터 밤 11:30까지 영업. 한국 제품을 두 언어로 설명할 수 있다는 점이 강점. 방문 문의.',chk:'주소·전화 = 멜버른시 가이드 일치'},
+{id:'ikon',cat:'sh',name:'iKON Store Bourke',sub:'편의점·한국 식품',gcat:'편의점',lat:-37.812804,lon:144.968633,g:[4.5,185],addr:'Shop 3/163 Bourke St, Melbourne 3000',tel:'0406 159 179',mail:'ikoncstore@gmail.com',web:'https://www.ikonstores.com.au/',h:'1100-2300|1100-2300|1100-2300|1100-2300|1030-0100|1030-0100|1100-2300',gq:'iKON Store 163 Bourke St Melbourne',fit:'금·토 새벽 1시까지 여는 편의점. 공고가 없어 이메일·방문.',chk:'주소 = 멜버른시 가이드 · 전화는 시 가이드(구글지도에 번호 없음)'},
+{id:'koconut',cat:'sh',name:'Koconut',sub:'K-뷰티 스킨케어',gcat:'뷰티 제품',lat:-37.8156553,lon:144.9530082,g:[4.7,7],addr:'Shop 210T/220 Spencer St (Upper West Side), Melbourne 3000',tel:'+61 490 030 230',web:'https://koconutmel.com.au',h:'1100-1700|1100-1700|1130-1730|1100-1700|1100-1700|x|x',gq:'Koconut Korean skincare Melbourne',fit:'평일 낮에만 여는 K-뷰티 숍. 디자인 감각과 한국 화장품 이해도가 강점. 웹사이트·방문.',chk:'시 가이드는 "West Side Place 일대"만 표기 → 주소·전화는 구글지도'},
+{id:'mcg',cat:'ev',name:'MCG (Melbourne Cricket Ground)',sub:'AFL·크리켓 경기장',gcat:'경기장',lat:-37.8199669,lon:144.9834493,g:[4.7,30797],addr:'Brunton Ave, Richmond 3002',tel:'+61 3 9657 8888',web:'https://mcg.org.au/about/mcg-jobs/event-day-staff',gq:'Melbourne Cricket Ground',hn:'경기·행사 일정에 따라 운영',portal:{u:'https://jobs.dayforcehcm.com/en-AU/mcc1838/CANDIDATEPORTALMCG',now:'채용 포털 공고 0건',next:'캐주얼 이벤트 스태프는 보통 1년에 한두 번 모집. 포털에서 잡 알림 등록'},dn:true,fit:'고객 안내·주차 안내·수퍼바이저. 주말·공휴일·야간 근무 가능자를 뽑습니다. Odam·MONF에서 1만 1천 명 이상을 무사고로 운영한 경험이 그대로 맞습니다.',chk:'주소·전화 구글지도 · 직무와 모집 주기는 mcg.org.au'},
+{id:'rodlaver',cat:'ev',name:'Melbourne Park · Rod Laver Arena',sub:'호주오픈·콘서트',gcat:'경기장',lat:-37.8216161,lon:144.9785584,g:[4.7,8008],addr:'200 Batman Ave, Melbourne 3004',tel:'+61 3 9286 1600',web:'https://www.melbournepark.com.au/about/our-people/',gq:'Rod Laver Arena',hn:'경기·공연 일정에 따라 운영',portal:{u:'https://mopt.csod.com/ux/ats/careersite/4/home?c=mopt',now:'공고 1건 — Senior Event Manager, AAMI Park (12/2)',next:'캐주얼 이벤트 공고는 지금 없음. 포털에서 알림 등록'},fit:'대형 공연·경기 운영팀. 리치먼드역 바로 옆이라 출퇴근이 가장 편합니다.',chk:'주소·전화 구글지도 · 포털은 melbournepark.com.au 안내'},
+{id:'mcec',cat:'ev',name:'MCEC 컨벤션·전시센터',sub:'박람회·컨퍼런스',gcat:'컨벤션 센터',lat:-37.825377,lon:144.9514306,g:[4.5,10429],addr:'1 Convention Centre Pl, South Wharf 3006',tel:'+61 3 9235 8000',web:'https://mcec.com.au/work-with-us',gq:'Melbourne Convention and Exhibition Centre',hn:'행사 일정에 따라 운영',portal:{u:'https://www.seek.com.au/companies/melbourne-convention-n-exhibition-centre-795585',now:'확인 못 함 — SEEK가 자동 접속을 막음',next:'MCEC는 공고를 SEEK 기업 페이지에 올림. 직접 열어 확인'},fit:'이벤트 운영·F&B 직무. 팝업·전시 운영 경력과 직결됩니다.',chk:'주소·전화 = MCEC 공식 페이지 일치'},
+{id:'marvel',cat:'ev',name:'Marvel Stadium',sub:'AFL·콘서트 · Docklands',gcat:'경기장',lat:-37.8164974,lon:144.9475972,g:[4.3,15485],addr:'740 Bourke St, Docklands 3008',tel:'+61 3 8625 7700',web:'https://www.marvelstadium.com.au/careers',gq:'Marvel Stadium Docklands',hn:'경기·공연 일정에 따라 운영',closed:true,portal:{u:DN,now:'자체 채용 "현재 마감" 표기 · Delaware North 멜버른 검색 0건',next:'경기장 매점·바는 Delaware North 소속. 포털 알림 등록'},dn:true,fit:'경기일 매점·바·케이터링은 Delaware North가 운영합니다.',chk:'주소·전화 구글지도 · 채용 마감 표기는 marvelstadium.com.au'},
+{id:'crown',cat:'ev',name:'Crown Melbourne',sub:'리조트·카지노·레스토랑',gcat:'카지노·리조트',lat:-37.8240922,lon:144.9574598,g:[4.4,55446],addr:'8 Whiteman St, Southbank 3006',tel:'+61 3 9292 8888',web:'https://www.crownresorts.com.au/careers',gq:'Crown Melbourne Southbank',hn:'구글지도에 영업시간 표가 없음',portal:{u:'https://crownresorts.wd3.myworkdayjobs.com/crown_careers',now:'전체 64건 · 멜버른 캐주얼은 Chefs – Asian Cuisine 1건 (12/8)',next:'홀·게스트 서비스 캐주얼은 지금 없음. 임시 비자 소지자도 캐주얼로 고려한다고 명시'},fit:'18세 이상·경찰 확인·근로 자격이 필요하고 일부 직무는 게이밍 라이선스가 필요합니다.',chk:'주소·전화 구글지도 · 지원 요건은 crownresorts.com.au'},
+{id:'ngv',cat:'cu',name:'NGV International',sub:'빅토리아 국립미술관',gcat:'미술관',lat:-37.8225942,lon:144.9689278,g:[4.7,26588],addr:'180 St Kilda Rd, Melbourne 3006',tel:'+61 3 8620 2222',web:'https://www.ngv.vic.gov.au/about/people-and-careers/join-the-team/',h:rep('1000-1700',7),gq:'NGV International 180 St Kilda Rd',portal:{u:'https://careers.ngv.vic.gov.au/jobs/search',now:'공고 1건 — Finance Officer – Payables (풀타임)',next:'캐주얼은 수시 게시. 트리엔날레 기간(~4.11)에 확인'},fit:'과거 캐주얼 공고: 고객 서비스·관객 참여·디자인 스토어(시급 $38.01). 시각디자인 전공이 강점입니다.',chk:'전화 = NGV 공식 · 주소 구글지도'},
+{id:'ianpotter',cat:'cu',name:'NGV Australia · Ian Potter Centre',sub:'Federation Square',gcat:'미술관',lat:-37.8170507,lon:144.9697357,g:[4.7,2914],addr:'Federation Square, Flinders St & Russell St, Melbourne 3000',tel:'+61 3 8620 2222',h:rep('1000-1700',7),gq:'The Ian Potter Centre NGV Australia Federation Square',portal:{u:'https://careers.ngv.vic.gov.au/jobs/search',now:'NGV 통합 포털 — 공고 1건 (재무직)',next:'NGV 두 관 공통 채용'},fit:'NGV 채용은 두 관이 함께 씁니다.',chk:'전화 = NGV 공식 · 주소 구글지도'},
+{id:'acmi',cat:'cu',name:'ACMI',sub:'영상·디지털 문화 박물관',gcat:'박물관',lat:-37.8175974,lon:144.9686881,g:[4.7,6650],addr:'Federation Square, Flinders St, Melbourne 3000',tel:'+61 3 8663 2200',web:'https://www.acmi.net.au/visit/',h:rep('1000-1700',7),gq:'ACMI Federation Square Melbourne',portal:{u:'https://www.acmi.net.au/visit/',now:'채용 페이지가 열리지 않음 (404)',next:'뮤지엄 숍(+61 3 8663 2227)에 직접 문의'},fit:'디자인·영상 관심사와 맞는 뮤지엄 숍.',chk:'위치 구글지도 · 숍 전화는 acmi.net.au'}
 ];
 const HOME={lat:-37.8237912,lon:144.9891978,n:'리치먼드역'};
-const STN=[{lat:-37.8184161,lon:144.9664779,n:'플린더스역'},{lat:-37.8190129,lon:144.9533726,n:'서던크로스역'}];
+
+/* ---------- 공고: 2026-12-09 호주바다 (게시일·게시 기간은 글의 구조화 데이터) ----------
+   fit 3=잘 맞음 2=지원 가능 1=조건 확인 */
+const J=[
+{id:'j1',place:'onbeauty',title:'리셉션 직원 (파트타임 주 1–2일)',role:'리셉션',type:'파트타임',pay:'면접 때 상의',time:'평일 9:30–19:00 · 주말·공휴일 9:30–17:00',cond:['영어 고객 응대','Canva·CapCut·Meitu, SNS 콘텐츠 제작 우대'],apply:'이메일',posted:'2026-12-09',until:'2027-02-07',url:HB+'jC6p9S5UGHMYYW7SohMZ',fit:3,why:'디자인 툴·SNS 우대 → 아트디렉터 경력이 바로 강점. 주 1–2일이라 다른 일과 병행하기 좋음'},
+{id:'j2',place:'upstairs360',title:'홀 서빙 파트타임 (주 3–4일, 18–25시간)',role:'홀',type:'파트타임',pay:'$27 + 슈퍼',time:'17:00–23:30 · 금·토 17:00–01:00',cond:[],apply:'전화·방문',posted:'2026-11-16',until:'2027-01-15',url:HB+'30839887-d3be-4fd9-8ff7-c0709eab4288',fit:3,why:'주 3–4일 근무 조건이 희망과 일치'},
+{id:'j3',place:'obongzip',title:'홀 직원',role:'홀',type:'파트타임',pay:'$26.44 + 슈퍼',time:'평일 4일, 주 약 30–40시간',cond:['RSA','경력자 우대'],apply:'이메일',posted:'2026-11-18',until:'2027-01-17',url:HB+'22bf4ddc-dd9e-4d76-8d9a-757bddc0bcdf',fit:3,why:'평일 4일 근무 — 주 3–4일 희망과 맞음'},
+{id:'j4',place:'ssam',title:'푸드 러너',role:'러너',type:'파트타임',pay:'법정 시급',time:'16:00–22:00 · 금·토 제외 주 3일 가능',cond:['초보 지원 가능','레스토랑 경력 우대'],apply:'문자',posted:'2026-11-28',until:'2027-01-27',url:HB+'94e9cdf1-d86e-4bd0-9199-f63ad797ca2e',fit:3,why:'주 3일 저녁, 초보 가능. 바쁜 대형 매장 동선 관리 경험이 맞음'},
+{id:'j5',place:null,emp:'강남K뷰티 클리닉 (신규 오픈)',area:'멜번 CBD',title:'리셉셔니스트',role:'리셉션',type:'풀타임·파트타임',pay:'시간당 $28–35 + 슈퍼',time:'월–토 11:00–19:00',cond:['영어 고객 응대','뷰티·클리닉 리셉션 경력, 예약 시스템·SNS 우대'],apply:'이메일',posted:'2026-12-06',until:'2027-02-04',url:HB+'1fea0210-bf95-49c6-b1b2-c58036643bb9',fit:3,why:'고객 응대·예약 관리 + SNS 우대, 시급 범위가 공고에 명시됨',note:'신규 오픈이라 구글지도에 아직 없어 지도에 핀이 없습니다.'},
+{id:'j6',place:'namoo',title:'홀 직원 (저녁 풀타임·파트타임)',role:'홀',type:'풀타임·파트타임',pay:'$26.44 + 슈퍼 + 연차',time:'일–목 17:00–24:00 · 금·토 17:00–01:30',cond:['워홀 환영'],apply:'이메일',posted:'2026-12-09',until:'2027-02-07',url:HB+'391021b1-bbc8-4a58-a3cd-ea4144061ec2',fit:2,why:'워홀 지원 명시, 파트타임 선택 가능'},
+{id:'j7',place:'ssam',title:'카운터 캐셔',role:'캐셔',type:'풀타임',pay:'법정 시급',time:'조정 가능',cond:['기본 영어','초보 지원 가능'],apply:'이메일·문자',posted:'2026-11-15',until:'2027-01-14',url:HB+'dbb0eb83-f74f-4858-a126-6da14ba65786',fit:2,why:'전화·예약·테이블 관리 = 게스트 응대 경력과 맞음. 풀타임 표기라 근무일 협의 필요'},
+{id:'j8',place:'jinro',title:'홀 직원',role:'홀',type:'파트타임',pay:'$26.44',time:'일–목 16:30–01:30 · 금·토 16:00–02:30',cond:['RSA','영어 소통','호주 경력 우대'],apply:'이메일',posted:'2026-12-01',until:'2027-01-30',url:HB+'eb3e41de-fb72-4cf4-9759-0bcf513c0b21',fit:2,why:'야간 홀. 호주 경력 우대라 도착 직후엔 불리할 수 있음'},
+{id:'j9',place:'whitetomato',title:'홀 스태프 / 주방 스태프',role:'홀',type:'파트타임',pay:'호주 법정 시급',time:'영업 12–14시 · 17–22시',cond:[],apply:'이메일',posted:'2026-12-08',until:'2027-02-06',url:HB+'T4lgD9HLBgGdrAGwH2cE',fit:2,why:'밤 10시 마감이라 귀가 부담이 적음'},
+{id:'j10',place:'janggun',title:'홀 직원',role:'홀',type:'파트타임',pay:'법정 시급',time:'공고에 없음',cond:['RSA'],apply:'전화',posted:'2026-11-26',until:'2027-01-25',url:HB+'2da988be-b4b3-4956-a332-9cf9f4b84930',fit:2,why:'코리아타운 골목 한식당. 점심·저녁 영업'},
+{id:'j11',place:'gangnampocha',title:'홀 스태프 (파트타임)',role:'홀',type:'파트타임',pay:'법정 시급',time:'18:00 또는 19:00 – 02:00',cond:['홀 경력자 환영'],apply:'이메일·전화',posted:'2026-11-26',until:'2027-01-25',url:HB+'eee09aee-0ebb-418a-8f9a-1b69d7f718c3',fit:2,why:'심야 근무가 가능하면 적합',note:'공고에 주소가 없어 구글지도 "Gangnam Pocha"(270 King St) 위치로 표시했습니다.'},
+{id:'j12',place:'hongdae',title:'홀 스태프',role:'홀',type:'파트타임',pay:'법정 기본 시급',time:'면접 때 협의',cond:[],apply:'이메일',posted:'2026-11-21',until:'2027-01-20',url:HB+'7976e05a-5ec1-4c2f-b857-8844874d2873',fit:2,why:'근무시간을 협의할 수 있어 주 3–4일 조건을 말하기 쉬움'},
+{id:'j13',place:'doma',title:'프런트(홀) 스태프',role:'홀',type:'파트타임',pay:'$26.44 + α',time:'17:00–22:30 · 17:00–01:00',cond:['영어 의사소통','경력자 우대'],apply:'공고 원문 참고',posted:'2026-11-21',until:'2027-01-20',url:HB+'1035a731-f6f6-4461-818e-5803f3b77bc0',fit:2,why:'저녁 홀. 영어 응대 필수'},
+{id:'j14',place:'cjlunch',title:'홀 & 키친핸드 (병행)',role:'홀',type:'파트타임',pay:'$26.44 + α',time:'월–토 11:00–15:00, 17:00–21:00',cond:[],apply:'공고 원문 참고',posted:'2026-11-30',until:'2027-01-29',url:HB+'389c017a-8bfb-43dd-bab5-06f1ad7997b3',fit:2,why:'낮 근무 위주. 홀과 주방 일을 함께 함'},
+{id:'j15',place:'seoulo',title:'올라운더 파트타임 (주 약 20시간)',role:'올라운더',type:'파트타임',pay:'$27.81 (본문, Fast Food Award 레벨 1) · 목록 표기 $26.55',time:'월–토 영업시간 안에서 협의',cond:['영어 필수'],apply:'이메일',posted:'2026-11-23',until:'2027-01-22',url:HB+'01ff48cf-0698-48a0-ac7a-9e8a5355dc0a',fit:2,why:'낮 근무, 영어 응대 위주',note:'공고 위치는 Paramount Food Court(108 Bourke St), 구글지도 등록 주소는 101-103 Little Bourke St입니다.'},
+{id:'j16',place:'sevenstar',title:'홀 스태프',role:'홀',type:'풀타임 표기 · 로스터 조정',pay:'기본 시급 + 야간(22시~)·주말·공휴일 수당',time:'월–목 17:00–02:30 · 금·토 17:00–03:30 (하루 평균 7시간)',cond:['RSA 필수','TFN','시티 도보 15분 안 거주자만'],apply:'이메일·구글 폼',posted:'2026-11-17',until:'2027-01-16',url:HB+'3cc997b3-0579-440d-a34b-a559fb4a18d1',fit:1,why:'거주 조건: 리치먼드에 산다면 해당되지 않음. 시티로 이사하면 지원 가능'},
+{id:'j17',place:'hwaro',title:'주방 직원',role:'주방',type:'풀타임',pay:'Restaurant Award (MA000119)',time:'공고 본문 참조',cond:[],apply:'이메일',posted:'2026-12-06',until:'2027-02-04',url:HB+'gokjuAgqJuy8iUlGtud9',fit:1,why:'주방 직무라 이력과는 거리가 있음 — 가게가 지금 사람을 뽑고 있다는 신호'},
+{id:'j18',place:'koreatown',title:'주방 직원',role:'주방',type:'파트타임',pay:'Restaurant Award (MA000119)',time:'월–토 15:00–01:00',cond:[],apply:'이메일',posted:'2026-12-08',until:'2027-02-06',url:HB+'iZiqMFO2nrPEmbfXSMo8',fit:1,why:'주방 직무 — 가게가 지금 사람을 뽑고 있다는 신호'}
+];
+
 const ROLES=[
-['이벤트 데이 스태프','경기장·전시장 고객 안내, 입장 스캔, 주차 안내, 수퍼바이저.','Odam·MONF에서 1만 1천 명 이상 동선 관리와 무사고 현장 운영 경험이 그대로 맞습니다.',['mcg','rodlaver','mcec']],
-['한식당 홀(FOH)·바','코리아타운 일대 한식 BBQ·포차 홀 서빙과 주류 서빙.','한국어·영어 응대 + RSA. 빅토리아주는 브리징 과정이 필요할 수 있습니다(일정·규정 탭).',['hwaro','sevenstar','paiksbbq','koreatown','bbqking','mistypot','healeys']],
-['경기장 F&B (Delaware North)','MCG·마블 스타디움 매점, 바, 케이터링 캐주얼.','대량 인원 응대와 빠른 현장 판단 경험. 주말·야간 가능 조건과 맞습니다.',['mcg','marvel']],
-['갤러리·문화시설 응대·숍','NGV 고객서비스, 관객 참여 프로그램, 디자인 스토어 리테일.','시각디자인 학사 + 아트디렉터 경력. NGV는 과거 캐주얼 시급 $38.01(VPS 2.1) 공고가 있었습니다.',['ngv','ianpotter','acmi']],
-['한인 마트·K-뷰티 리테일','캐셔, 진열, 고객 응대. 영업시간이 길어 주말·야간 시프트가 많습니다.','한국 제품을 두 언어로 설명할 수 있다는 점이 강점입니다.',['hanaro','tokyohome','ikon','koconut']],
-['리조트 캐주얼 (Crown)','F&B, 호텔, 게스트 서비스 등 캐주얼 포지션.','Crown은 임시 비자 소지자를 캐주얼로 고려한다고 명시. 18세 이상·경찰 확인 필요.',['crown']]];
+{t:'한식당 홀·푸드 러너',d:'코리아타운 일대 한식 BBQ·포차·주점의 홀 서빙과 주류 서빙.',w:'한국어·영어 응대 + RSA. 12/9 공고가 가장 많은 분야입니다. 빅토리아 RSA 브리징을 먼저 하세요.',jr:['홀','러너','올라운더'],ids:P.filter(p=>p.cat==='kr').map(p=>p.id)},
+{t:'리셉션·카운터',d:'예약·전화·메시지 응대, 결제, 매장 SNS 보조.',w:'게스트 응대 5년 + 디자인 툴. ON:BEAUTY 리셉션 공고는 Canva·CapCut·SNS 콘텐츠 제작을 우대합니다.',jr:['리셉션','캐셔'],ids:['onbeauty','ssam']},
+{t:'이벤트 데이 스태프',d:'경기장·전시장 고객 안내, 입장 스캔, 주차 안내, 수퍼바이저.',w:'1만 1천 명 이상 동선 관리와 무사고 현장 운영 경험이 그대로 맞습니다. 지금은 포털 공고가 없어 알림 등록이 우선입니다.',ids:['mcg','rodlaver','mcec']},
+{t:'경기장 F&B (Delaware North)',d:'MCG·마블 스타디움 매점, 바, 케이터링 캐주얼.',w:'대량 인원 응대와 빠른 현장 판단 경험. 주말·야간 근무 조건과 맞습니다.',ids:['mcg','marvel']},
+{t:'갤러리·문화시설',d:'NGV 고객 서비스, 관객 참여 프로그램, 디자인 스토어.',w:'시각디자인 학사 + 아트디렉터 경력. NGV는 과거 캐주얼 시급 $38.01 공고가 있었습니다.',ids:['ngv','ianpotter','acmi']},
+{t:'한인 마트·K-뷰티 리테일',d:'캐셔, 진열, 고객 응대. 영업시간이 길어 주말·야간 시프트가 많습니다.',w:'한국 제품을 두 언어로 설명할 수 있다는 점이 강점입니다.',ids:['hanaro','tokyohome','ikon','koconut','onbeauty']},
+{t:'리조트 캐주얼 (Crown)',d:'F&B, 호텔, 게스트 서비스 캐주얼.',w:'Crown은 임시 비자 소지자를 캐주얼로 고려한다고 명시. 18세 이상·경찰 확인 필요.',ids:['crown']}
+];
 const BOARDS=[
-['https://www.hojubada.com/','호주바다','멜번 한인 최대 커뮤니티(호주나라 자매 사이트) · 한인 구인'],
-['https://www.hojunara.com/','호주나라','호주 한인 커뮤니티 · 구인/구직 게시판'],
-['https://au.indeed.com/Korean-Restaurant-jobs-in-Melbourne-VIC','Indeed · 멜버른 한식당','한식당 홀·주방 공고 모음'],
+['https://hojubada.com/jobs/area/melbourne-cbd','호주바다 · 시티 구인','멜번 한인 커뮤니티. 이 앱 공고의 출처'],
+['https://www.hojunara.com/','호주나라','호주 한인 커뮤니티 구인·구직'],
+['https://au.indeed.com/Korean-Restaurant-jobs-in-Melbourne-VIC','Indeed · 멜버른 한식당','한식당 홀·주방 공고'],
 ['https://au.indeed.com/Casual-Event-Staff-jobs-in-Melbourne-VIC','Indeed · 캐주얼 이벤트 스태프','축제·공연·전시 캐주얼'],
-['https://www.seek.com.au/companies/melbourne-convention-n-exhibition-centre-795585','SEEK · MCEC','컨벤션센터 공식 공고 페이지'],
+['https://www.seek.com.au/companies/melbourne-convention-n-exhibition-centre-795585','SEEK · MCEC','컨벤션센터 공고'],
 ['https://jobs.dayforcehcm.com/en-AU/mcc1838/CANDIDATEPORTALMCG','MCG 채용 포털','이벤트 데이 스태프 · 잡 알림'],
+['https://mopt.csod.com/ux/ats/careersite/4/home?c=mopt','Melbourne & Olympic Parks','멜버른 파크·AAMI Park 공고'],
 [DN,'Delaware North','MCG·Marvel 경기장 F&B'],
 ['https://crownresorts.wd3.myworkdayjobs.com/crown_careers','Crown 채용','캐주얼 포지션 검색'],
 ['https://careers.ngv.vic.gov.au/jobs/search','NGV 채용','미술관 공고']];
+const EXCL=[
+['Paik\'s Noodle CBD (470 Little Lonsdale St)','멜버른시 가이드에는 있으나 구글지도에 "영구 폐업" 표시'],
+['Healeys Lane (골목 자체)','가게가 아니라 골목이라 핀에서 뺌. 같은 골목의 Jang Gun 등 개별 가게로 대체'],
+['대장금 홀 직원 공고','급여란이 "택스, 캐쉬" — 현금 지급 공고라 제외'],
+['Crab 89 홀 매니저 공고','매니저·경력 2년·일본어 필수의 연봉직이라 희망 조건과 다름'],
+['Snow Monkey Ramen 홀 공고','풀타임 주 5일 · 시티와 사우스야라 중 근무 매장을 특정할 수 없음'],
+['샌드위치 메이커·푸드코트 홀 공고','업체명이나 주소가 없어 구글지도 대조 불가'],
+['주방 전용 공고 (두부, Izakaya Domo, 부자치킨, 대장금 육부 등)','직무가 이력과 맞지 않음. 이미 지도에 있는 가게(화로구이·Korea Town)의 주방 공고만 참고로 표시'],
+['MCEC 공고 수','SEEK가 자동 접속을 막아 12/9 공고 수를 확인하지 못함'],
+['ACMI·State Library·Museums Victoria 채용 페이지','404/403으로 열리지 않음. ACMI는 위치와 숍 전화만 표시'],
+['Arts Centre Melbourne 이벤트 어텐던트','공고 링크 404(마감)'],
+['Miga Korean Jeongsik','Indeed 요약에서만 확인되고 공식 출처가 없어 제외'],
+['공고 속 개인 이메일·휴대폰','옮기지 않음. 지원 연락처는 공고 원문에서 확인']];
 const SRC=[
-['https://www.google.com/maps','구글지도: 전 장소 주소·전화·평점·좌표·영업 상태(폐업 여부) 대조'],
-[KT,'멜버른시 공식 코리아타운 가이드(2025.10.8 갱신): 업체 목록'],
-[WO+'/eat-and-drink/melbourne-hwaro-korean-bbq-restaurant','Hwaro 주소·전화'],
-[WO+'/eat-and-drink/seven-star-pocha','Seven Star Pocha 주소·영업시간'],
-[WO+'/eat-and-drink/korea-town','Korea Town 주소·전화·이메일'],
-[WO+'/eat-and-drink/bbq-king-melbourne','BBQ King 주소·이메일'],
-[WO+'/eat-and-drink/misty-pot-korean-grill-cafe-and-bar','Misty Pot 주소·전화·이메일'],
-[WO+'/shop/hanaromart-asian-grocery-store','Hanaromart 주소·이메일'],
-[WO+'/shop/tokyo-hometown-japanese-korean-supermarket','Tokyo Hometown 주소·전화'],
-[WO+'/shop/ikon-store-bourke','iKON Store 주소·전화'],
-['https://mcg.org.au/about/mcg-jobs/event-day-staff','MCG 이벤트 스태프 직무·모집 주기·포털'],
-['https://mcg.org.au/about/mcg-jobs','MCG 경기일 환대 = Delaware North'],
-['https://mcec.com.au/contact-us','MCEC 주소·대표전화'],
-['https://mcec.com.au/work-with-us','MCEC 직무 분야·SEEK 링크'],
-['https://www.melbournepark.com.au/about/our-people/','멜버른 파크 채용 포털'],
-['https://www.crownresorts.com.au/careers','Crown 지원 요건·임시비자 캐주얼'],
+['https://www.google.com/maps','구글지도: 31곳 이름·주소·전화·평점·리뷰 수·좌표·영업시간·폐업 여부'],
+['https://hojubada.com/jobs/area/melbourne-cbd','호주바다 시티 구인 목록과 각 공고(게시일·게시 기간·본문)'],
+['https://jobs.dayforcehcm.com/en-AU/mcc1838/CANDIDATEPORTALMCG','MCG 채용 포털: 공고 0건'],
+['https://mopt.csod.com/ux/ats/careersite/4/home?c=mopt','Melbourne & Olympic Parks 포털: 공고 1건'],
+['https://crownresorts.wd3.myworkdayjobs.com/crown_careers','Crown Workday: 전체 64건, 캐주얼 3건'],
+['https://careers.ngv.vic.gov.au/jobs/search','NGV 채용: 공고 1건'],
+['https://careers.delawarenorth.com/job-search-results/?location=Melbourne%2C%20Victoria%2C%20Australia','Delaware North 멜버른 검색: 0건'],
+[KT,'멜버른시 공식 코리아타운 가이드(2025.10.8 갱신)'],
+['https://mcg.org.au/about/mcg-jobs/event-day-staff','MCG 이벤트 스태프 직무·모집 주기'],
+['https://mcec.com.au/work-with-us','MCEC 직무 분야·SEEK 게시'],
+['https://www.melbournepark.com.au/about/our-people/','멜버른 파크 채용 안내'],
+['https://www.crownresorts.com.au/careers','Crown 지원 요건·임시 비자 캐주얼'],
 ['https://www.marvelstadium.com.au/careers','Marvel Stadium 채용 마감 표기'],
-['https://careers.ngv.vic.gov.au/','NGV 현재 공고'],
-['https://www.ngv.vic.gov.au/','NGV 트리엔날레 기간'],
-['https://www.acmi.net.au/visit/','ACMI 위치·숍 전화'],
 ['https://www.vic.gov.au/rsa-training','빅토리아 RSA 브리징 조건(2026.7.31 갱신)'],
 ['https://www.fairwork.gov.au/newsroom/media-releases/2026-media-releases/july-2026/20260701-minimum-wage-increase-media-release','2026.7.1 최저임금'],
+['https://www.fairwork.gov.au/pay-and-wages/paying-wages/pay-slips','급여명세서 규정'],
 ['https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/work-holiday-417/6-month-work-limitation','워홀 6개월 조건 8547'],
 ['https://www.ausopen.com/','호주오픈 2027 일정'],
-['https://www.hojunara.com/','호주나라·호주바다 사이트 정보']];
+['https://www.ngv.vic.gov.au/','NGV 트리엔날레 기간']];
 
-const $=s=>document.querySelector(s);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmt=n=>n.toLocaleString('en-US');
-const km=(a,b)=>{const R=6371,r=Math.PI/180,x=Math.sin((b.lat-a.lat)*r/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin((b.lon-a.lon)*r/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
-P.forEach(p=>p.d=km(HOME,p));
-const gLink=p=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.gq);
-const EXT='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7 9" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>';
-const CANEMBED=!/claude|anthropic/i.test(location.hostname);
-const STK='mwhjobs.v1';let marks={};try{marks=JSON.parse(localStorage.getItem(STK)||'{}')}catch(e){}
-const saveMarks=()=>{try{localStorage.setItem(STK,JSON.stringify(marks))}catch(e){}};
-let cat='all',q='',sel=null,zoom='all',only=null,sort='d',detail=false;
-const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),1800)};
+/* ---------- helpers ---------- */
+const byId=Object.fromEntries(P.map(p=>[p.id,p]));
+const FIT={3:['b','잘 맞음'],2:['n','지원 가능'],1:['y','조건 확인']};
+const HS={open:['g dot','구인 중'],kitchen:['y','주방만 구인'],portal:['b','공식 포털'],closed:['r','자체 채용 마감'],ask:['n','공고 없음 · 직접 문의']};
+const MEL=Date.parse.bind(Date);
+const expired=j=>Date.now()>MEL(j.until+'T23:59:59+11:00');
+const jobsOf=id=>J.filter(j=>j.place===id);
+const liveOf=id=>jobsOf(id).filter(j=>!expired(j));
+const guest=j=>j.role!=='주방';
+function hire(p){const js=liveOf(p.id);if(js.some(guest))return'open';if(js.length)return'kitchen';if(p.closed)return'closed';if(p.portal)return'portal';return'ask'}
+const fitOf=p=>Math.max(0,...liveOf(p.id).filter(guest).map(j=>j.fit));
+const latest=p=>jobsOf(p.id).map(j=>j.posted).sort().pop()||'';
+const md=d=>{const[,m,dd]=d.split('-');return +m+'/'+ +dd};
+function ago(d){const n=Math.floor((Date.now()-MEL(d+'T12:00:00+11:00'))/864e5);return n<=0?'오늘':n+'일 전'}
+function hav(a,b){const R=6371,t=x=>x*Math.PI/180,dl=t(b.lat-a.lat),dn=t(b.lon-a.lon);const s=Math.sin(dl/2)**2+Math.cos(t(a.lat))*Math.cos(t(b.lat))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(s))}
+P.forEach(p=>p.d=hav(HOME,p));
+const stars=r=>`<span class="stars" style="--r:${r}" aria-hidden="true"><i></i></span>`;
+const rating=p=>p.g?`<span class="rt"><b>${p.g[0].toFixed(1)}</b>${stars(p.g[0])}<span>(${p.g[1].toLocaleString('en-US')})</span></span>`:'';
+function melNow(){const parts=new Intl.DateTimeFormat('en-US',{timeZone:'Australia/Melbourne',weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date());const g=t=>parts.find(x=>x.type===t).value;return{d:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].indexOf(g('weekday')),m:+g('hour')*60+ +g('minute'),hm:g('hour')+':'+g('minute')}}
+const tm=s=>+s.slice(0,2)*60+ +s.slice(2);
+const hhmm=m=>{m=((m%1440)+1440)%1440;return m===0?'자정':String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+const fmtR=r=>{const[a,b]=r.split('-');return a.slice(0,2)+':'+a.slice(2)+'–'+(b==='2400'?'24:00':b.slice(0,2)+':'+b.slice(2))};
+function ivs(h){const o=[];h.split('|').forEach((s,d)=>{if(s==='x')return;s.split(',').forEach(r=>{let[a,b]=r.split('-').map(tm);if(b<=a)b+=1440;o.push([d*1440+a,d*1440+b])})});return o}
+function openState(p){if(!p.h)return null;const n=melNow(),w=n.d*1440+n.m,W=10080,list=ivs(p.h);
+  for(const[a,b]of list)for(const k of[0,-W])if(a+k<=w&&w<b+k){const left=b+k-w;return{open:true,txt:`<span class="open">영업 중</span> · ${left<=60?'곧 ':''}${hhmm(b)} 종료`}}
+  let best=Infinity;for(const[a]of list)for(const k of[0,W])if(a+k>w&&a+k<best)best=a+k;
+  if(best===Infinity)return{open:false,txt:'<span class="shut">영업 정보 없음</span>'};
+  const day=Math.floor(best/1440)%7;return{open:false,txt:`<span class="shut">영업 종료</span> · ${day===n.d?'':DAYS[day]+'요일 '}${hhmm(best)} 시작`}}
+const isOpen=p=>!!openState(p)?.open;
 
-// KPI
-{const mcg=P.find(p=>p.id==='mcg');
-$('#kpis').innerHTML=[[P.length+'곳','지원 후보 장소'],[P.length+'/'+P.length,'구글지도 대조 완료'],['$33.05','캐주얼 최저시급'],[mcg.d.toFixed(1)+'km','리치먼드역→MCG']].map(([b,s])=>`<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join('')}
-$('#legend').innerHTML=Object.entries(CATS).map(([k,v])=>`<span><i style="background:var(--${k})"></i>${v.n}</span>`).join('')+'<span><i style="background:#151515;border-radius:2px"></i>기준: 리치먼드역 · 점선 1km 간격</span>';
+/* ---------- state ---------- */
+const KEY='mwhjobs.v2';
+let marks={};try{marks=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem('mwhjobs.v1')||'{}')||{}}catch(e){}
+const saveMarks=()=>{try{localStorage.setItem(KEY,JSON.stringify(marks))}catch(e){}};
+const F={cat:null,hire:false,open:false,saved:false,only:null,onlyName:'',q:''};
+let SORT='fit',SEL=null,DETAIL=false;
+const MOBILE=()=>matchMedia('(max-width:820px)').matches;
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),2200)}
 
-const vis=()=>P.filter(p=>(only?only.includes(p.id):true)&&(cat==='all'||(cat==='mine'?marks[p.id]:p.cat===cat))&&(!q||(p.name+p.sub+(p.addr||'')+p.fit+CATS[p.cat].n).toLowerCase().includes(q)));
+/* ---------- icons ---------- */
+const sv=(d,s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const I={
+ back:sv('<path d="M19 12H5M12 19l-7-7 7-7"/>'),x:sv('<path d="M6 6l12 12M18 6 6 18"/>'),
+ dir:sv('<path d="M3 11l18-8-8 18-2-8z"/>',18),save:sv('<path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>',18),
+ phone:sv('<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.3 1.8.6 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.5 2.7.6a2 2 0 0 1 1.7 2z"/>',18),
+ web:sv('<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',18),
+ share:sv('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',18),
+ pin:sv('<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'),
+ clock:sv('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),mail:sv('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>'),
+ brief:sv('<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>',18),
+ user:sv('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',18),
+ train:sv('<rect x="5" y="3" width="14" height="13" rx="3"/><path d="M5 10h14M9 19l-2 2M15 19l2 2"/>'),
+ ext:sv('<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',14),
+ g:sv('<path d="M9 20l-6-2V4l6 2 6-2 6 2v14l-6-2-6 2zM9 6v14M15 4v14"/>'),check:sv('<path d="M20 6 9 17l-5-5"/>',18)};
 
-function chips(){
-  const all=[['all','전체',P.length],...Object.entries(CATS).map(([k,v])=>[k,v.n,P.filter(p=>p.cat===k).length]),['mine','★ 진행 중',P.filter(p=>marks[p.id]).length]];
-  $('#chips').innerHTML=all.map(([k,n,c])=>`<button class="chip" data-c="${k}" aria-pressed="${cat===k&&!only}">${CATS[k]?`<i style="background:var(--${k})"></i>`:''}${n}<small>${c}</small></button>`).join('')+(only?`<button class="chip" data-c="clear" aria-pressed="true">직무 필터 해제 ✕</button>`:'');
-}
-function list(){
-  const v=vis().sort(sort==='d'?(a,b)=>a.d-b.d:sort==='r'?(a,b)=>(b.g?.[0]||0)-(a.g?.[0]||0):(a,b)=>(b.g?.[1]||0)-(a.g?.[1]||0));
-  $('#count').textContent=`${v.length}곳`;
-  $('#list').innerHTML=v.length?v.map(p=>`<button class="row${sel===p.id?' on':''}" data-id="${p.id}" aria-pressed="${sel===p.id}"><i style="background:var(--${p.cat})"></i><span><b>${esc(p.name)}</b><span class="s">${esc(p.sub)}</span><br><span class="pill ${p.st}">${ST[p.st]}</span>${marks[p.id]?` <span class="pill ask">★ ${esc(marks[p.id])}</span>`:''}</span><span class="r">${p.g?`★ ${p.g[0]}<em>${fmt(p.g[1])}개 리뷰</em>`:''}<em>${p.d.toFixed(1)}km</em></span></button>`).join(''):`<div class="empty">조건에 맞는 곳이 없습니다.<br><button class="btn" id="reset">필터 초기화</button></div>`;
-}
+/* ---------- filtering & list ---------- */
+function matches(p){
+  if(F.only&&!F.only.includes(p.id))return false;
+  if(F.cat&&p.cat!==F.cat)return false;
+  if(F.hire&&hire(p)!=='open')return false;
+  if(F.open&&!isOpen(p))return false;
+  if(F.saved&&!marks[p.id])return false;
+  if(F.q){const hay=[p.name,p.sub,p.gcat,p.addr,CATS[p.cat].n,...jobsOf(p.id).map(j=>j.title+' '+j.role)].join(' ').toLowerCase();if(!F.q.toLowerCase().split(/\s+/).filter(Boolean).every(w=>hay.includes(w)))return false}
+  return true}
+function sorted(arr){const a=arr.slice();
+  if(SORT==='dist')a.sort((x,y)=>x.d-y.d);
+  else if(SORT==='rating')a.sort((x,y)=>(y.g?.[0]||0)-(x.g?.[0]||0)||(y.g?.[1]||0)-(x.g?.[1]||0));
+  else if(SORT==='new')a.sort((x,y)=>latest(y).localeCompare(latest(x))||x.d-y.d);
+  else{const rank=p=>({open:3,kitchen:1,portal:1}[hire(p)]||0);a.sort((x,y)=>fitOf(y)-fitOf(x)||rank(y)-rank(x)||latest(y).localeCompare(latest(x))||x.d-y.d)}
+  return a}
+function visible(){return P.filter(matches)}
 
-// Web Mercator, Google 256px tiles
-const wx=(lon,z)=>(lon+180)/360*256*2**z;
-const wy=(lat,z)=>{const s=Math.sin(lat*Math.PI/180);return(0.5-Math.log((1+s)/(1-s))/(4*Math.PI))*256*2**z};
-const lat0=y=>{const n=Math.PI-2*Math.PI*y;return 180/Math.PI*Math.atan(Math.sinh(n))};
-let view=null,lastSrc='';
-function fit(){
-  const box=$('#mapbox'),W=box.clientWidth,H=box.clientHeight;if(!W||!H)return;
-  const pts=zoom==='cbd'?P.filter(p=>p.lon<144.972&&p.lat>-37.8178&&p.lat<-37.80):[...P,HOME];
-  const pad=W<600?36:70;let z=17;
-  for(;z>10;z--){const xs=pts.map(p=>wx(p.lon,z)),ys=pts.map(p=>wy(p.lat,z));if(Math.max(...xs)-Math.min(...xs)<=W-2*pad&&Math.max(...ys)-Math.min(...ys)<=H-2*pad)break}
-  const xs=pts.map(p=>wx(p.lon,z)),ys=pts.map(p=>wy(p.lat,z));
-  const cx=(Math.max(...xs)+Math.min(...xs))/2,cy=(Math.max(...ys)+Math.min(...ys))/2;
-  const clon=cx/(256*2**z)*360-180,clat=lat0(cy/(256*2**z));
-  view={z,cx,cy,W,H,clat,clon};
-  if(CANEMBED&&!detail){const src=`https://maps.google.com/maps?ll=${clat.toFixed(6)},${clon.toFixed(6)}&z=${z}&t=m&hl=ko&output=embed`;if(src!==lastSrc){$('#gmap').src=src;lastSrc=src}}
-  draw();
-}
-function draw(){
-  if(!view)return;const {z,cx,cy,W,H}=view;const v=new Set(vis().map(p=>p.id));
-  const X=lon=>wx(lon,z)-cx+W/2,Y=lat=>wy(lat,z)-cy+H/2;
-  const mpp=156543.03392*Math.cos(HOME.lat*Math.PI/180)/2**z;const hx=X(HOME.lon),hy=Y(HOME.lat);
-  let s='';for(const r of [1,2,3,4,5]){const R=r*1000/mpp;s+=`<circle cx="${hx}" cy="${hy}" r="${R}" fill="none" stroke="#151515" stroke-opacity=".45" stroke-width="1.5" stroke-dasharray="5 6"/><text x="${hx-R*.707}" y="${hy-R*.707}" font-size="13" font-weight="700" fill="#151515" stroke="#fff" stroke-width="4" paint-order="stroke" text-anchor="end">${r}km</text>`}
-  s+=`<rect x="${hx-8}" y="${hy-8}" width="16" height="16" fill="#151515" stroke="#fff" stroke-width="2.5"/><text x="${hx}" y="${hy+26}" font-size="14" font-weight="700" fill="#151515" stroke="#fff" stroke-width="4" paint-order="stroke" text-anchor="middle">${HOME.n}</text>`;
-  if(!CANEMBED)for(const t of STN)s+=`<rect x="${X(t.lon)-5}" y="${Y(t.lat)-5}" width="10" height="10" fill="#fff" stroke="#5e5a59" stroke-width="2"/><text x="${X(t.lon)}" y="${Y(t.lat)+22}" font-size="13" fill="#5e5a59" text-anchor="middle">${t.n}</text>`;
-  $('#rings').innerHTML=s;
-  const layer=$('#layer');layer.querySelectorAll('.pin,.plabel').forEach(e=>e.remove());
-  let h='';for(const p of P){h+=`<button class="pin${p.id===sel?' on':''}${v.has(p.id)?'':' dim'}" data-id="${p.id}" style="left:${X(p.lon)}px;top:${Y(p.lat)}px" title="${esc(p.name)}" aria-label="${esc(p.name)}" ${v.has(p.id)?'':'tabindex="-1"'}><i style="background:var(--${p.cat})"></i></button>`}
-  const sp=P.find(p=>p.id===sel);if(sp)h+=`<div class="plabel" style="left:${Math.min(Math.max(X(sp.lon),110),W-110)}px;top:${Y(sp.lat)}px">${esc(sp.name)}</div>`;
-  layer.insertAdjacentHTML('beforeend',h);
-}
-const ro=new ResizeObserver(()=>fit());ro.observe($('#mapbox'));
+function itemHTML(p){const hs=hire(p),st=openState(p),js=liveOf(p.id).filter(guest),f=fitOf(p);
+  const jl=js.length?`<div class="jl">${I.brief.replace('width="18" height="18"','width="14" height="14"')}<span>${esc(js[0].title)}${js.length>1?` 외 ${js.length-1}건`:''}</span><small>${md(js[0].posted)} 게시</small></div>`:'';
+  return `<button class="item${p.id===SEL?' on':''}" data-id="${p.id}" role="listitem">
+  <div class="it1"><span class="nm"><i class="cd" style="background:${CATS[p.cat].c}"></i>${esc(p.name)}</span>${marks[p.id]?`<span class="badge mine">${esc(marks[p.id])}</span>`:''}</div>
+  ${p.g?`<div class="rt"><b>${p.g[0].toFixed(1)}</b>${stars(p.g[0])}<span>(${p.g[1].toLocaleString('en-US')})</span><span>· ${esc(p.gcat||p.sub)} · ${p.d.toFixed(1)}km</span></div>`:''}
+  <div class="ad">${esc(p.addr)}</div>
+  ${st?`<div class="op">${st.txt}</div>`:p.hn?`<div class="op">${esc(p.hn)}</div>`:''}
+  ${jl}
+  <div class="hr"><span class="badge ${HS[hs][0]}">${HS[hs][1]}</span>${f?`<span class="badge ${FIT[f][0]}">${FIT[f][1]}</span>`:''}</div>
+  </button>`}
 
-function drawer(){
-  const d=$('#drawer'),p=P.find(x=>x.id===sel);
-  if(!p){d.hidden=true;return}
-  d.hidden=false;
-  d.innerHTML=`<div class="dh"><div><span class="cat" style="color:var(--${p.cat})">${CATS[p.cat].n}</span><h2>${esc(p.name)}</h2><div class="rate">${p.g?`구글 평점 ★ ${p.g[0]} · 리뷰 ${fmt(p.g[1])}개`:'골목 단위 위치'}</div></div><button class="x" id="close" aria-label="상세 닫기"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 3l10 10M13 3 3 13" stroke="currentColor" stroke-width="2"/></svg></button></div>
-  <div class="fit"><b>이력서와 맞는 점</b><br>${esc(p.fit)}</div>
-  <dl>${p.addr?`<dt>주소</dt><dd>${esc(p.addr)}</dd>`:''}${p.tel?`<dt>전화</dt><dd>${esc(p.tel)}</dd>`:''}${p.mail?`<dt>이메일</dt><dd>${esc(p.mail)}</dd>`:''}<dt>거리</dt><dd>리치먼드역에서 직선 ${p.d.toFixed(1)}km</dd><dt>채용</dt><dd><span class="pill ${p.st}">${ST[p.st]}</span><br>${esc(p.stt)}</dd></dl>
-  <div class="acts"><a class="btn pri" href="${gLink(p)}" target="_blank" rel="noopener">구글지도 앱에서 열기 ${EXT}</a>${CANEMBED?`<button class="btn" id="zoomin" aria-pressed="${detail}">${detail?'핀 지도로 돌아가기':'지도에서 자세히'}</button>`:''}${p.careers?`<a class="btn" href="${esc(p.careers)}" target="_blank" rel="noopener">채용 페이지 ${EXT}</a>`:''}${p.dn?`<a class="btn" href="${DN}" target="_blank" rel="noopener">F&amp;B 채용 ${EXT}</a>`:''}${p.web?`<a class="btn" href="${esc(p.web)}" target="_blank" rel="noopener">웹사이트 ${EXT}</a>`:''}${p.tel?`<button class="btn" data-copy="${esc(p.tel)}">전화번호 복사</button>`:''}${p.mail?`<button class="btn" data-copy="${esc(p.mail)}">이메일 복사</button>`:''}</div>
-  <label class="mark">내 진행 상태<select id="m-${p.id}" data-id="${p.id}"><option value="">선택 안 함</option>${['관심','이력서 보냄','연락 옴','근무 중'].map(o=>`<option${marks[p.id]===o?' selected':''}>${o}</option>`).join('')}</select></label>
-  <div class="src">구글지도 대조(2026-12-09): ${esc(p.chk)}<br>원출처: <a href="${esc(p.src)}" target="_blank" rel="noopener">${esc(new URL(p.src).hostname)}</a></div>`;
-}
-function setDetail(on){
-  detail=on;$('#mapbox').classList.toggle('detail',on);$('#back').hidden=!on;$('#zAll').hidden=on;$('#zCbd').hidden=on;$('#hint').hidden=on;
-  if(on){const p=P.find(x=>x.id===sel);$('#gmap').src=`https://maps.google.com/maps?q=${encodeURIComponent(p.gq)}&z=17&hl=ko&output=embed`;lastSrc=''}else fit();
-}
-function pick(id){sel=sel===id&&!detail?null:id;if(detail)setDetail(false);list();draw();drawer();const r=document.querySelector(`.row[data-id="${id}"]`);r&&r.scrollIntoView({block:'nearest'})}
-function render(){chips();list();draw();drawer()}
+function renderSum(){const all=P.filter(p=>!F.only||F.only.includes(p.id));
+  const nH=all.filter(p=>hire(p)==='open').length,nO=all.filter(isOpen).length,nS=all.filter(p=>marks[p.id]).length,t=melNow();
+  $('#sum').innerHTML=[['hire',nH,'구인 중','var(--hire)'],['open',nO,'지금 영업 중','var(--ok)'],['saved',nS,'저장','var(--accent)']].map(([k,n,l,c])=>`<button type="button" data-k="${k}" aria-pressed="${F[k]}" title="${k==='open'?'멜버른 현재 시각 '+t.hm+' 기준':k==='hire'?'손님 응대 공고가 있는 곳만':'저장하거나 진행 상태를 표시한 곳'}"><b>${n}</b><span><i style="color:${c}"></i>${l}</span></button>`).join('')}
+function renderActive(){const t=[];
+  if(F.only)t.push(`<button class="tag" data-x="only">직무: ${esc(F.onlyName)} ${sv('<path d="M6 6l12 12M18 6 6 18"/>',14)}</button>`);
+  if(F.q)t.push(`<button class="tag" data-x="q">"${esc(F.q)}" ${sv('<path d="M6 6l12 12M18 6 6 18"/>',14)}</button>`);
+  $('#activef').innerHTML=t.join('')}
+function renderList(){const v=sorted(visible());
+  $('#count').textContent=`${v.length}곳 · 멜버른 ${melNow().hm}`;
+  $('#list').innerHTML=v.length?v.map(itemHTML).join(''):`<div class="empty">조건에 맞는 장소가 없습니다.<br><button class="btn sm" id="resetF" style="margin-top:12px">필터 초기화</button></div>`;
+  renderSum();renderActive();MAP.syncPins(v)}
+function renderChips(){
+  $('#chips').innerHTML=`<button class="chip" data-c="" aria-pressed="${!F.cat}">전체</button>`+Object.entries(CATS).map(([k,c])=>`<button class="chip" data-c="${k}" aria-pressed="${F.cat===k}"><i style="background:${c.c}"></i>${c.n}</button>`).join('');
+  $('#legend').innerHTML=Object.values(CATS).map(c=>`<span><i style="background:${c.c}"></i>${c.n}</span>`).join('')+`<span><i class="lh"></i>구인 중</span>`}
 
-$('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;if(b.dataset.c==='clear')only=null;else{cat=b.dataset.c;only=null}sel=null;render()});
-$('#q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();list();draw()});
-$('#sort').addEventListener('change',e=>{sort=e.target.value;list()});
-$('#list').addEventListener('click',e=>{if(e.target.id==='reset'){cat='all';q='';only=null;$('#q').value='';render();return}const r=e.target.closest('.row');if(r)pick(r.dataset.id)});
-$('#layer').addEventListener('click',e=>{const t=e.target.closest('.pin');if(t)pick(t.dataset.id)});
-$('#drawer').addEventListener('click',e=>{
-  if(e.target.closest('#close')){sel=null;if(detail)setDetail(false);render();return}
-  if(e.target.closest('#zoomin')){setDetail(!detail);drawer();return}
-  const cp=e.target.closest('[data-copy]');if(cp){const t=cp.dataset.copy;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('복사했습니다: '+t),()=>toast(t))}
-});
-$('#drawer').addEventListener('change',e=>{const s=e.target.closest('select');if(!s)return;if(s.value)marks[s.dataset.id]=s.value;else delete marks[s.dataset.id];saveMarks();chips();list();toast(s.value?'상태 저장: '+s.value:'상태 해제')});
-$('#back').addEventListener('click',()=>{setDetail(false);drawer()});
-for(const [id,z] of [['#zAll','all'],['#zCbd','cbd']])$(id).addEventListener('click',()=>{zoom=z;$('#zAll').setAttribute('aria-pressed',z==='all');$('#zCbd').setAttribute('aria-pressed',z==='cbd');fit()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sel){sel=null;if(detail)setDetail(false);render()}});
+/* ---------- detail ---------- */
+const dirUrl=p=>`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(p.gq)}&travelmode=transit`;
+const homeDirUrl=p=>`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent('Richmond Station, Richmond VIC')}&destination=${encodeURIComponent(p.gq)}&travelmode=transit`;
+const gUrl=p=>`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.gq)}`;
+function jobHTML(j,withEmp){const old=expired(j),p=byId[j.place];
+  return `<article class="job${old?' old':''}">
+  ${withEmp?`<div class="emp"><span>${esc(p?p.name:j.emp)} · ${esc(p?p.addr.split(',')[0]:j.area)}</span></div>`:''}
+  <div class="jt">${esc(j.title)}</div>
+  <div class="jm"><span class="badge ${FIT[j.fit][0]}">${FIT[j.fit][1]}</span><span class="badge n">${esc(j.role)}</span><span class="badge n">${esc(j.type)}</span>${old?'<span class="badge r">게시 기간 지남</span>':''}</div>
+  <dl class="kv"><dt>급여</dt><dd>${esc(j.pay)}</dd><dt>시간</dt><dd>${esc(j.time)}</dd>${j.cond.length?`<dt>조건</dt><dd>${j.cond.map(esc).join(' · ')}</dd>`:''}<dt>지원</dt><dd>${esc(j.apply)} · 연락처는 원문에서</dd></dl>
+  <p class="why">${esc(j.why)}</p>${j.note?`<p class="note">${esc(j.note)}</p>`:''}
+  <div class="jf"><span>${md(j.posted)} 게시 · ${ago(j.posted)}<br>게시판 노출 ~${md(j.until)}</span><a class="btn sm" href="${j.url}" target="_blank" rel="noopener">공고 원문 ${I.ext}</a></div></article>`}
+function weekHTML(p){const n=melNow();return `<table class="wk">${p.h.split('|').map((s,i)=>`<tr${i===n.d?' class="today"':''}><td>${DAYS[i]}</td><td>${s==='x'?'휴무':s.split(',').map(fmtR).join(', ')}</td></tr>`).join('')}</table>`}
+function detailHTML(p){const js=jobsOf(p.id),hs=hire(p),st=openState(p),m=marks[p.id];
+  return `<div class="dtop"><button class="iconbtn" id="dBack" aria-label="목록으로">${I.back}</button><span class="crumb">${esc(CATS[p.cat].n)}</span><button class="iconbtn" id="dClose" aria-label="상세 닫기">${I.x}</button></div>
+  <div class="dhead"><h2>${esc(p.name)}</h2>${rating(p)}<div class="gc">${esc(p.gcat||'')}${p.gcat?' · ':''}${esc(p.sub)}</div>${st?`<div class="op">${st.txt} <span style="color:var(--text-3)">(멜버른 ${melNow().hm})</span></div>`:''}</div>
+  <div class="acts">
+    <a class="act pri" href="${dirUrl(p)}" target="_blank" rel="noopener"><i>${I.dir}</i>길찾기</a>
+    <button class="act" id="dSave" aria-pressed="${!!m}"><i>${I.save}</i>${m?'저장됨':'저장'}</button>
+    ${p.tel?`<a class="act" href="tel:${p.tel.replace(/[^+\d]/g,'')}"><i>${I.phone}</i>전화</a>`:`<span class="act dis"><i>${I.phone}</i>전화</span>`}
+    ${p.web?`<a class="act" href="${esc(p.web)}" target="_blank" rel="noopener"><i>${I.web}</i>웹사이트</a>`:`<span class="act dis"><i>${I.web}</i>웹사이트</span>`}
+    <button class="act" id="dShare"><i>${I.share}</i>공유</button>
+  </div>
+  <section class="sec"><h3>${I.brief} 채용 <span class="badge ${HS[hs][0]}">${HS[hs][1]}</span></h3>
+    ${js.map(j=>jobHTML(j)).join('')}
+    ${p.portal?`<div class="portal"><b>${esc(p.portal.now)}</b><p>${esc(p.portal.next)} · 12/9 확인</p><a class="btn sm pri" href="${p.portal.u}" target="_blank" rel="noopener">공식 채용 포털 ${I.ext}</a>${p.dn?` <a class="btn sm" href="${DN}" target="_blank" rel="noopener">Delaware North ${I.ext}</a>`:''}</div>`:''}
+    ${!js.length&&!p.portal?`<p>12/9 기준 공개 공고를 찾지 못했습니다. ${p.mail?'아래 공식 이메일로 이력서를 보내거나':'전화로 묻거나'} 바쁘지 않은 시간에 이력서를 들고 방문하세요.</p>`:''}
+  </section>
+  <section class="sec"><h3>${I.user} 이 이력과 맞는 점</h3><p>${esc(p.fit)}</p></section>
+  <div class="rows">
+    <div class="row">${I.pin}<div class="rv">${esc(p.addr)}<button class="mini" id="dCopy">복사</button><span class="sub">리치먼드역에서 직선 ${p.d.toFixed(1)}km · <a href="${homeDirUrl(p)}" target="_blank" rel="noopener" style="color:var(--info-text)">대중교통 경로</a></span></div></div>
+    <div class="row">${I.clock}<div class="rv">${st?st.txt:esc(p.hn||'')}${p.h?weekHTML(p):''}<span class="sub">구글지도 영업시간 · 12/9 확인</span></div></div>
+    ${p.tel?`<div class="row">${I.phone.replace('width="18" height="18"','width="20" height="20"')}<div class="rv"><a href="tel:${p.tel.replace(/[^+\d]/g,'')}">${esc(p.tel)}</a><span class="sub">가게 대표 번호</span></div></div>`:''}
+    ${p.web?`<div class="row">${I.web.replace('width="18" height="18"','width="20" height="20"')}<div class="rv"><a href="${esc(p.web)}" target="_blank" rel="noopener">${esc(p.web.replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,''))}</a></div></div>`:''}
+    ${p.mail?`<div class="row">${I.mail}<div class="rv"><a href="mailto:${esc(p.mail)}">${esc(p.mail)}</a><span class="sub">공식 가이드·웹사이트에 공개된 이메일</span></div></div>`:''}
+    <div class="row">${I.g}<div class="rv"><a href="${gUrl(p)}" target="_blank" rel="noopener">구글지도에서 사진·리뷰 보기</a></div></div>
+  </div>
+  <section class="sec"><h3>${I.check} 내 진행 상태</h3><div class="seg" id="dSeg">${['관심','지원함','면접','합격','보류'].map(s=>`<button type="button" data-s="${s}" aria-pressed="${m===s}">${s}</button>`).join('')}</div><p style="font-size:12px">이 브라우저에만 저장됩니다.</p></section>
+  <div class="foot">확인 2026.12.9 · ${esc(p.chk)}</div>`}
+function openDetail(id,opt={}){const p=byId[id];if(!p)return;SEL=id;DETAIL=true;
+  const d=$('#detail');d.innerHTML=detailHTML(p);d.hidden=false;$('#list').hidden=true;$('.phead').hidden=true;d.scrollTop=0;
+  $('#dBack').onclick=()=>closeDetail();$('#dClose').onclick=()=>closeDetail(true);
+  $('#dSave').onclick=()=>{marks[id]?delete marks[id]:marks[id]='관심';saveMarks();openDetail(id,{keep:1});renderList();toast(marks[id]?'저장했습니다':'저장을 해제했습니다')};
+  $('#dShare').onclick=async()=>{const url=location.href.split('#')[0]+'#map/'+id;try{if(navigator.share){await navigator.share({title:p.name,url});return}}catch(e){return}copy(url,'링크를 복사했습니다')};
+  $('#dCopy').onclick=()=>copy(p.addr,'주소를 복사했습니다');
+  $('#dSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;const s=b.dataset.s;marks[id]===s?delete marks[id]:marks[id]=s;saveMarks();openDetail(id,{keep:1});renderList()};
+  MAP.select(id);
+  if(!opt.keep){if(MOBILE())SHEET.set('half');if(!opt.nofly)MAP.flyTo(p.lat,p.lon,Math.max(MAP.z(),16))}
+  const h='#map/'+id;if(location.hash!==h)history.replaceState(null,'',h);
+  document.querySelectorAll('.item').forEach(e=>e.classList.toggle('on',e.dataset.id===id))}
+function closeDetail(clearSel){DETAIL=false;$('#detail').hidden=true;$('#list').hidden=false;$('.phead').hidden=false;
+  if(clearSel){SEL=null;MAP.select(null)}
+  if(location.hash.startsWith('#map/'))history.replaceState(null,'','#map');
+  renderList();if(SEL){const e=document.querySelector(`.item[data-id="${SEL}"]`);e&&e.scrollIntoView({block:'nearest'})}}
+function copy(t,msg){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast(msg),()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast(msg)}catch(e){toast('복사하지 못했습니다')}a.remove()})}
 
-$('#roleCards').innerHTML=ROLES.map(([t,d,w,ids],i)=>`<div class="card"><h3>${t}</h3><p>${d}</p><p class="why">${w}</p><button class="btn" data-role="${i}">지도에서 ${ids.length}곳 보기</button></div>`).join('');
-$('#roleCards').addEventListener('click',e=>{const b=e.target.closest('[data-role]');if(!b)return;only=ROLES[b.dataset.role][3];cat='all';sel=null;location.hash='map';render()});
-$('#boardList').innerHTML=BOARDS.map(([u,n,d])=>`<a href="${u}" target="_blank" rel="noopener"><b>${n} ${EXT}</b><span>${d}</span></a>`).join('');
-$('#srcTable').innerHTML=SRC.map(([u,d])=>`<tr><td><a href="${u}" target="_blank" rel="noopener">${esc(u.replace(/^https?:\/\//,'').slice(0,58))}</a></td><td>${esc(d)}</td></tr>`).join('');
-$('#gTable').innerHTML=P.map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.addr)}</td><td>${esc(p.tel||'—')}</td><td>${p.g?'★ '+p.g[0]+' ('+fmt(p.g[1])+')':'—'}</td><td class="ok">${esc(p.chk)}</td></tr>`).join('')+`<tr><td>Paik's Noodle CBD</td><td>470 Little Lonsdale St, Melbourne 3000</td><td>—</td><td>★ 4.3 (1,681)</td><td class="no">영구 폐업 → 제외</td></tr>`;
-if(!CANEMBED)$('#mapbox').insertAdjacentHTML('beforeend','<div class="nomap">이 미리보기 화면은 외부 지도를 불러올 수 없어 핀 위치만 표시합니다. 실제 구글 지도 위에서 보려면 GitHub Pages 주소로 여세요. 핀 좌표는 구글지도 기준입니다.</div>');
+/* ---------- map engine: Google Maps embed frames + own pins, draggable ---------- */
+const MAP=(()=>{
+  const el=$('#map'),fr=$('#frames'),pinsEl=$('#pins'),bar=$('#loadbar');
+  const TS=256,ZMIN=11,ZMAX=19;
+  const CAN=!/claude|anthropic/i.test(location.hostname);
+  let W=0,H=0,cam={lat:-37.8155,lon:144.963,z:14},frames=[],pins={},home,sel=null,anim=0;
+  const wx=(lon,z)=>(lon+180)/360*TS*2**z;
+  const wy=(lat,z)=>{const s=Math.sin(lat*Math.PI/180);return(.5-Math.log((1+s)/(1-s))/(4*Math.PI))*TS*2**z};
+  const lonOf=(x,z)=>x/(TS*2**z)*360-180;
+  const latOf=(y,z)=>{const n=Math.PI-2*Math.PI*y/(TS*2**z);return 180/Math.PI*Math.atan(Math.sinh(n))};
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  const scr=(lat,lon)=>[W/2+wx(lon,cam.z)-wx(cam.lon,cam.z),H/2+wy(lat,cam.z)-wy(cam.lat,cam.z)];
+  const ll=(sx,sy)=>[latOf(wy(cam.lat,cam.z)+sy-H/2,cam.z),lonOf(wx(cam.lon,cam.z)+sx-W/2,cam.z)];
+  function setCenterSoThat(lat,lon,sx,sy,z){cam.z=z;cam.lon=lonOf(wx(lon,z)-(sx-W/2),z);cam.lat=latOf(wy(lat,z)-(sy-H/2),z)}
+  function draw(){if(!W)return;
+    for(const f of frames){const[x,y]=scr(f.lat,f.lon),s=2**(cam.z-f.z);f.el.style.transform=`translate(${x-f.w/2}px,${y-f.h/2}px) scale(${s})`}
+    for(const id in pins){const p=pins[id];if(p.el.hidden)continue;const[x,y]=scr(p.lat,p.lon);p.el.style.transform=`translate(${Math.round(x-14)}px,${Math.round(y-37)}px)`}
+    if(home){const[x,y]=scr(HOME.lat,HOME.lon);home.style.transform=`translate(${Math.round(x-12)}px,${Math.round(y-12)}px)`}
+    pinsEl.classList.toggle('showlb',cam.z>=16.5);
+    $('#gmLink').href=`https://www.google.com/maps/@${cam.lat.toFixed(5)},${cam.lon.toFixed(5)},${Math.round(cam.z)}z`}
+  /* frames */
+  function covered(){const f=frames[frames.length-1];if(!f||f.z!==Math.round(cam.z))return false;const[x,y]=scr(f.lat,f.lon),m=30;return x-f.w/2<=-m&&x+f.w/2>=W+m&&y-f.h/2<=-m&&y+f.h/2>=H+m}
+  function ensure(){if(!CAN||!W||Math.abs(cam.z-Math.round(cam.z))>.001)return;if(covered())return;
+    const z=Math.round(cam.z);cam.z=z;const pad=padFor(),w=Math.round(W+2*pad),h=Math.round(H+2*pad);
+    frames=frames.filter(f=>{if(!f.ready){f.el.remove();return false}return true});
+    const ifr=document.createElement('iframe');ifr.title='구글 지도';ifr.setAttribute('aria-hidden','true');ifr.tabIndex=-1;ifr.referrerPolicy='no-referrer-when-downgrade';
+    ifr.style.width=w+'px';ifr.style.height=h+'px';
+    const f={el:ifr,lat:cam.lat,lon:cam.lon,z,w,h,ready:false};
+    ifr.addEventListener('load',()=>setTimeout(()=>{if(!ifr.isConnected)return;f.ready=true;ifr.classList.add('ready');setTimeout(()=>{frames=frames.filter(o=>{if(o!==f&&frames.indexOf(o)<frames.indexOf(f)){o.el.remove();return false}return true});loading()},500);loading()},1000));
+    ifr.src=`https://maps.google.com/maps?ll=${f.lat.toFixed(6)},${f.lon.toFixed(6)}&z=${z}&t=m&hl=ko&output=embed`;
+    fr.appendChild(ifr);frames.push(f);draw();loading()}
+  /* Google stops drawing zoomed-in tiles when the embed is very large (~3.5MP failed, 1.7MP fine), so cap the frame area */
+  function padFor(){let p=Math.max(100,Math.min(300,Math.round(Math.min(W,H)*.3)));while(p>40&&(W+2*p)*(H+2*p)>1.9e6)p-=10;return p}
+  function loading(){bar.classList.toggle('on',frames.some(f=>!f.ready))}
+  let et=0;const ensureSoon=(ms=140)=>{clearTimeout(et);et=setTimeout(ensure,ms)};
+  /* camera ops */
+  function panBy(dx,dy){const z=cam.z;cam.lon=lonOf(wx(cam.lon,z)-dx,z);cam.lat=clamp(latOf(wy(cam.lat,z)-dy,z),-85,85);draw()}
+  function zoomAt(z,sx,sy){z=clamp(z,ZMIN,ZMAX);const[la,lo]=ll(sx,sy);setCenterSoThat(la,lo,sx,sy,z);draw()}
+  function stop(){cancelAnimationFrame(anim);anim=0}
+  function animZoom(t,sx=W/2,sy=H/2){stop();t=clamp(Math.round(t),ZMIN,ZMAX);const z0=cam.z,t0=performance.now(),D=220;if(Math.abs(t-z0)<.001){ensure();return}
+    const step=now=>{const k=Math.min(1,(now-t0)/D),e=1-(1-k)**3;zoomAt(z0+(t-z0)*e,sx,sy);if(k<1)anim=requestAnimationFrame(step);else{anim=0;cam.z=t;draw();ensure()}};anim=requestAnimationFrame(step)}
+  function flyTo(lat,lon,z,offY){stop();z=clamp(Math.round(z),ZMIN,ZMAX);if(offY==null)offY=MOBILE()?SHEET.h()/2:0;
+    const tl=latOf(wy(lat,z)+offY,z);const a={lat:cam.lat,lon:cam.lon,z:cam.z},t0=performance.now(),D=420;
+    const step=now=>{const k=Math.min(1,(now-t0)/D),e=k<.5?2*k*k:1-(-2*k+2)**2/2;cam.lat=a.lat+(tl-a.lat)*e;cam.lon=a.lon+(lon-a.lon)*e;cam.z=a.z+(z-a.z)*e;draw();if(k<1)anim=requestAnimationFrame(step);else{anim=0;cam.z=z;draw();ensure()}};anim=requestAnimationFrame(step)}
+  function fit(points,animate=true){if(!W||!points.length)return;const mob=MOBILE();const pad={t:mob?64:64,b:mob?SHEET.h()+28:48,l:mob?28:48,r:mob?60:72};
+    if(points.length===1){flyTo(points[0].lat,points[0].lon,16);return}
+    const xs=points.map(p=>wx(p.lon,0)),ys=points.map(p=>wy(p.lat,0));const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+    let z=ZMIN;for(let k=17;k>=ZMIN;k--){if((x1-x0)*2**k<=W-pad.l-pad.r&&(y1-y0)*2**k<=H-pad.t-pad.b){z=k;break}}
+    const cx=(x0+x1)/2*2**z-(pad.l-pad.r)/2,cy=(y0+y1)/2*2**z-(pad.t-pad.b)/2;const lat=latOf(cy,z),lon=lonOf(cx,z);
+    if(animate&&frames.length)flyTo(lat,lon,z,0);else{stop();cam={lat,lon,z};draw();ensure()}}
+  /* pins */
+  function buildPins(){pinsEl.innerHTML='';pins={};
+    home=document.createElement('div');home.className='home';home.innerHTML=`<i>${I.train.replace('width="20" height="20"','width="14" height="14"')}</i><span>${HOME.n}</span>`;pinsEl.appendChild(home);
+    for(const p of P){const b=document.createElement('button');b.className='pin';b.dataset.id=p.id;b.type='button';b.setAttribute('aria-label',p.name+' — '+HS[hire(p)][1]);
+      b.innerHTML=`<svg width="28" height="38" viewBox="0 0 28 38"><path d="M14 37C12.6 31.5 2 24 2 14a12 12 0 0 1 24 0c0 10-10.6 17.5-12 23z" fill="${CATS[p.cat].c}" stroke="#fff" stroke-width="1.6"/><circle cx="14" cy="14" r="4.6" fill="#fff"/></svg>${hire(p)==='open'?'<span class="hb"></span>':''}<span class="lb">${esc(p.name.replace(/\s*\(.*\)$/,''))}</span>`;
+      pinsEl.appendChild(b);pins[p.id]={el:b,lat:p.lat,lon:p.lon}}
+    draw()}
+  pinsEl.addEventListener('click',e=>{const b=e.target.closest('.pin');if(b&&e.detail===0)ACT.pick(b.dataset.id)});
+  function syncPins(v){const ids=new Set(v.map(p=>p.id));for(const id in pins)pins[id].el.hidden=!ids.has(id)&&id!==sel;draw()}
+  function select(id){if(sel&&pins[sel])pins[sel].el.classList.remove('on');sel=id;if(id&&pins[id]){pins[id].el.classList.add('on');pins[id].el.hidden=false;pinsEl.appendChild(pins[id].el)}draw()}
+  function hl(id,on){pins[id]&&pins[id].el.classList.toggle('hl',on)}
+  /* input */
+  const pts=new Map();let mode=null,last=null,moved=0,downTarget=null,pinch=null,trail=[],inertia=0;
+  el.addEventListener('pointerdown',e=>{if(e.target.closest('.chips,.ctl,.legend,.attr,.nomap'))return;if(e.button>0)return;stop();cancelAnimationFrame(inertia);
+    el.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pts.size===1){mode='pan';last={x:e.clientX,y:e.clientY};moved=0;downTarget=e.target.closest('.pin');trail=[{t:performance.now(),x:e.clientX,y:e.clientY}]}
+    else if(pts.size===2){mode='pinch';const[a,b]=[...pts.values()];const r=el.getBoundingClientRect();pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:cam.z,mx:(a.x+b.x)/2-r.left,my:(a.y+b.y)/2-r.top};moved=99}});
+  el.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});const r=el.getBoundingClientRect();
+    if(mode==='pan'){const dx=e.clientX-last.x,dy=e.clientY-last.y;moved+=Math.abs(dx)+Math.abs(dy);if(moved<4)return;el.classList.add('drag');
+      const now=performance.now();trail.push({t:now,x:e.clientX,y:e.clientY});while(trail.length>2&&now-trail[0].t>100)trail.shift();last={x:e.clientX,y:e.clientY};panBy(dx,dy);if(!covered())ensureSoon(60);if(MOBILE())SHEET.peekIfHalf()}
+    else if(mode==='pinch'&&pts.size>=2){const[a,b]=[...pts.values()];const d=Math.hypot(a.x-b.x,a.y-b.y),mx=(a.x+b.x)/2-r.left,my=(a.y+b.y)/2-r.top;panBy(mx-pinch.mx,my-pinch.my);pinch.mx=mx;pinch.my=my;zoomAt(pinch.z+Math.log2(d/pinch.d),mx,my)}});
+  const end=e=>{if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);el.classList.remove('drag');
+    if(mode==='pinch'){if(pts.size===1){const p=[...pts.values()][0];mode='pan';last={x:p.x,y:p.y};return}mode=null;animZoom(Math.round(cam.z),pinch.mx,pinch.my);return}
+    if(mode==='pan'){mode=null;if(moved<4){if(downTarget)ACT.pick(downTarget.dataset.id);return}
+      /* inertia from the last ~100ms of movement, speed capped so a fast flick can't throw the map away */
+      const a=trail[0],b=trail[trail.length-1],dt=b.t-a.t,now=performance.now();
+      if(trail.length>1&&dt>=16&&now-b.t<50){let vx=(b.x-a.x)/dt,vy=(b.y-a.y)/dt;const sp=Math.hypot(vx,vy),cap=2.2;if(sp>cap){vx*=cap/sp;vy*=cap/sp}
+        if(sp>.3){let pt=now;const go=t=>{const f=Math.min(3,(t-pt)/16.7);pt=t;vx*=.92**f;vy*=.92**f;panBy(vx*16.7*f,vy*16.7*f);if(!covered())ensureSoon(120);if(Math.hypot(vx,vy)>.04)inertia=requestAnimationFrame(go);else ensure()};inertia=requestAnimationFrame(go);return}}
+      ensureSoon()}};
+  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
+  let acc=0,lock=0,snapT=0;
+  el.addEventListener('wheel',e=>{if(e.target.closest('.chips'))return;e.preventDefault();const r=el.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,dy=e.deltaMode===1?e.deltaY*33:e.deltaY;
+    if(e.ctrlKey){stop();zoomAt(cam.z-dy*.012,x,y);clearTimeout(snapT);snapT=setTimeout(()=>animZoom(Math.round(cam.z),x,y),180);return}
+    const now=performance.now();acc+=dy;if(now<lock)return;if(Math.abs(acc)>=40){const dir=acc>0?-1:1;acc=0;lock=now+230;animZoom(Math.round(cam.z)+dir,x,y)}},{passive:false});
+  el.addEventListener('dblclick',e=>{if(e.target.closest('.chips,.ctl,.legend,.attr,.pin'))return;const r=el.getBoundingClientRect();animZoom(Math.round(cam.z)+(e.shiftKey?-1:1),e.clientX-r.left,e.clientY-r.top)});
+  el.addEventListener('keydown',e=>{if(e.target!==el)return;const k=e.key,s=120;
+    if(k==='ArrowLeft')panBy(s,0);else if(k==='ArrowRight')panBy(-s,0);else if(k==='ArrowUp')panBy(0,s);else if(k==='ArrowDown')panBy(0,-s);
+    else if(k==='+'||k==='=')animZoom(Math.round(cam.z)+1);else if(k==='-'||k==='_')animZoom(Math.round(cam.z)-1);else return;e.preventDefault();ensureSoon()});
+  $('#zin').onclick=()=>animZoom(Math.round(cam.z)+1);$('#zout').onclick=()=>animZoom(Math.round(cam.z)-1);
+  new ResizeObserver(()=>{const r=el.getBoundingClientRect();if(!r.width||!r.height)return;const first=!W;W=r.width;H=r.height;if(first){if(SEL&&byId[SEL]){const p=byId[SEL],z=16,off=MOBILE()?SHEET.h()/2:0;stop();cam={lat:latOf(wy(p.lat,z)+off,z),lon:p.lon,z};draw();ensure()}else fit(visible(),false)}else{draw();ensureSoon(200)}}).observe(el);
+  if(!CAN)$('#nomap').hidden=false;
+  return{buildPins,syncPins,select,hl,fit,flyTo,draw,z:()=>cam.z,home:()=>flyTo(HOME.lat,HOME.lon,15),ensure}
+})();
 
-const TABS=['map','roles','rules','boards','sources'];
-function route(){const h=location.hash.slice(1),t=TABS.includes(h)?h:'map';for(const x of TABS)$('#v-'+x).hidden=x!==t;document.querySelectorAll('nav a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+t?'page':'false'));if(t==='map')requestAnimationFrame(fit)}
+/* ---------- mobile bottom sheet ---------- */
+const SHEET=(()=>{const v=$('#v-map'),panel=$('#panel'),grab=$('#grab');let state='peek';
+  const H=()=>v.getBoundingClientRect().height;
+  const sizes=()=>({peek:Math.min(212,H()*.42),half:Math.round(H()*.52),full:Math.round(H()-56)});
+  const h=()=>MOBILE()?sizes()[state]:0;
+  function apply(){v.style.setProperty('--sheet',(MOBILE()?sizes()[state]:0)+'px')}
+  function set(s){state=s;apply()}
+  let y0=0,h0=0,drag=false;
+  grab.addEventListener('pointerdown',e=>{drag=true;y0=e.clientY;h0=sizes()[state];grab.setPointerCapture(e.pointerId);panel.classList.add('dragging')});
+  grab.addEventListener('pointermove',e=>{if(!drag)return;const nh=Math.max(120,Math.min(H()-40,h0+(y0-e.clientY)));v.style.setProperty('--sheet',nh+'px')});
+  grab.addEventListener('pointerup',e=>{if(!drag)return;drag=false;panel.classList.remove('dragging');const nh=h0+(y0-e.clientY),s=sizes();
+    if(Math.abs(y0-e.clientY)<6){set(state==='peek'?'half':state==='half'?'full':'peek');return}
+    const best=Object.entries(s).sort((a,b)=>Math.abs(a[1]-nh)-Math.abs(b[1]-nh))[0][0];set(best)});
+  addEventListener('resize',apply);apply();
+  return{set,h,peekIfHalf(){if(state==='full')set('half')},state:()=>state}})();
+
+/* ---------- actions ---------- */
+const ACT={pick(id){openDetail(id)}};
+$('#list').addEventListener('click',e=>{const b=e.target.closest('.item');if(b){openDetail(b.dataset.id);return}if(e.target.id==='resetF'){Object.assign(F,{cat:null,hire:false,open:false,saved:false,only:null,q:''});$('#q').value='';$('#qx').hidden=true;renderChips();renderList();MAP.fit(visible())}});
+$('#list').addEventListener('pointerover',e=>{const b=e.target.closest('.item');if(b)MAP.hl(b.dataset.id,true)});
+$('#list').addEventListener('pointerout',e=>{const b=e.target.closest('.item');if(b)MAP.hl(b.dataset.id,false)});
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;F.cat=b.dataset.c||null;renderChips();if(DETAIL)closeDetail(true);renderList();MAP.fit(visible())});
+$('#sum').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;F[k]=!F[k];if(DETAIL)closeDetail(true);renderList();MAP.fit(visible())});
+$('#activef').addEventListener('click',e=>{const b=e.target.closest('.tag');if(!b)return;if(b.dataset.x==='only'){F.only=null;F.onlyName=''}else{F.q='';$('#q').value='';$('#qx').hidden=true}renderList();MAP.fit(visible())});
+$('#sort').onchange=e=>{SORT=e.target.value;renderList()};
+let qt=0;$('#q').addEventListener('input',e=>{$('#qx').hidden=!e.target.value;clearTimeout(qt);qt=setTimeout(()=>{F.q=e.target.value.trim();renderList()},120)});
+$('#q').addEventListener('focus',()=>{if(MOBILE()&&SHEET.state()==='peek')SHEET.set('full')});
+$('#q').addEventListener('keydown',e=>{if(e.key==='Enter'){const v=sorted(visible());if(v.length)MAP.fit(v);e.target.blur()}});
+$('#qx').onclick=()=>{$('#q').value='';F.q='';$('#qx').hidden=true;renderList();$('#q').focus()};
+$('#fitAll').onclick=()=>MAP.fit(visible());
+$('#goHome').onclick=()=>MAP.home();
+addEventListener('keydown',e=>{if(e.key==='Escape'&&DETAIL&&!document.querySelector('#v-map').hidden)closeDetail(true)});
+
+/* ---------- pages ---------- */
+function renderJobs(){const live=J.filter(j=>!expired(j)&&guest(j));
+  $('#jobsN').textContent=live.length;
+  const f34=live.filter(j=>['j2','j3','j4'].includes(j.id)).length;
+  const G=J.filter(guest);$('#nG').textContent=G.length;$('#nR').textContent=G.filter(j=>j.cond.some(c=>c.includes('RSA'))).length;$('#nE').textContent=G.filter(j=>j.cond.some(c=>c.includes('영어'))).length;
+  $('#jobKpis').innerHTML=[['손님 응대 공고',live.length+'건','호주바다 시티 · 12/9'],['잘 맞음',live.filter(j=>j.fit===3).length+'건','리셉션·주 3–4일 공고'],['주 3–4일 명시',f34+'건','upstairs360 · 오봉집 · SSAM'],['포털 손님 응대 캐주얼','0건','MCG·Crown·멜버른파크·NGV']].map(([s,b,m])=>`<div class="kpi card"><span>${s}</span><b>${b}</b><small>${m}</small></div>`).join('');
+  const roles=[['all','전체'],['hall','홀·러너'],['front','리셉션·캐셔'],['kitchen','주방']];
+  let jf=renderJobs.f||'all',js=renderJobs.s||'fit';
+  $('#jobBar').innerHTML=roles.map(([k,n])=>`<button class="chip" data-f="${k}" aria-pressed="${jf===k}">${n}</button>`).join('')+`<span class="sp"></span><label style="font-size:13px;color:var(--text-2)">정렬 <select id="jobSort"><option value="fit"${js==='fit'?' selected':''}>추천순</option><option value="new"${js==='new'?' selected':''}>최신순</option></select></label>`;
+  const pass=j=>jf==='all'?guest(j):jf==='hall'?['홀','러너','올라운더'].includes(j.role):jf==='front'?['리셉션','캐셔'].includes(j.role):j.role==='주방';
+  const list=J.filter(pass).sort((a,b)=>js==='new'?b.posted.localeCompare(a.posted):(expired(a)-expired(b))||b.fit-a.fit||b.posted.localeCompare(a.posted));
+  $('#jobGrid').innerHTML=list.map(j=>{const p=byId[j.place],old=expired(j);return `<article class="jc card${old?' old':''}">
+    <div class="emp"><span>${p?`<i class="cd" style="background:${CATS[p.cat].c}"></i>`:''}${esc(p?p.name:j.emp)}</span><span>${p&&p.g?`★ ${p.g[0].toFixed(1)}`:esc(j.area||'')}</span></div>
+    <div class="jt">${esc(j.title)}</div>
+    <div class="jm" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px"><span class="badge ${FIT[j.fit][0]}">${FIT[j.fit][1]}</span><span class="badge n">${esc(j.type)}</span>${old?'<span class="badge r">게시 기간 지남</span>':''}</div>
+    <dl class="kv"><dt>급여</dt><dd>${esc(j.pay)}</dd><dt>시간</dt><dd>${esc(j.time)}</dd>${j.cond.length?`<dt>조건</dt><dd>${j.cond.map(esc).join(' · ')}</dd>`:''}<dt>위치</dt><dd>${esc(p?p.addr.replace(/, Melbourne 3000$/,''):j.area)}</dd></dl>
+    <p class="why">${esc(j.why)}</p>${j.note?`<p class="note">${esc(j.note)}</p>`:''}
+    <div class="jf"><span>${md(j.posted)} 게시 · ${ago(j.posted)}</span><span style="display:flex;gap:6px">${p?`<a class="btn sm" href="#map/${p.id}">지도</a>`:''}<a class="btn sm pri" href="${j.url}" target="_blank" rel="noopener">원문 ${I.ext}</a></span></div></article>`}).join('');
+  $('#jobBar').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;renderJobs.f=b.dataset.f;renderJobs()};
+  $('#jobSort').onchange=e=>{renderJobs.s=e.target.value;renderJobs()};
+  $('#portalRows').innerHTML=P.filter(p=>p.portal&&p.id!=='ianpotter').map(p=>`<tr><td><b>${esc(p.name)}</b></td><td>${esc(p.portal.now)}</td><td>${esc(p.portal.next)}</td><td><a href="${p.portal.u}" target="_blank" rel="noopener">열기</a></td></tr>`).join('');
+  $('#boardList').innerHTML=BOARDS.map(([u,n,d])=>`<a class="card" href="${u}" target="_blank" rel="noopener"><b>${esc(n)} ${I.ext}</b><span>${esc(d)}</span></a>`).join('')}
+function renderRoles(){$('#roleCards').innerHTML=ROLES.map((r,i)=>{const rj=J.filter(j=>!expired(j)&&(r.jr?r.jr.includes(j.role):r.ids.includes(j.place)&&guest(j)));
+  return `<article class="rc card"><h3>${esc(r.t)}<span class="badge ${rj.length?'g dot':'n'}">${rj.length?`공고 ${rj.length}건`:'공고 없음'}</span></h3><p>${esc(r.d)}</p><p class="w">${esc(r.w)}</p><div class="ft"><button class="btn sm pri" data-r="${i}">지도에서 ${r.ids.length}곳 보기</button>${rj.length?`<a class="btn sm" href="#jobs">공고 보기</a>`:''}</div></article>`}).join('');
+  $('#roleCards').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;const r=ROLES[+b.dataset.r];Object.assign(F,{only:r.ids,onlyName:r.t,cat:null,hire:false,open:false,saved:false});renderChips();location.hash='#map';setTimeout(()=>{renderList();MAP.fit(visible())},30)}}
+function renderSources(){
+  $('#gTable').innerHTML=P.map(p=>`<tr><td><b>${esc(p.name)}</b></td><td>${esc(p.addr)}</td><td>${esc(p.tel||'—')}</td><td>${p.g?`${p.g[0]} (${p.g[1].toLocaleString('en-US')})`:'—'}</td><td>${esc(p.chk)}</td></tr>`).join('');
+  $('#jTable').innerHTML=J.map(j=>{const p=byId[j.place];return `<tr><td><a href="${j.url}" target="_blank" rel="noopener">${esc(j.title)}</a></td><td>${esc(p?p.name:j.emp)}</td><td>${md(j.posted)} (노출 ~${md(j.until)})</td><td>${esc(p?p.chk:j.note||'')}</td></tr>`}).join('');
+  $('#xTable').innerHTML=EXCL.map(([a,b])=>`<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('');
+  $('#srcTable').innerHTML=SRC.map(([u,t])=>`<tr><td><a href="${u}" target="_blank" rel="noopener">${esc(u.replace(/^https?:\/\/(www\.)?/,'').split('/')[0])}</a></td><td>${esc(t)}</td></tr>`).join('');
+  document.querySelectorAll('table.stack').forEach(t=>{const hs=[...t.tHead.rows[0].cells].map(c=>c.textContent);t.querySelectorAll('tbody tr').forEach(r=>[...r.cells].forEach((c,i)=>c.dataset.l=hs[i]||''))})}
+
+/* ---------- router ---------- */
+function route(){const h=location.hash.replace('#','')||'map';const[v,id]=h.split('/');const view=['map','jobs','roles','rules','sources'].includes(v)?v:'map';
+  document.querySelectorAll('main.view').forEach(m=>m.hidden=m.id!=='v-'+view);
+  document.querySelectorAll('.tabs a').forEach(a=>a.getAttribute('href')==='#'+view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  if(view==='map'){requestAnimationFrame(()=>{MAP.draw();MAP.ensure();if(id&&byId[id])openDetail(id);else if(DETAIL&&!id)closeDetail()})}}
 addEventListener('hashchange',route);
-render();route();
-}
+
+/* ---------- init ---------- */
+renderChips();MAP.buildPins();renderList();renderJobs();renderRoles();renderSources();route();
+setInterval(()=>{if(!$('#v-map').hidden&&!DETAIL)renderList()},60000);
+const hint=$('#maphint');try{if(!localStorage.getItem('mwh.hint')){setTimeout(()=>hint.classList.add('show'),900);setTimeout(()=>hint.classList.remove('show'),5200);localStorage.setItem('mwh.hint','1')}}catch(e){}
+})();
 </script>
 </body>
 </html>
