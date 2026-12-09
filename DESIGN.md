@@ -20,6 +20,7 @@ colors:
   closed: "#C5221F"
   hire: "#1E8E3E"
   cat-korean: "#C9303A"
+  cat-cafe: "#7B4A26"
   cat-events: "#0074E2"
   cat-retail: "#DF843F"
   cat-culture: "#A24BBF"
@@ -124,6 +125,7 @@ components:
 - 관성: 손을 떼기 전 100ms의 이동으로 속도를 구하고 2.2px/ms로 제한, 프레임당 0.92 감쇠.
 - 휠: 누적 40 이상에서 한 단계(230ms 잠금), 트랙패드 핀치(ctrl+wheel)는 연속 확대 후 정수 줌으로 스냅. 줌 범위 11–19.
 - 키보드: 지도에 포커스 후 방향키 이동, `+`/`−` 확대·축소. 핀은 버튼이라 Tab·Enter로 선택된다.
+- 첫 화면은 필터가 없을 때 시티 반경 4.5km 안 장소에 맞추고, 필터·'전체 보기'는 해당 장소 전부에 맞춘다.
 - 미리보기 환경(claude.ai 아티팩트)은 외부 iframe을 막으므로 안내 카드와 GitHub Pages 링크를 띄운다.
 
 ## 컴포넌트
