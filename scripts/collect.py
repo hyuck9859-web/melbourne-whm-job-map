@@ -29,6 +29,11 @@ MAX_KM = 80
 RULES = 6                     # bump when job tagging rules change: cached job posts are re-read
 HOME_RULES = 4                # same for housing posts
 HB_JOB_DAYS, HB_HOME_DAYS = 62, 45
+# hojubada's terms (https://hojubada.com/terms, read 2026-12-10) forbid collecting or distributing its posts with crawlers or
+# scripts the company has not allowed. So we do not fetch it unless HOJUBADA=1 is set, which is only for after the company
+# agrees in writing. While off, posts collected before stay until they pass the same age window, then drop out.
+HOJUBADA = os.environ.get('HOJUBADA') == '1'
+HB_PAUSE = '호주바다 이용약관이 허락 없는 자동 수집·배포를 금지해 12/10부터 새로 수집하지 않음'
 HB_MAX_FETCH = int(os.environ.get('HB_MAX_FETCH', '900'))
 MIN_PT, MIN_CASUAL = 26.44, 33.05   # Fair Work National Minimum Wage from 1 July 2026
 
@@ -665,6 +670,18 @@ def arts_careers(base, src, pre, org, area):
 
 
 # ------------------------------------------------------------------ main
+def hb_paused(prev_items, prev_meta, days, meta):
+    cutoff = (NOW - timedelta(days=days)).strftime('%Y-%m-%d')
+    got = [dict(r) for r in prev_items if r.get('src') == 'hojubada' and (r.get('posted') or r.get('lastmod') or '')[:10] >= cutoff]
+    for r in got:
+        if 'cat' in r:      # job posts: today's category rules from the title and the stored opening lines
+            r['cat'] = classify(r['title'], r.get('excerpt') or '')
+    last = (prev_meta or {}).get('lastAt') or (prev_meta or {}).get('checkedAt')
+    meta['hojubada'] = {'ok': False, 'paused': True, 'error': HB_PAUSE, 'count': len(got), 'lastAt': last}
+    log(f'hojubada: paused, kept {len(got)} earlier posts from the last {days} days')
+    return got
+
+
 def run_source(name, fn, prev_items, meta):
     t0 = time.time()
     try:
@@ -715,7 +732,8 @@ def main():
 
     if 'jobs' in which:
         meta, raw = {}, []
-        raw += run_source('hojubada', lambda: hb_collect('jobs', HB_JOB_DAYS, pjobs, hb_job), pjobs, meta)
+        raw += (run_source('hojubada', lambda: hb_collect('jobs', HB_JOB_DAYS, pjobs, hb_job), pjobs, meta) if HOJUBADA
+                else hb_paused(pjobs, pj.get('sources', {}).get('hojubada'), HB_JOB_DAYS, meta))
         raw += run_source('employmenthero', src_employmenthero, pjobs, meta)
         raw += run_source('crown', lambda: src_crown(pjobs), pjobs, meta)
         raw += run_source('artscentre', src_artscentre, pjobs, meta)
@@ -744,7 +762,8 @@ def main():
 
     if 'homes' in which:
         meta = {}
-        raw = run_source('hojubada', lambda: hb_collect('housing', HB_HOME_DAYS, phomes, hb_home), phomes, meta)
+        raw = (run_source('hojubada', lambda: hb_collect('housing', HB_HOME_DAYS, phomes, hb_home), phomes, meta) if HOJUBADA
+               else hb_paused(phomes, ph.get('sources', {}).get('hojubada'), HB_HOME_DAYS, meta))
         homes = []
         for h in raw:
             h['pw'], h['unit'] = weekly_price(h.get('price', ''))

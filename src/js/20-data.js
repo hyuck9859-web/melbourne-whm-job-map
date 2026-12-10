@@ -3,9 +3,11 @@ const BJB=c=>`https://www.backpackerjobboard.com.au/jobs/${c}/melbourne/`;
 const FBG=q=>'https://www.facebook.com/search/groups/?q='+encodeURIComponent(q);
 /* 12/10 확인: 링크가 열리는지, 멜버른 공고가 있는지, 자동 수집을 허용하는지 */
 const BOARDG=[
-['자동 수집 중','매일 아침 이 앱이 직접 읽어 오는 곳',[
- ['https://hojubada.com/jobs','호주바다 · 구인','멜번 한인 커뮤니티 · 한국어 공고'],
+['호주바다','멜번 한인 커뮤니티 · 이용약관 때문에 12/10부터 새 글은 자동으로 모으지 않아요. 새 글은 여기서 직접 보세요',[
+ ['https://hojubada.com/jobs','호주바다 · 구인','한국어 공고 · 한인 잡'],
  ['https://hojubada.com/housing','호주바다 · 숙소','쉐어·렌트·테이크오버 · 부동산 탭의 출처'],
+]],
+['자동 수집 중','매일 아침 이 앱이 직접 읽어 오는 곳',[
  ['https://employmenthero.com/jobs/melbourne-vic/','Employment Hero · 멜버른','호주 기업 공고 · 영어'],
  ['https://crownresorts.wd3.myworkdayjobs.com/crown_careers','Crown Melbourne 채용','카지노·호텔·F&B'],
  ['https://careers.artscentremelbourne.com.au/','Arts Centre Melbourne 채용','공연장 관람객 안내·바·매표·무대'],
@@ -63,7 +65,8 @@ const FW_SLIP='https://www.fairwork.gov.au/pay-and-wages/paying-wages/pay-slips'
 const CAV='https://www.consumer.vic.gov.au/housing/renting/';
 const ATO_WHM='https://www.ato.gov.au/individuals-and-families/coming-to-australia-or-going-overseas/coming-to-australia/working-holiday-makers';
 const SRC=[
-['https://hojubada.com/sitemap.xml','호주바다 사이트맵 → 구인·숙소 글 (매일)'],
+['https://hojubada.com/sitemap.xml','호주바다 사이트맵 → 구인·숙소 글 (12/10까지)'],
+['https://hojubada.com/terms','호주바다 이용약관: 회사가 허용하지 않은 크롤러·스크립트로 서비스 정보를 수집·배포하는 행위 금지 → 12/10부터 자동 수집 멈춤'],
 ['https://employmenthero.com/jobs/melbourne-vic/','Employment Hero 멜버른 공고 목록 (매일)'],
 ['https://crownresorts.wd3.myworkdayjobs.com/crown_careers','Crown 채용 Workday (매일)'],
 ['https://careers.artscentremelbourne.com.au/sitemap.xml','Arts Centre Melbourne 채용 사이트맵 → 공고 (매일, robots.txt 5초 간격)'],
@@ -138,7 +141,7 @@ const ROLES=[
   ['Guest Relations / Concierge','호텔 게스트 릴레이션',/guest (?:relations|services?)|concierge|컨시어지/i],
   ['Tour Guide / Class Host','투어 가이드·클래스 진행',/tour guide|투어\s*가이드|가이드\s*(?:모집|구인)|cooking class|workshop (?:host|facilitator)/i],
   ['Catering / Event Waitstaff','케이터링·행사 서빙',/catering|케이터링|function (?:staff|attendant|waitstaff)|event wait/i]],
- where:[['https://hojubada.com/jobs','호주바다 구인','한인 업체 공고 · 매일 자동 수집'],
+ where:[['https://hojubada.com/jobs','호주바다 구인','한인 업체 공고 · 새 글은 직접 확인'],
   ['https://crownresorts.wd3.myworkdayjobs.com/crown_careers','Crown Melbourne 채용','F&B·호텔. 18세 이상·경찰 확인 필요 · 매일 자동 수집'],
   [DN,'Delaware North','MCG·Marvel 경기장 매점·바'],
   [ACM,'Arts Centre Melbourne 채용','공연장 바·카페 어텐던트 · 매일 자동 수집'],

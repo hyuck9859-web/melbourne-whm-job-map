@@ -16,6 +16,7 @@
 
 ## 데이터 원칙
 
+- **호주바다는 2026-12-10부터 자동 수집을 멈췄습니다.** 호주바다 [이용약관](https://hojubada.com/terms)이 회사가 허용하지 않은 크롤러·스크립트로 서비스 정보를 수집·배포하는 것을 금지하기 때문입니다. 그 전에 모은 글은 기간(공고 62일·매물 45일)이 지나면 자연히 빠집니다. 호주바다의 서면 허락을 받은 경우에만 `HOJUBADA=1`로 다시 켜세요.
 - 자동 접속을 막거나 robots.txt가 금지하는 사이트(SEEK, Indeed, Workforce Australia, 부동산 포털)는 수집하지 않고 링크만 둡니다. Employment Hero는 robots.txt의 10초 간격을, Arts Centre Melbourne·NGV는 5초 간격을 지킵니다. Backpacker Job Board는 이용약관이 스크래핑을 금지해 링크만 둡니다.
 - 글 속 개인 이메일·전화번호·카톡 ID는 지우고, 사진은 가져오지 않습니다. 연락은 원문에서 하세요.
 - 같은 게시자가 다시 올린 글은 가장 최근 글 하나로 합칩니다.
@@ -30,6 +31,7 @@
 - `data/jobs.json`, `data/homes.json`, `data/geo.json` — 매일 갱신되는 데이터.
 - `scripts/collect.py` — 수집기(파이썬 표준 라이브러리만 사용). `ONLY=jobs` 또는 `ONLY=homes`로 한쪽만 돌릴 수 있습니다.
 - `.github/workflows/update.yml` — 매일 수집 → 커밋 → Pages 재빌드.
+- `manifest.webmanifest`, `sw.js`, `icons/` — 휴대폰 홈 화면에 앱으로 설치(PWA). `sw.js`는 네트워크 우선이라 새 데이터가 바로 보이고, 인터넷이 없으면 마지막으로 불러온 화면과 데이터를 보여 줍니다. 아이콘은 `python scripts/make_icons.py`로 다시 그립니다.
 - `DESIGN.md` — 디자인 시스템, 데이터 흐름, 지도 엔진 설명.
 
 ## 로컬에서 보기

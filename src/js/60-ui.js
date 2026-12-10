@@ -112,7 +112,7 @@ function calc(){const r=+$('#cRate').value||0,cas=$('#cType').value==='casual',h
 
 /* ---------- sources ---------- */
 function renderSources(){
-  const rows=[];for(const[kind,m]of[['공고',META.jobs],['매물',META.homes]]){if(!m||!m.sources)continue;for(const[k,s]of Object.entries(m.sources))rows.push(`<div class="card"><b>${esc(SRCN[k]||k)} · ${kind}</b><span class="${s.ok?'ok':'bad'}">${s.ok?'정상':'실패 — 이전 데이터 유지'} · ${(s.count||0).toLocaleString()}건</span><span>${s.checkedAt?melFmt(s.checkedAt)+' 확인 (멜버른)':''}</span></div>`)}
+  const rows=[];for(const[kind,m]of[['공고',META.jobs],['매물',META.homes]]){if(!m||!m.sources)continue;for(const[k,s]of Object.entries(m.sources))rows.push(`<div class="card"><b>${esc(SRCN[k]||k)} · ${kind}</b><span class="${s.ok?'ok':'bad'}">${s.paused?'수집 멈춤 — 이용약관':s.ok?'정상':'실패 — 이전 데이터 유지'} · ${(s.count||0).toLocaleString()}건</span><span>${s.paused?esc(s.error||'')+(s.lastAt?` · 마지막 수집 ${melFmt(s.lastAt)}`:''):s.checkedAt?melFmt(s.checkedAt)+' 확인 (멜버른)':''}</span></div>`)}
   $('#srcStat').innerHTML=rows.length?rows.join(''):`<div class="card"><b>자동 데이터 없음</b><span>${LOADED?'이 화면에서는 데이터 파일을 읽지 못해 12/9에 직접 확인한 공고만 보여줍니다.':'불러오는 중…'}</span></div>`;
   $('#noRows').innerHTML=NOCOLLECT.map(([a,b])=>`<tr><td><b>${esc(a)}</b></td><td>${esc(b)}</td></tr>`).join('');
   $('#boardList').innerHTML=BOARDG.map(([g,gd,xs])=>`<div class="bgrp"><h4>${esc(g)}<span>${esc(gd)}</span></h4><div class="boards">${xs.map(([u,n,d])=>`<a class="card" href="${u}" target="_blank" rel="noopener"><b>${esc(n)} ${I.ext}</b><span>${esc(d)}</span></a>`).join('')}</div></div>`).join('');
@@ -177,4 +177,24 @@ async function load(){const[j,h,g]=await Promise.all(['jobs','homes','geo'].map(
 applyMode();renderChips();renderList();renderGuide();route();load();
 setInterval(()=>{if(LOADED&&!$('#v-map').hidden&&!DETAIL&&!FJ.places){}else if(LOADED&&FJ.places&&!DETAIL&&!$('#v-map').hidden)renderList()},60000);
 const hint=$('#maphint');try{if(!localStorage.getItem('mwh.hint')){setTimeout(()=>hint.classList.add('show'),900);setTimeout(()=>hint.classList.remove('show'),4200);localStorage.setItem('mwh.hint','1')}}catch(e){}
+
+/* ---------- install as an app (PWA): GitHub Pages only, not inside the Claude artifact ---------- */
+const PWA_OK=/github\.io$|^localhost$/.test(location.hostname),UA_=navigator.userAgent;
+const STANDALONE=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const IOS=/iPhone|iPad|iPod/.test(UA_)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),INAPP=/KAKAOTALK|Instagram|FBAN|FBAV|Line\//i.test(UA_);
+let INSTP=null;
+if(PWA_OK&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();INSTP=e;showInst()});
+addEventListener('appinstalled',()=>{INSTP=null;LS.set('mwh.inst','done');$('#inst').hidden=true;toast('홈 화면에 설치했어요')});
+function instHow(){return INAPP?'카카오톡·인스타그램 같은 앱 안의 브라우저에서는 설치할 수 없어요. 메뉴에서 기본 브라우저(사파리·크롬)로 연 뒤 다시 해 주세요.'
+  :IOS?'사파리 아래쪽 공유 버튼(네모에 위 화살표)을 누르고 “홈 화면에 추가”를 고르세요.':'브라우저 메뉴에서 “앱 설치” 또는 “홈 화면에 추가”를 고르세요.'}
+/* Chrome and Edge say when the page can be installed; iPhone Safari and in-app browsers have no such event, so they get the steps */
+function showInst(force){const el=$('#inst');if(!PWA_OK||STANDALONE||(!force&&LS.get('mwh.inst','')))return;
+  if(!force&&!INSTP&&!IOS&&!INAPP)return;
+  el.innerHTML=`<img src="icons/icon-192.png" alt="" width="40" height="40"><div><b>앱으로 설치</b><span>${INSTP?'홈 화면에 아이콘을 만들어 앱처럼 열어요. 마지막으로 불러온 공고·매물은 인터넷이 없어도 보여요.':esc(instHow())}</span></div>${INSTP?'<button class="btn sm pri" type="button" id="instGo">설치</button>':''}<button class="iconbtn" type="button" id="instX" aria-label="닫기">${I.x}</button>`;
+  el.hidden=false;$('#instX').onclick=()=>{el.hidden=true;LS.set('mwh.inst','later')};
+  const go=$('#instGo');if(go)go.onclick=async()=>{const p=INSTP;INSTP=null;el.hidden=true;p.prompt();const r=await p.userChoice;if(r.outcome!=='accepted')LS.set('mwh.inst','later')}}
+$('#instOpen').onclick=()=>{if(STANDALONE){toast('이미 앱으로 열려 있어요');return}if(!PWA_OK){window.open('https://hyuck9859-web.github.io/melbourne-whm-job-map/#guide','_blank','noopener');return}showInst(true)};
+if(STANDALONE)$('.instcard').hidden=true;
+setTimeout(()=>showInst(),3000);
 })();

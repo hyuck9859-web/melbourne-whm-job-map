@@ -6,6 +6,13 @@
 <title>멜버른 워홀 잡·집 지도</title>
 <meta name="description" content="한인 워킹홀리데이 메이커를 위한 멜버른 구인 공고·쉐어 숙소 지도. 호주바다·Employment Hero·Crown 공고와 호주바다 숙소 글을 매일 자동으로 모아 출처와 근거 문장과 함께 보여 주고, 이력서를 올리면 맞는 공고를 골라 줍니다.">
 <meta name="claude:search" content="멜버른 워홀 잡·집 지도. 구인 공고와 쉐어 숙소를 지도에서 보고, 이력서 맞춤 점수, 시급·세금 계산기, 임대 규칙, 지원 문구 템플릿을 제공.">
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="멜번 잡·집">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -509,6 +516,16 @@ body{height:100vh;height:100dvh}
 .ftog[aria-pressed="true"]{background:var(--info-soft);border-color:transparent;color:var(--t-blue)}
 .ftog[aria-pressed="true"] b{color:inherit}
 .item .stale{color:var(--t-yellow);font-weight:600}
+/* install as an app */
+.inst{position:fixed;right:16px;bottom:16px;z-index:45;display:flex;align-items:center;gap:12px;width:380px;max-width:calc(100% - 24px);padding:12px 8px 12px 14px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-el);box-shadow:var(--sh-med)}
+.inst[hidden]{display:none}
+.inst img,.instcard img{width:40px;height:40px;border-radius:10px;flex:none}
+.inst>div,.instcard>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:13px;line-height:1.45;color:var(--text-2)}
+.inst b,.instcard b{font-size:14px;color:var(--text)}
+.instcard{display:flex;align-items:center;gap:12px;margin:4px 0 16px;padding:12px 14px}
+.instcard[hidden]{display:none}
+@media (max-width:820px){.inst{left:12px;right:12px;width:auto;bottom:calc(70px + env(safe-area-inset-bottom))}}
+@media (max-width:560px){.instcard{flex-wrap:wrap}.instcard .btn{margin-left:52px}}
 </style>
 </head>
 <body>
@@ -585,6 +602,7 @@ body{height:100vh;height:100dvh}
   <div class="wrap">
     <h2>워홀 가이드</h2>
     <p class="lead">숫자와 규칙은 공식 기관 페이지에서 확인한 내용이고, 각 항목에 출처를 달았습니다. <span class="pill">실전 팁</span> 표시는 공식 규정이 아닌 조언입니다.</p>
+    <div class="card instcard"><img src="icons/icon-192.png" alt="" width="40" height="40"><div><b>휴대폰에 앱으로 설치</b><span>홈 화면에 아이콘을 만들어 앱처럼 열 수 있어요. 아이폰은 사파리 공유 버튼 → “홈 화면에 추가”, 안드로이드는 크롬 메뉴 → “앱 설치”(또는 “홈 화면에 추가”). 카카오톡 안에서 열었다면 먼저 기본 브라우저로 여세요.</span></div><button class="btn sm" type="button" id="instOpen">설치하기</button></div>
     <nav class="toc" aria-label="가이드 목차"><a href="#guide/roles">직무 찾기</a><a href="#guide/pay">시급·세금 계산</a><a href="#guide/rules">일할 때 규칙</a><a href="#guide/flags">공고 경고 표시</a><a href="#guide/week1">도착 첫 주</a><a href="#guide/tpl">지원 문구</a><a href="#guide/rent">집 구할 때 규칙</a></nav>
 
     <h3 class="h" id="g-roles">직무 찾기 — 다섯 분야</h3>
@@ -682,6 +700,7 @@ body{height:100vh;height:100dvh}
   <a href="#sources" data-v="sources"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>출처</a>
 </nav>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="inst" id="inst" role="dialog" aria-label="앱으로 설치" hidden></div>
 
 <script>
 (()=>{
@@ -768,9 +787,11 @@ const BJB=c=>`https://www.backpackerjobboard.com.au/jobs/${c}/melbourne/`;
 const FBG=q=>'https://www.facebook.com/search/groups/?q='+encodeURIComponent(q);
 /* 12/10 확인: 링크가 열리는지, 멜버른 공고가 있는지, 자동 수집을 허용하는지 */
 const BOARDG=[
-['자동 수집 중','매일 아침 이 앱이 직접 읽어 오는 곳',[
- ['https://hojubada.com/jobs','호주바다 · 구인','멜번 한인 커뮤니티 · 한국어 공고'],
+['호주바다','멜번 한인 커뮤니티 · 이용약관 때문에 12/10부터 새 글은 자동으로 모으지 않아요. 새 글은 여기서 직접 보세요',[
+ ['https://hojubada.com/jobs','호주바다 · 구인','한국어 공고 · 한인 잡'],
  ['https://hojubada.com/housing','호주바다 · 숙소','쉐어·렌트·테이크오버 · 부동산 탭의 출처'],
+]],
+['자동 수집 중','매일 아침 이 앱이 직접 읽어 오는 곳',[
  ['https://employmenthero.com/jobs/melbourne-vic/','Employment Hero · 멜버른','호주 기업 공고 · 영어'],
  ['https://crownresorts.wd3.myworkdayjobs.com/crown_careers','Crown Melbourne 채용','카지노·호텔·F&B'],
  ['https://careers.artscentremelbourne.com.au/','Arts Centre Melbourne 채용','공연장 관람객 안내·바·매표·무대'],
@@ -828,7 +849,8 @@ const FW_SLIP='https://www.fairwork.gov.au/pay-and-wages/paying-wages/pay-slips'
 const CAV='https://www.consumer.vic.gov.au/housing/renting/';
 const ATO_WHM='https://www.ato.gov.au/individuals-and-families/coming-to-australia-or-going-overseas/coming-to-australia/working-holiday-makers';
 const SRC=[
-['https://hojubada.com/sitemap.xml','호주바다 사이트맵 → 구인·숙소 글 (매일)'],
+['https://hojubada.com/sitemap.xml','호주바다 사이트맵 → 구인·숙소 글 (12/10까지)'],
+['https://hojubada.com/terms','호주바다 이용약관: 회사가 허용하지 않은 크롤러·스크립트로 서비스 정보를 수집·배포하는 행위 금지 → 12/10부터 자동 수집 멈춤'],
 ['https://employmenthero.com/jobs/melbourne-vic/','Employment Hero 멜버른 공고 목록 (매일)'],
 ['https://crownresorts.wd3.myworkdayjobs.com/crown_careers','Crown 채용 Workday (매일)'],
 ['https://careers.artscentremelbourne.com.au/sitemap.xml','Arts Centre Melbourne 채용 사이트맵 → 공고 (매일, robots.txt 5초 간격)'],
@@ -903,7 +925,7 @@ const ROLES=[
   ['Guest Relations / Concierge','호텔 게스트 릴레이션',/guest (?:relations|services?)|concierge|컨시어지/i],
   ['Tour Guide / Class Host','투어 가이드·클래스 진행',/tour guide|투어\s*가이드|가이드\s*(?:모집|구인)|cooking class|workshop (?:host|facilitator)/i],
   ['Catering / Event Waitstaff','케이터링·행사 서빙',/catering|케이터링|function (?:staff|attendant|waitstaff)|event wait/i]],
- where:[['https://hojubada.com/jobs','호주바다 구인','한인 업체 공고 · 매일 자동 수집'],
+ where:[['https://hojubada.com/jobs','호주바다 구인','한인 업체 공고 · 새 글은 직접 확인'],
   ['https://crownresorts.wd3.myworkdayjobs.com/crown_careers','Crown Melbourne 채용','F&B·호텔. 18세 이상·경찰 확인 필요 · 매일 자동 수집'],
   [DN,'Delaware North','MCG·Marvel 경기장 매점·바'],
   [ACM,'Arts Centre Melbourne 채용','공연장 바·카페 어텐던트 · 매일 자동 수집'],
@@ -1426,9 +1448,12 @@ function renderSeg(){const el=$('#kseg');if(MODE!=='jobs'||FJ.places){el.hidden=
 function srcAge(m,k){const s=m&&m.sources&&m.sources[k];return s&&s.checkedAt?melFmt(s.checkedAt):''}
 function renderSrcLine(){const el=$('#srcline');if(!LOADED){el.innerHTML='';return}
   if(MODE==='homes'){const t=srcAge(META.homes,'hojubada');
-    el.innerHTML=`출처 <a href="https://hojubada.com/housing" target="_blank" rel="noopener">호주바다 숙소 게시판</a> 최근 45일 글 · 매일 자동 수집${t?` · ${t} 확인`:''} · <a href="#sources">자세히</a>`;return}
+    const s=META.homes&&META.homes.sources&&META.homes.sources.hojubada;
+    el.innerHTML=s&&s.paused?`출처 <a href="https://hojubada.com/housing" target="_blank" rel="noopener">호주바다 숙소 게시판</a> · 이용약관 때문에 ${s.lastAt?melFmt(s.lastAt)+' 이후 ':''}새 글은 모으지 않음 · 새 매물은 게시판에서 직접 · <a href="#sources">자세히</a>`
+      :`출처 <a href="https://hojubada.com/housing" target="_blank" rel="noopener">호주바다 숙소 게시판</a> 최근 45일 글 · 매일 자동 수집${t?` · ${t} 확인`:''} · <a href="#sources">자세히</a>`;return}
   const ks=Object.keys((META.jobs&&META.jobs.sources)||{});
-  el.innerHTML=`출처 ${ks.map(k=>`<span>${esc(SRCN[k]||k)}</span>`).join(' · ')||'—'} · 매일 자동 수집 · <a href="#sources">자세히</a>`}
+  const sm=(META.jobs&&META.jobs.sources)||{};
+  el.innerHTML=`출처 ${ks.map(k=>`<span>${esc(SRCN[k]||k)}</span>${sm[k].paused?` <small title="${esc(sm[k].error||'')}">(${sm[k].lastAt?melFmt(sm[k].lastAt).split(' ')[0]+'까지 · ':''}이용약관으로 수집 멈춤)</small>`:''}`).join(' · ')||'—'} · 매일 자동 수집 · <a href="#sources">자세히</a>`}
 function homeSrc(h){const u=h.unit==='month'?'월 금액 × 12 ÷ 52':h.unit==='fortnight'?'2주 금액 ÷ 2':'주 금액 그대로';
   return `<section class="sec srcsec"><h3>${I.ext} 출처</h3><dl class="kv">
   <dt>게시판</dt><dd><a href="https://hojubada.com/housing" target="_blank" rel="noopener">호주바다 숙소</a> (멜번 한인 커뮤니티)</dd>
@@ -1671,7 +1696,7 @@ function calc(){const r=+$('#cRate').value||0,cas=$('#cType').value==='casual',h
 
 /* ---------- sources ---------- */
 function renderSources(){
-  const rows=[];for(const[kind,m]of[['공고',META.jobs],['매물',META.homes]]){if(!m||!m.sources)continue;for(const[k,s]of Object.entries(m.sources))rows.push(`<div class="card"><b>${esc(SRCN[k]||k)} · ${kind}</b><span class="${s.ok?'ok':'bad'}">${s.ok?'정상':'실패 — 이전 데이터 유지'} · ${(s.count||0).toLocaleString()}건</span><span>${s.checkedAt?melFmt(s.checkedAt)+' 확인 (멜버른)':''}</span></div>`)}
+  const rows=[];for(const[kind,m]of[['공고',META.jobs],['매물',META.homes]]){if(!m||!m.sources)continue;for(const[k,s]of Object.entries(m.sources))rows.push(`<div class="card"><b>${esc(SRCN[k]||k)} · ${kind}</b><span class="${s.ok?'ok':'bad'}">${s.paused?'수집 멈춤 — 이용약관':s.ok?'정상':'실패 — 이전 데이터 유지'} · ${(s.count||0).toLocaleString()}건</span><span>${s.paused?esc(s.error||'')+(s.lastAt?` · 마지막 수집 ${melFmt(s.lastAt)}`:''):s.checkedAt?melFmt(s.checkedAt)+' 확인 (멜버른)':''}</span></div>`)}
   $('#srcStat').innerHTML=rows.length?rows.join(''):`<div class="card"><b>자동 데이터 없음</b><span>${LOADED?'이 화면에서는 데이터 파일을 읽지 못해 12/9에 직접 확인한 공고만 보여줍니다.':'불러오는 중…'}</span></div>`;
   $('#noRows').innerHTML=NOCOLLECT.map(([a,b])=>`<tr><td><b>${esc(a)}</b></td><td>${esc(b)}</td></tr>`).join('');
   $('#boardList').innerHTML=BOARDG.map(([g,gd,xs])=>`<div class="bgrp"><h4>${esc(g)}<span>${esc(gd)}</span></h4><div class="boards">${xs.map(([u,n,d])=>`<a class="card" href="${u}" target="_blank" rel="noopener"><b>${esc(n)} ${I.ext}</b><span>${esc(d)}</span></a>`).join('')}</div></div>`).join('');
@@ -1736,6 +1761,26 @@ async function load(){const[j,h,g]=await Promise.all(['jobs','homes','geo'].map(
 applyMode();renderChips();renderList();renderGuide();route();load();
 setInterval(()=>{if(LOADED&&!$('#v-map').hidden&&!DETAIL&&!FJ.places){}else if(LOADED&&FJ.places&&!DETAIL&&!$('#v-map').hidden)renderList()},60000);
 const hint=$('#maphint');try{if(!localStorage.getItem('mwh.hint')){setTimeout(()=>hint.classList.add('show'),900);setTimeout(()=>hint.classList.remove('show'),4200);localStorage.setItem('mwh.hint','1')}}catch(e){}
+
+/* ---------- install as an app (PWA): GitHub Pages only, not inside the Claude artifact ---------- */
+const PWA_OK=/github\.io$|^localhost$/.test(location.hostname),UA_=navigator.userAgent;
+const STANDALONE=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const IOS=/iPhone|iPad|iPod/.test(UA_)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),INAPP=/KAKAOTALK|Instagram|FBAN|FBAV|Line\//i.test(UA_);
+let INSTP=null;
+if(PWA_OK&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();INSTP=e;showInst()});
+addEventListener('appinstalled',()=>{INSTP=null;LS.set('mwh.inst','done');$('#inst').hidden=true;toast('홈 화면에 설치했어요')});
+function instHow(){return INAPP?'카카오톡·인스타그램 같은 앱 안의 브라우저에서는 설치할 수 없어요. 메뉴에서 기본 브라우저(사파리·크롬)로 연 뒤 다시 해 주세요.'
+  :IOS?'사파리 아래쪽 공유 버튼(네모에 위 화살표)을 누르고 “홈 화면에 추가”를 고르세요.':'브라우저 메뉴에서 “앱 설치” 또는 “홈 화면에 추가”를 고르세요.'}
+/* Chrome and Edge say when the page can be installed; iPhone Safari and in-app browsers have no such event, so they get the steps */
+function showInst(force){const el=$('#inst');if(!PWA_OK||STANDALONE||(!force&&LS.get('mwh.inst','')))return;
+  if(!force&&!INSTP&&!IOS&&!INAPP)return;
+  el.innerHTML=`<img src="icons/icon-192.png" alt="" width="40" height="40"><div><b>앱으로 설치</b><span>${INSTP?'홈 화면에 아이콘을 만들어 앱처럼 열어요. 마지막으로 불러온 공고·매물은 인터넷이 없어도 보여요.':esc(instHow())}</span></div>${INSTP?'<button class="btn sm pri" type="button" id="instGo">설치</button>':''}<button class="iconbtn" type="button" id="instX" aria-label="닫기">${I.x}</button>`;
+  el.hidden=false;$('#instX').onclick=()=>{el.hidden=true;LS.set('mwh.inst','later')};
+  const go=$('#instGo');if(go)go.onclick=async()=>{const p=INSTP;INSTP=null;el.hidden=true;p.prompt();const r=await p.userChoice;if(r.outcome!=='accepted')LS.set('mwh.inst','later')}}
+$('#instOpen').onclick=()=>{if(STANDALONE){toast('이미 앱으로 열려 있어요');return}if(!PWA_OK){window.open('https://hyuck9859-web.github.io/melbourne-whm-job-map/#guide','_blank','noopener');return}showInst(true)};
+if(STANDALONE)$('.instcard').hidden=true;
+setTimeout(()=>showInst(),3000);
 })();
 </script>
 </body>
