@@ -34,8 +34,8 @@ head = rd(S / 'head.html')
 if csp:
     h = 'sha256-' + base64.b64encode(hashlib.sha256(js.encode('utf-8')).digest()).decode()
     head = head.replace('<meta charset="utf-8">',
-                        '<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="' + CSP.format(h=h) + '">', 1)
-    head += '\n<meta name="referrer" content="strict-origin-when-cross-origin">'
+                        '<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="' + CSP.format(h=h) + '">'
+                        '\n<meta name="referrer" content="strict-origin-when-cross-origin">', 1)   # head.html ends inside <style>
 out = '\n'.join([head, rd(S / 'style.css'), '</style>\n</head>\n<body>', rd(S / 'body.html'),
                  '\n<script>' + js + '</script>\n</body>\n</html>\n'])
 out_path.write_text(out, encoding='utf-8', newline='\n')
