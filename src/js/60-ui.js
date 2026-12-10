@@ -1,0 +1,180 @@
+
+/* ---------- actions ---------- */
+const ACT={pick(id){
+  if(id.startsWith('m:')){const c=CL[id];if(!c)return;MAP.fit(c.parts.map(p=>({lat:p.lat,lon:p.lon})));return}
+  if(id.startsWith('c:')){const c=CL[id];if(!c)return;if(c.items.length===1){openItem(c.items[0].id);return}
+    const F_=MODE==='jobs'?FJ:FH;F_.area=c.k;F_.areaN=c.name;SHOWN=60;if(DETAIL)closeDetail(true);renderList();MAP.select(id);
+    MAP.flyTo(c.lat,c.lon,Math.max(MAP.z(),14));if(MOBILE())SHEET.set('half');$('#list').scrollTop=0;return}
+  openItem(id)}};
+$('#list').addEventListener('click',e=>{const b=e.target.closest('.item');if(b){openItem(b.dataset.id);return}
+  if(e.target.id==='moreBtn'){SHOWN+=100;const st=$('#list').scrollTop;renderList();$('#list').scrollTop=st;return}
+  if(e.target.id==='resetF'){Object.assign(MODE==='jobs'?FJ:FH,MODE==='jobs'?{cat:null,src:'all',area:null,q:'',new:false,fit:false,saved:false,places:false,role:null}:{room:null,area:null,q:'',max:0,gender:'all',recent:false,bills:false,saved:false});$('#q').value='';$('#qx').hidden=true;renderChips();renderList();MAP.fit(corePts())}});
+$('#list').addEventListener('pointerover',e=>{const b=e.target.closest('.item');if(b){const m=markerOf(b.dataset.id);m&&MAP.hl(m,true)}});
+$('#list').addEventListener('pointerout',e=>{const b=e.target.closest('.item');if(b){const m=markerOf(b.dataset.id);m&&MAP.hl(m,false)}});
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const c=b.dataset.c;
+  if(MODE==='jobs'){if(c==='@places'){FJ.places=!FJ.places;FJ.cat=null}else{FJ.places=false;FJ.cat=c||null}}else FH.room=c||null;
+  SHOWN=60;if(DETAIL)closeDetail(true);renderChips();renderList();MAP.fit(corePts())});
+$('#sum').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;if(k==='me'){location.hash='#me';return}
+  const F_=MODE==='jobs'?FJ:FH;F_[k]=!F_[k];if(MODE==='jobs'&&k!=='saved')FJ.places=false;SHOWN=60;if(DETAIL)closeDetail(true);renderChips();renderList();MAP.fit(corePts())});
+$('#fsel').addEventListener('change',e=>{const t=e.target;
+  if(t.id==='fMax')FH.max=+t.value;else if(t.id==='fGen')FH.gender=t.value;else if(t.id==='fType'){FJ.type=t.value;renderChips()}
+  else if(t.id==='fSort'){if(MODE==='jobs')SORTJ=t.value;else{const[a,b]=t.value.split(/:(.*)/);SORTH=a;if(a==='dist')HORIGIN=b||'home'}}
+  SHOWN=60;renderList();$('#list').scrollTop=0;if(t.id!=='fSort')MAP.fit(corePts())});
+$('#fsel').addEventListener('click',e=>{const b=e.target.closest('.ftog');if(!b)return;const F_=MODE==='jobs'?FJ:FH,k=b.dataset.t;F_[k]=!F_[k];if(k==='lvl')LS.set('mwh.lvl',FJ.lvl);
+  SHOWN=60;if(MODE==='jobs')renderChips();renderList();$('#list').scrollTop=0;if(!F_.noloc)MAP.fit(corePts())});
+$('#activef').addEventListener('click',e=>{const b=e.target.closest('.tag');if(!b)return;const F_=MODE==='jobs'?FJ:FH;
+  if(b.dataset.x==='area'){F_.area=null;F_.areaN='';MAP.select(null)}else if(b.dataset.x==='role'){FJ.role=null}else{F_.q='';$('#q').value='';$('#qx').hidden=true}
+  SHOWN=60;renderList();MAP.fit(corePts())});
+let qt=0;$('#q').addEventListener('input',e=>{$('#qx').hidden=!e.target.value;clearTimeout(qt);qt=setTimeout(()=>{(MODE==='jobs'?FJ:FH).q=e.target.value.trim();SHOWN=60;if(DETAIL)closeDetail(true);renderList()},220)});
+$('#q').addEventListener('focus',()=>{if(MOBILE()&&SHEET.state()==='peek')SHEET.set('full')});
+$('#q').addEventListener('keydown',e=>{if(e.key==='Enter'){MAP.fit(corePts());e.target.blur()}});
+$('#qx').onclick=()=>{$('#q').value='';(MODE==='jobs'?FJ:FH).q='';$('#qx').hidden=true;renderList();$('#q').focus()};
+$('#fitAll').onclick=()=>MAP.fit(corePts());
+$('#goHome').onclick=()=>MAP.home();
+addEventListener('keydown',e=>{if(e.key==='Escape'&&DETAIL&&!$('#v-map').hidden)closeDetail(true)});
+$('.mode').addEventListener('click',e=>{const a=e.target.closest('a[data-m]');if(!a)return;e.preventDefault();const m=a.dataset.m;
+  if(location.hash.replace('#','').split('/')[0]!==m)location.hash='#'+m;else if(DETAIL)closeDetail(true)});
+
+/* ---------- my resume & tracker ---------- */
+function ensureProf(){if(!PROF)PROF=defProf();return PROF}
+function profChanged(){putProf();setHome();rescore();renderSum();if(LOADED&&!$('#v-map').hidden)renderList()}
+function renderMe(){const P_=PROF||defProf(),ev=P_.ev||{};
+  const cb=(attr,k,l,on,evk)=>`<label class="cbx"><input type="checkbox" ${attr}="${k}" ${on?'checked':''}><span>${l}${ev[evk||k]?`<small>이력서: “${esc(ev[evk||k])}”</small>`:''}</span></label>`;
+  const geo=Object.keys(GEO).filter(k=>Array.isArray(GEO[k])&&hav(CITY,{lat:GEO[k][0],lon:GEO[k][1]})<60).sort();
+  $('#profForm').innerHTML=`
+  <div class="card pane"><h4>가진 경험·자격 ${P_.file?`<span class="badge s">${esc(P_.file)} · ${esc(P_.at)}</span>`:''}</h4><div class="cbgrid">${Object.keys(SK).map(k=>cb('data-sk',k,SK[k][0],P_.sk[k])).join('')}</div></div>
+  <div class="card pane"><h4>언어</h4><div class="form"><div class="fld"><label for="pEng">영어${ev.eng?` <span style="color:var(--text-3)">· 이력서: ${esc(ev.eng)}</span>`:''}</label><select id="pEng">${ENG.map((l,i)=>`<option value="${i}">${l}</option>`).join('')}</select></div></div>
+    <div class="cbgrid" style="margin-top:10px">${cb('data-lang','ja','일본어 가능',P_.lang.ja)}${cb('data-lang','zh','중국어 가능',P_.lang.zh)}</div></div>
+  <div class="card pane"><h4>원하는 일 <span style="font-weight:400;color:var(--text-2);font-size:13px">· 고르지 않으면 모든 직종을 같은 기준으로 봅니다</span></h4><div class="chipset" id="pWant">${Object.keys(JC).filter(k=>k!=='other').map(k=>`<button type="button" class="chip" data-w="${k}" aria-pressed="${P_.want.includes(k)}"><i style="background:${JC[k][1]}"></i>${JC[k][0]}</button>`).join('')}</div></div>
+  <div class="card pane"><h4>근무 조건·사는 곳</h4><div class="form">
+    <div class="fld"><label for="pHome">사는 곳 (거리 기준)</label><select id="pHome"><option value="">시티 (기본)</option>${geo.map(k=>`<option value="${esc(k)}">${esc(titleCase(k))}</option>`).join('')}</select></div>
+    <div class="fld"><label for="pMax">출퇴근 최대 거리 (직선)</label><select id="pMax"><option value="0">제한 없음</option>${[3,5,10,15,25].map(v=>`<option value="${v}">${v}km 이내</option>`).join('')}</select></div></div>
+    <div class="cbgrid" style="margin-top:10px"><label class="cbx"><input type="checkbox" id="pWk" ${P_.weekend?'checked':''}><span>주말 근무 가능</span></label><label class="cbx"><input type="checkbox" id="pNt" ${P_.night?'checked':''}><span>야간 근무 가능 (밤 10시 이후)</span></label></div></div>
+  <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><a class="btn pri" href="#jobs" id="pGo">${PROF?`맞는 공고 보기 (${JOBS.filter(j=>j._s&&j._s.score>=50).length.toLocaleString()}건)`:'공고 보기'}</a>${PROF?'<button class="btn" type="button" id="pReset">조건 모두 지우기</button>':''}</div>`;
+  $('#pEng').value=P_.eng??1;$('#pHome').value=P_.home||'';$('#pMax').value=P_.maxKm||0;
+  renderRoleRec();renderTracker()}
+$('#profForm').addEventListener('change',e=>{const t=e.target,P_=ensureProf();
+  if(t.dataset.sk)P_.sk[t.dataset.sk]=t.checked;else if(t.dataset.lang)P_.lang[t.dataset.lang]=t.checked;
+  else if(t.id==='pEng')P_.eng=+t.value;else if(t.id==='pHome')P_.home=t.value;else if(t.id==='pMax')P_.maxKm=+t.value;
+  else if(t.id==='pWk')P_.weekend=t.checked;else if(t.id==='pNt')P_.night=t.checked;
+  profChanged();if(t.id==='pHome'||!$('#pGo').textContent.includes('맞는'))renderMe();else $('#pGo').textContent=`맞는 공고 보기 (${JOBS.filter(j=>j._s&&j._s.score>=50).length.toLocaleString()}건)`});
+$('#profForm').addEventListener('click',e=>{const w=e.target.closest('[data-w]');
+  if(w){const P_=ensureProf(),k=w.dataset.w;P_.want=P_.want.includes(k)?P_.want.filter(x=>x!==k):[...P_.want,k];w.setAttribute('aria-pressed',P_.want.includes(k));profChanged();$('#pGo').textContent=`맞는 공고 보기 (${JOBS.filter(j=>j._s&&j._s.score>=50).length.toLocaleString()}건)`;return}
+  if(e.target.id==='pReset'){PROF=null;try{localStorage.removeItem('mwh.profile')}catch(_){}setHome();rescore();renderMe();toast('조건을 지웠습니다')}
+  if(e.target.id==='pGo'){SORTJ='rec';FJ.fit=!!PROF}});
+function applyAnalysis(text,file){const a=analyze(text),P_=ensureProf();
+  /* a new resume replaces what the last one found; wanted jobs, home and hours stay as set */
+  P_.sk={...a.sk};P_.lang={...a.lang};if(a.eng!=null)P_.eng=a.eng;P_.ev={...a.ev};P_.file=file||'붙여 넣은 내용';P_.at=new Date().toLocaleDateString('ko-KR');
+  profChanged();renderMe();
+  const n=Object.keys(a.sk).length+Object.keys(a.lang).length+(a.eng!=null?1:0);
+  const m=$('#parseMsg');m.hidden=false;m.innerHTML=n?`<b>${n}가지를 찾았습니다</b>이력서 문장을 근거로 체크했습니다. 틀린 항목은 직접 고쳐 주세요. 원문 텍스트는 저장하지 않았습니다.`:`<b>찾은 항목이 없습니다</b>경력·자격을 아래에서 직접 체크해 주세요. (글자 ${text.length.toLocaleString()}자를 읽음)`;
+  m.scrollIntoView({block:'nearest',behavior:'smooth'})}
+async function takeFile(f){if(!f)return;const m=$('#parseMsg');m.hidden=false;m.innerHTML='<b>읽는 중…</b>이 브라우저 안에서 파일을 읽고 있습니다.';
+  try{const t=await readResume(f);applyAnalysis(t,f.name)}catch(err){m.innerHTML=`<b>읽지 못했습니다</b>${esc(err.message||String(err))}`}}
+$('#file').addEventListener('change',e=>{takeFile(e.target.files[0]);e.target.value=''});
+const drop=$('#drop');['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',e=>takeFile(e.dataTransfer.files[0]));
+$('#pasteGo').onclick=()=>{const t=$('#paste').value.trim();if(!t){toast('내용을 붙여 넣어 주세요');return}applyAnalysis(t,'');$('#paste').value=''};
+function renderTracker(){const items=Object.entries(saved);
+  if(!items.length){$('#tracker').innerHTML='<div class="card pane"><p style="margin:0;color:var(--text-2);font-size:14px">아직 저장한 공고나 매물이 없습니다. 상세 화면의 저장이나 진행 상태 버튼을 누르면 여기 모입니다.</p></div>';return}
+  $('#tracker').innerHTML=[['job','공고',JSTAT],['place','가게',JSTAT],['home','집',HSTAT]].map(([k,l,st])=>{const xs=items.filter(([,v])=>v.kind===k);if(!xs.length)return'';
+    const cnt=st.map(s=>[s,xs.filter(([,v])=>v.s===s).length]).filter(x=>x[1]).map(([s,n])=>`${s} ${n}`).join(' · ');
+    return `<div class="card" style="margin-top:12px"><div style="padding:14px 18px 6px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${l} ${xs.length}</b><span style="font-size:13px;color:var(--text-2)">${cnt}</span></div><ul class="trk">${xs.map(([id,v])=>{const live=id.startsWith('p:')||IDX.has(id);
+      return `<li><div><a href="${esc(live?v.link:v.url||v.link)}"${live?'':' target="_blank" rel="noopener"'}>${esc(v.title)}</a><small>${esc(v.sub||'')}${v.t?' · '+esc(v.t):''}${live||!LOADED?'':' · 목록에서 내려감 (원문 링크)'}</small></div><div style="display:flex;gap:4px;align-items:center"><select data-id="${esc(id)}" aria-label="진행 상태">${st.map(s=>`<option${v.s===s?' selected':''}>${s}</option>`).join('')}</select><button class="iconbtn" type="button" data-del="${esc(id)}" aria-label="목록에서 지우기">${I.x}</button></div></li>`}).join('')}</ul></div>`}).join('')}
+$('#tracker').addEventListener('change',e=>{const id=e.target.dataset.id;if(id&&saved[id]){saved[id].s=e.target.value;saved[id].t=new Date().toLocaleDateString('ko-KR');putSaved();renderTracker()}});
+$('#tracker').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(b){delete saved[b.dataset.del];putSaved();renderTracker();toast('지웠습니다')}});
+
+/* ---------- guide ---------- */
+const WEEK1=[
+['tfn','TFN(세금 번호) 신청','일을 시작할 때 고용주에게 TFN 신고서를 내고 워홀 비자라고 알립니다.',ATO_WHM,'ATO'],
+['bank','은행 계좌 열기','급여와 렌트를 계좌로 주고받아 기록을 남깁니다.','',''],
+['phone','호주 휴대폰 번호 만들기','지원 문자와 면접 연락을 받을 번호.','',''],
+['resume','영문 이력서·지원 문구 준비','아래 문구를 고쳐 쓰고, 이력서를 올려 맞는 공고를 찾으세요.','#me','내 이력서'],
+['rsa','RSA 준비 (술을 다루는 일이라면)','처음 주류를 다룬 날부터 1개월 안에 이수. 타주 RSA는 리프레셔로 인정받을 수 있습니다.','https://www.vic.gov.au/rsa-training','vic.gov.au'],
+['super','슈퍼 계좌 정보 준비','고용주가 급여와 별도로 12%를 슈퍼로 냅니다. 계좌 정보를 고용주에게 줍니다.','https://www.ato.gov.au/individuals-and-families/super-for-individuals-and-families/super/growing-and-keeping-track-of-your-super/super-from-your-employer','ATO'],
+['rent','집 계약 전 규칙 읽기','본드 한도, RTBA 영수증, 컨디션 리포트.','#guide/rent','아래 규칙'],
+['track','지원 기록 시작','저장·진행 상태 버튼으로 어디에 지원했는지 남깁니다.','#me','진행 상황']];
+function renderGuide(){
+  $('#flagRows').innerHTML=Object.values(FLAGL).map(([a,b,c,u])=>`<tr><td><span class="badge ${a==='트라이얼 있음'?'b':'w'}">${a}</span></td><td>${esc(b)}</td><td>${esc(c)}${u?` <a href="${u}" target="_blank" rel="noopener">근거</a>`:''}</td></tr>`).join('')+Object.values(HFLAGL).map(([a,c,u])=>`<tr><td><span class="badge w">${a}</span></td><td>${a.startsWith('본드')?'본드·디파짓 N주 (5주 이상)':a.startsWith('선불')?'N주 선불 (3주 이상)':'인스펙션 불가·선입금'}</td><td>${esc(c)}${u?` <a href="${u}" target="_blank" rel="noopener">근거</a>`:''}</td></tr>`).join('');
+  $('#week1').innerHTML=WEEK1.map(([k,t,d,u,l])=>`<li><label><input type="checkbox" data-ck="${k}" ${CHECK[k]?'checked':''}><span>${t}<small>${esc(d)}${u?` <a href="${u}"${u.startsWith('#')?'':' target="_blank" rel="noopener"'}>${l}</a>`:''}</small></span></label></li>`).join('');
+  $('#tpls').innerHTML=Object.entries(TPL).map(([k,[t,d,body]])=>`<div class="tpl card"><h4>${t}</h4><p>${d}</p><pre>${esc(body)}</pre><button class="btn sm" type="button" data-tpl="${k}">복사</button></div>`).join('');
+  calc()}
+$('#week1').addEventListener('change',e=>{const k=e.target.dataset.ck;if(k){CHECK[k]=e.target.checked;LS.set('mwh.check',CHECK)}});
+$('#tpls').addEventListener('click',e=>{const b=e.target.closest('[data-tpl]');if(b)copy(TPL[b.dataset.tpl][2],'복사했습니다 — [ ] 부분을 채워 쓰세요')});
+function calc(){const r=+$('#cRate').value||0,cas=$('#cType').value==='casual',h=+$('#cHrs').value||0,reg=$('#cReg').value==='1';
+  const min=cas?33.05:26.44,g=r*h,yr=g*52,tax=reg?(yr<=45000?g*.15:null):g*.30,ok=r>=min;
+  $('#cOut').innerHTML=`<span class="verdict ${ok?'ok':'bad'}">${ok?'최저시급 이상':'최저시급보다 낮음'}</span><div class="big" style="margin-top:8px">주 $${g.toFixed(2)}</div>
+  <p style="margin:2px 0 0;font-size:13px;color:var(--text-2)">${cas?'캐주얼':'파트·풀타임'} 국가 최저 $${min.toFixed(2)} 대비 ${r-min>=0?'+':''}${(r-min).toFixed(2)}/시간</p>
+  <dl><dt>세금 원천징수 (추정)</dt><dd>${tax==null?'연 $45,000 초과 구간 있음':'−$'+tax.toFixed(2)}</dd><dt>손에 받는 돈 (추정)</dt><dd>${tax==null?'—':'$'+(g-tax).toFixed(2)}</dd><dt>고용주가 따로 내는 슈퍼 12%</dt><dd>+$${(g*.12).toFixed(2)}</dd><dt>52주 환산</dt><dd>$${Math.round(yr).toLocaleString()}</dd></dl>
+  <p style="font-size:12px;color:var(--text-3);margin:10px 0 0">워홀 원천징수율(등록 고용주 15%, 미등록 30% 기준)로 단순 계산한 값입니다. 실제 세금은 연말 세금 신고로 정산하고, 주말·야간·공휴일 가산은 어워드마다 다릅니다.</p>`}
+['cRate','cType','cHrs','cReg'].forEach(id=>$('#'+id).addEventListener('input',calc));
+
+/* ---------- sources ---------- */
+function renderSources(){
+  const rows=[];for(const[kind,m]of[['공고',META.jobs],['매물',META.homes]]){if(!m||!m.sources)continue;for(const[k,s]of Object.entries(m.sources))rows.push(`<div class="card"><b>${esc(SRCN[k]||k)} · ${kind}</b><span class="${s.ok?'ok':'bad'}">${s.ok?'정상':'실패 — 이전 데이터 유지'} · ${(s.count||0).toLocaleString()}건</span><span>${s.checkedAt?melFmt(s.checkedAt)+' 확인 (멜버른)':''}</span></div>`)}
+  $('#srcStat').innerHTML=rows.length?rows.join(''):`<div class="card"><b>자동 데이터 없음</b><span>${LOADED?'이 화면에서는 데이터 파일을 읽지 못해 12/9에 직접 확인한 공고만 보여줍니다.':'불러오는 중…'}</span></div>`;
+  $('#noRows').innerHTML=NOCOLLECT.map(([a,b])=>`<tr><td><b>${esc(a)}</b></td><td>${esc(b)}</td></tr>`).join('');
+  $('#boardList').innerHTML=BOARDG.map(([g,gd,xs])=>`<div class="bgrp"><h4>${esc(g)}<span>${esc(gd)}</span></h4><div class="boards">${xs.map(([u,n,d])=>`<a class="card" href="${u}" target="_blank" rel="noopener"><b>${esc(n)} ${I.ext}</b><span>${esc(d)}</span></a>`).join('')}</div></div>`).join('');
+  $('#gTable').innerHTML=P.map(p=>`<tr><td><b>${esc(p.name)}</b></td><td>${esc(p.addr)}</td><td>${esc(p.tel||'—')}</td><td>${p.g?`${p.g[0]} (${p.g[1].toLocaleString('en-US')})`:'—'}</td><td>${esc(p.chk)}</td></tr>`).join('');
+  $('#xTable').innerHTML=EXCL.map(([a,b])=>`<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('');
+  $('#srcTable').innerHTML=SRC.map(([u,t])=>`<tr><td><a href="${u}" target="_blank" rel="noopener">${esc(u.replace(/^https?:\/\/(www\.)?/,'').split('/')[0])}</a></td><td>${esc(t)}</td></tr>`).join('');
+  $$('table.stack').forEach(t=>{const hs=[...t.tHead.rows[0].cells].map(c=>c.textContent);t.querySelectorAll('tbody tr').forEach(r=>[...r.cells].forEach((c,i)=>c.dataset.l=hs[i]||''))})}
+
+/* ---------- 한인/현지 toggle, chip bar ---------- */
+$('#kseg').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;FJ.src=b.dataset.s;LS.set('mwh.src',FJ.src);SHOWN=60;if(DETAIL)closeDetail(true);renderList();$('#list').scrollTop=0;MAP.fit(corePts())});
+{const c=$('#chips');c.addEventListener('scroll',()=>chipEdges(),{passive:true});new ResizeObserver(()=>chipEdges()).observe(c);
+  $('#cPrev').onclick=()=>c.scrollBy({left:-c.clientWidth*.7,behavior:'smooth'});$('#cNext').onclick=()=>c.scrollBy({left:c.clientWidth*.7,behavior:'smooth'});
+  c.addEventListener('wheel',e=>{if(c.scrollWidth<=c.clientWidth)return;const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;c.scrollLeft+=d*(e.deltaMode===1?33:1);e.preventDefault();e.stopPropagation()},{passive:false})}
+
+/* ---------- role finder ---------- */
+/* lowest hourly figure written in the pay field; annual, daily, per-job and percentage figures are skipped */
+function hourly(p){if(!p||/연봉|year|annual|p\.?a\.?\b|,\d{3}|\dk\b|건당|일당|per day|daily|주급|월급|weekly|\/\s*(?:주|일|week|day)/i.test(p))return null;
+  const xs=[...p.matchAll(/(?<![\d.])\$?\s?(\d{2}(?:\.\d{1,2})?)(?![\d%]|\.[xX])/g)].map(m=>+m[1]).filter(v=>v>=20&&v<=90);return xs.length?Math.min(...xs):null}
+function roleJobs(k){return JOBS.filter(j=>roleHit(j,k)).sort((a,b)=>b.when-a.when)}
+function payLine(js){const v=js.map(j=>hourly(j.pay)).filter(x=>x!=null).sort((a,b)=>a-b);if(v.length<3)return'';const low=v.filter(x=>x<26.44).length;
+  return `<div class="paybox">공고 ${v.length}건의 시작 시급(범위면 낮은 쪽): 최저 <b>$${v[0].toFixed(2)}</b> · 중앙값 <b>$${median(v).toFixed(2)}</b> · 최고 <b>$${v[v.length-1].toFixed(2)}</b> <span style="color:var(--text-3)">(캐주얼·파트타임 구분 없이 공고에 적힌 숫자 그대로)</span>${low?`<br><span style="color:var(--t-yellow)">${low}건은 <a href="${FW_MIN}" target="_blank" rel="noopener">국가 최저시급 $26.44</a>보다 낮게 적혀 있어요. 21세 미만이 아니면 확인이 필요해요.</span>`:''}</div>`}
+function roleCard(r){const js=roleJobs(r.k);
+  return `<article class="role card" id="role-${r.k}"><h4>${esc(r.n)} <span class="badge ${js.length?'g dot':'n'}">지금 공고 ${js.length}건</span></h4><p>${esc(r.d)}</p>
+  <div class="subs">${r.subs.map((x,i)=>{const n=JOBS.filter(j=>j._roles.includes(r.k+':'+i)).length;return `<button type="button" data-role="${r.k}:${i}"${n?'':' disabled'} title="${esc(x[0])}">${esc(x[1])}${n?`<b>${n}</b>`:''}</button>`}).join('')}</div>
+  ${payLine(js)}
+  ${js.length?`<div class="live">${js.slice(0,3).map(j=>`<button class="jlink" type="button" data-open="${esc(j.id)}"><b>${esc(j.title)}</b><span>${esc(j.org||'')}${j.org?' · ':''}${esc(areaName(j))} · ${j.pay?esc(j.pay)+' · ':''}${agoTxt(ageOf(j))} · ${esc(SRCN[j.src]||'')}</span></button>`).join('')}</div>`:''}
+  <div class="rg"><div><h5>채용하는 곳</h5><ul>${r.where.map(([u,n,d])=>`<li><a href="${u}" target="_blank" rel="noopener">${esc(n)}</a><small>${esc(d)}</small></li>`).join('')}</ul></div>
+  <div><h5>관련 어워드 (최저임금 기준)</h5><ul>${r.awards.map(([c,n,d])=>`<li><a href="${FWA(c)}" target="_blank" rel="noopener">${esc(n)} [${c}]</a><small>${esc(d)}</small></li>`).join('')}</ul></div></div>
+  <div class="acts2">${js.length?`<button class="btn sm pri" type="button" data-role="${r.k}">지도에서 공고 ${js.length}건 보기</button>`:''}<a class="btn sm" href="${SEEK(r.subs[0][0].split(' /')[0].toLowerCase())}" target="_blank" rel="noopener">SEEK에서 더 찾기 ${I.ext}</a></div></article>`}
+function renderRoles(){$('#roleCards').innerHTML=ROLES.map(roleCard).join('');const m=location.hash.match(/^#guide\/roles-(\w+)/),el=m&&$('#role-'+m[1]);if(el&&!$('#v-guide').hidden)requestAnimationFrame(()=>el.scrollIntoView({block:'start'}))}
+function roleFit(r){const P_=PROF;if(!P_)return{s:0,why:[]};const why=r.sk.filter(k=>P_.sk[k]).map(k=>SK[k][0]);let s=why.length*2;if((P_.want||[]).some(c=>r.cats.includes(c)))s+=3;return{s,why}}
+function renderRoleRec(){const rs=ROLES.map(r=>({r,f:roleFit(r),n:roleJobs(r.k).length})).sort((a,b)=>b.f.s-a.f.s||b.n-a.n);
+  $('#roleRec').innerHTML=`<div class="rrec">${rs.map(({r,f,n})=>`<a class="card" href="#guide/roles-${r.k}"><div><b>${esc(r.n)}</b><br><span>${f.why.length?'이력서: '+esc(f.why.join(', ')):PROF?'이력서에서 관련 경험을 찾지 못함':'이력서를 올리면 맞는 순서로 바뀝니다'}</span></div><span class="badge ${n?'g dot':'n'}">공고 ${n}건</span></a>`).join('')}</div>`}
+function goRole(k){FJ.role=k;FJ.places=false;FJ.cat=null;FJ.area=null;SHOWN=60;if(MODE!=='jobs')setMode('jobs',true);location.hash='#jobs';setTimeout(()=>{if(DETAIL)closeDetail(true);renderChips();renderList();MAP.fit(corePts())},40)}
+$('#roleCards').addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){location.hash='#jobs/'+o.dataset.open;return}const b=e.target.closest('[data-role]');if(b&&!b.disabled)goRole(b.dataset.role)});
+
+/* ---------- router ---------- */
+function route(){let h=decodeURIComponent(location.hash.replace(/^#/,''))||MODE;
+  if(h==='map')h='jobs';else if(h.startsWith('map/'))h='jobs/p:'+h.slice(4);else if(h==='roles')h='me';else if(h==='rules')h='guide';
+  const i=h.indexOf('/'),v=i<0?h:h.slice(0,i),id=i<0?'':h.slice(i+1);
+  const view=['me','guide','sources'].includes(v)?v:'map';
+  $$('main.view').forEach(m=>m.hidden=m.id!=='v-'+view);
+  $$('[data-v]').forEach(a=>a.dataset.v===view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  if(view==='map'){const m=v==='homes'?'homes':'jobs';if(m!==MODE)setMode(m,!!id);
+    requestAnimationFrame(()=>{MAP.draw();MAP.ensure();if(id){if(LOADED||id.startsWith('p:'))openItem(id);else PENDING=id}else if(DETAIL)closeDetail()})}
+  else if(view==='me')renderMe();
+  else if(view==='guide'){const el=id&&(id.startsWith('roles-')?$('#role-'+id.slice(6)):$('#g-'+id));if(el)requestAnimationFrame(()=>el.scrollIntoView({block:'start'}))}
+  else if(view==='sources')renderSources()}
+addEventListener('hashchange',route);
+
+/* ---------- init ---------- */
+async function load(){const[j,h,g]=await Promise.all(['jobs','homes','geo'].map(n=>getJSON(`data/${n}.json`)));
+  GEO=g||{};META.jobs=j&&Array.isArray(j.jobs)?j:null;META.homes=h&&Array.isArray(h.homes)?h:null;
+  JOBS=(META.jobs?j.jobs:fallbackJobs()).map(normJob);HOMES=(META.homes?h.homes:[]).map(normHome);
+  IDX=new Map([...JOBS,...HOMES].map(x=>[x.id,x]));LOADED=true;
+  setHome();calcMed();rescore();
+  $('#nJobs').textContent=JOBS.length.toLocaleString();$('#nHomes').textContent=HOMES.length.toLocaleString();
+  $('#upd').textContent=META.jobs?`${melFmt(META.jobs.generatedAt)} 업데이트 · 매일 자동`:'2026.12.9 스냅샷';
+  renderChips();renderList();renderRoles();
+  if(!$('#v-sources').hidden)renderSources();if(!$('#v-me').hidden)renderMe();
+  if(PENDING){const id=PENDING;PENDING=null;openItem(id)}else if(!DETAIL)MAP.fit(corePts(),false)}
+applyMode();renderChips();renderList();renderGuide();route();load();
+setInterval(()=>{if(LOADED&&!$('#v-map').hidden&&!DETAIL&&!FJ.places){}else if(LOADED&&FJ.places&&!DETAIL&&!$('#v-map').hidden)renderList()},60000);
+const hint=$('#maphint');try{if(!localStorage.getItem('mwh.hint')){setTimeout(()=>hint.classList.add('show'),900);setTimeout(()=>hint.classList.remove('show'),4200);localStorage.setItem('mwh.hint','1')}}catch(e){}
+})();

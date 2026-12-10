@@ -26,7 +26,7 @@ UA = 'melbourne-whm-job-map/1.0 (+https://github.com/hyuck9859-web/melbourne-whm
 NOW = datetime.now(timezone.utc)
 CBD = (-37.8136, 144.9631)
 MAX_KM = 80
-RULES = 5                     # bump when job tagging rules change: cached job posts are re-read
+RULES = 6                     # bump when job tagging rules change: cached job posts are re-read
 HOME_RULES = 4                # same for housing posts
 HB_JOB_DAYS, HB_HOME_DAYS = 62, 45
 HB_MAX_FETCH = int(os.environ.get('HB_MAX_FETCH', '900'))
@@ -126,8 +126,11 @@ def save_json(p, obj, pretty=False):
 
 # ------------------------------------------------------------------ geocoding
 GEOCACHE = load_json(GEO, {})
-ALIAS = {'melbourne': 'cbd', 'melbourne cbd': 'cbd', 'cbd': 'cbd', 'melbourne city': 'cbd', 'city': 'cbd',
-         '멜번 cbd': 'cbd', '멜버른 cbd': 'cbd', 'melbourne city centre': 'cbd'}
+ALIAS = {'melbourne': 'metro', '멜번': 'metro', '멜버른': 'metro', 'greater melbourne': 'metro',
+         'melbourne cbd': 'cbd', 'cbd': 'cbd', 'melbourne city': 'cbd', 'city': 'cbd', '멜번 cbd': 'cbd', '멜버른 cbd': 'cbd',
+         'melbourne city centre': 'cbd', '시티': 'cbd', '멜번 시티': 'cbd', '멜버른 시티': 'cbd'}
+# the text names the CBD itself (not "10 minutes from the city", not a shop called "City Beauty")
+CBD_TEXT = re.compile(r'\bCBD\b|(?<![가-힣A-Za-z])(?:시티|씨티)(?![가-힣])(?!\s*(?:에서|근처|인근|외곽|까지|부근|쪽|옆|바로|\d))|city centre|in the city\b', re.I)
 
 
 def geo_key(area):
@@ -142,8 +145,10 @@ def geocode(area):
     k = geo_key(area)
     if not k or k in ('australia', 'remote', 'victoria', 'vic'):
         return None
+    if k == 'metro':
+        return [CBD[0], CBD[1], 'city']          # only "Melbourne": no suburb known
     if k == 'cbd':
-        return [CBD[0], CBD[1], 'city']
+        return [CBD[0], CBD[1], 'suburb']
     if k not in GEOCACHE:
         q = urllib.parse.urlencode({'q': f'{k}, Victoria, Australia', 'format': 'json', 'limit': 1, 'countrycodes': 'au'})
         try:
@@ -158,20 +163,21 @@ def geocode(area):
 
 
 # ------------------------------------------------------------------ job rules
-CATS = [  # first match on the title wins, then the start of the body
-    ('kitchen', r'주방|키친|kitchen|chef|셰프|쉐프|\bcook\b|쿡|sushi|스시|dishwash|설거지|프렙|pastry|베이커|baker|cuisine'),
+CATS = [  # first match on the title wins, then the start of the body. Industry first, so "Cafe Manager" stays a cafe job
+    ('kitchen', r'주방|키친|kitchen|chef|셰프|쉐프|\bcook\b|쿡|sushi|스시|dishwash|설거지|프렙|pastry|베이커|baker|cuisine|sandwich|샌드위치'),
     ('cafe', r'카페|바리스타|barista|\bcaf[eé]\b|coffee|커피|브런치'),
-    ('hall', r'홀\b|홀서빙|홀 서빙|홀스탭|홀 스탭|서빙|웨이터|웨이트리스|waiter|waitress|wait ?staff|front of house|\bfoh\b|food (?:and|&) beverage|\bf&b\b|food runner|러너|\bhost(?:ess)?\b|bartender|바텐더|\bbar\b|sommelier|restaurant|레스토랑|식당|이자카야|포차|올라운더|all.?rounder|dining'),
+    ('hall', r'홀\b|홀서빙|홀 서빙|홀스탭|홀 스탭|서빙|웨이터|웨이트리스|waiter|waitress|wait ?staff|front of house|\bfoh\b|food (?:and|&) beverage|food[- ]+beverage|\bf&b\b|food runner|러너|\bhost(?:ess)?\b|bartender|바텐더|\bbar\b|sommelier|restaurant|레스토랑|식당|이자카야|포차|올라운더|all.?rounder|dining|홀\s*(?:직원|스텝|스탭|파트|매니저)'),
     ('hotel', r'hotel|호텔|housekeep|하우스키핑|room attendant|concierge|night audit|guest service|front office'),
     ('cleaning', r'청소|클리닝|cleaner|cleaning'),
-    ('beauty', r'뷰티|네일|\bnail|속눈썹|\blash|헤어|\bhair|미용|스킨케어|beauty|\bspa\b|마사지|massage|therapist|테크니션'),
-    ('retail', r'리테일|retail|sales assistant|\bstore\b|shop assistant|매장|마트|편의점|캐셔|cashier|판매|merchandis|customer service|sales associate|\bsales\b'),
-    ('events', r'event|이벤트|stadium|venue|festival|usher|crowd|ticket|wedding'),
-    ('office', r'리셉션|reception|\badmin|사무|office|data entry|assistant|coordinator|marketing|account|bookkeep|finance|officer|manager|legal|paralegal|hr\b|people'),
-    ('pro', r'engineer|developer|programmer|software|analyst|scientist|specialist|consultant|architect|\bdata\b|cyber|\bproduct\b|head of|lawyer|solicitor|이민|회계사|변호사'),
-    ('logistics', r'창고|warehouse|picker|packer|forklift|driver|드라이버|배달|delivery|courier|logistic|물류|storeperson|이사|removal'),
-    ('care', r'care worker|aged care|disability|support worker|childcare|child care|educator|early learning|nanny|tutor|과외|보육|teacher|nurse|간호|community worker|youth'),
-    ('trades', r'페인트|paint|labou?rer|타일|\btile|carpent|electric|plumb|construction|공사|인테리어|용접|weld|mechanic|technician|정비|maintenance|service advisor|hvac'),
+    ('beauty', r'뷰티|네일|\bnail|속눈썹|\blash|헤어|\bhair|미용|스킨케어|beauty|\bspa\b|마사지|massage|therapist|테크니션|personal trainer|fitness|\bgym\b|pilates|yoga|필라테스|요가|헬스'),
+    ('retail', r'리테일|retail|sales assistant|\bstore\b|shop assistant|매장|마트|편의점|캐셔|cashier|판매|merchandis|sales associate|checkout'),
+    ('events', r'event|이벤트|stadium|venue|festival|usher|crowd|ticket|wedding|exhibition|박람회|brand ambassador|promo(?:tion)?s?\b|프로모션|staging|stagehand|lighting|sound|audio.?visual|\bav\b|theat(?:re|er)|fan experience|visitor (?:experience|services)|guest experience|gallery|museum|갤러리|미술관|박물관'),
+    ('creative', r'designer|디자이너|graphic|content (?:creat|produc)|콘텐츠|photograph|사진|videograph|영상|촬영|creative|illustrat|animator|copywrit|social media|소셜\s*미디어|\bsns\b|인스타|art director|stylist'),
+    ('care', r'care worker|aged care|disability|support worker|childcare|child care|children|young people|educator|early learning|nanny|tutor|과외|보육|teacher|nurse|간호|community worker|youth|social worker|counsell?or|practitioner|mental health|\baod\b|alcohol|drugs?\b|remand|case (?:manager|worker)|health professional|psycholog|assessor'),
+    ('trades', r'페인트|paint|labou?rer|타일|\btile|carpent|electric|plumb|construction|공사|인테리어|용접|weld|mechanic|technician|정비|maintenance|service advisor|hvac|site supervisor|site manager|foreman|landscap|gardener|greenkeep|turf|horticultur|조경'),
+    ('logistics', r'창고|warehouse|picker|packer|forklift|driver|드라이버|배달|delivery|courier|logistic|물류|storeperson|이사|removal|dispatch|드라이빙|딜리버리|배송|택배|이삿짐|작업장|공장|factory|가공|포장|packing|stock control'),
+    ('pro', r'accountant|accounting|engineer|developer|programmer|software|analyst|scientist|specialist|consultant|architect|\bdata\b|cyber|\bproduct\b|head of|lawyer|solicitor|paralegal|legal|compliance|audit|actuar|이민|회계사|변호사|\bmanager\b|director|executive|\bchief\b|general manager|\bgm\b|principal|partner|strategist|business development|sales (?:representative|consultant|executive|manager)|account manager|financial (?:plann|advi)|wealth|mortgage|broker|graduate|회계'),
+    ('office', r'리셉션|reception|\badmin|사무|office (?:assistant|coordinator|administrator|junior)|data entry|bookkeep|payroll|accounts (?:payable|receivable)|customer (?:service|support|experience)|call cent|contact cent|\bhr\b|human resources|people (?:and|&) culture|recruit|marketing (?:assistant|coordinator|officer)|coordinator|assistant|officer|secretary|clerk|workforce|people operations|planner|\bsales\b'),
 ]
 CAT_RE = [(k, re.compile(p, re.I)) for k, p in CATS]
 TAGS = {
@@ -206,11 +212,17 @@ SEEKER = re.compile(r'^\s*\[?\s*구직|일\s*(?:자리)?\s*(?:구해요|구합�
 HALL_STRICT = re.compile(r'홀|서빙|waiter|waitress|front of house|\bfoh\b|올라운더|all.?rounder|러너|runner', re.I)
 
 
+CS_TITLE = re.compile(r'customer (?:service|experience|support|care)|client (?:service|experience)|call cent|contact cent|고객\s*(?:응대|서비스|상담)', re.I)
+MGR_TITLE = re.compile(r'\b(?:manager|director|head|lead|executive|chief)\b', re.I)
+
+
 def classify(title, body):
     hit = [k for k, rx in CAT_RE if rx.search(title)]
     if 'kitchen' in hit and HALL_STRICT.search(title):
         return 'hall'          # "홀·주방 스태프" posts take both; list them with floor jobs
     for k, rx in CAT_RE:
+        if k == 'pro' and CS_TITLE.search(title) and not MGR_TITLE.search(title):
+            return 'office'    # "Customer Experience Consultant" is front-line service work, not a specialist role
         if rx.search(title):
             return k
     for k, rx in CAT_RE:
@@ -268,6 +280,11 @@ def finish_job(j, body):
 
 def place_job(j):
     ll = geocode(j.get('area'))
+    if ll and ll[2] == 'city' and ('cbd' in (j.get('areaKo') or '').lower()
+                                   or CBD_TEXT.search(f"{j.get('title', '')} {j.get('excerpt', '')[:200]}")):
+        # hojubada's region field "멜번 CBD", or the post itself says CBD/시티: place it in the CBD, not "somewhere in Melbourne"
+        ll = [CBD[0], CBD[1], 'suburb']
+        j['area'] = 'Melbourne CBD'
     if ll and km(CBD, ll) > MAX_KM:
         return False
     j['ll'] = ll
@@ -406,7 +423,7 @@ def weekly_price(price, text=''):
     m = re.search(r'(?<![\d,])(\d{3}),\s?(\d{3})(?![\d,])', s0)   # "270,280": two rents for two rooms, not 270,280 dollars
     if m and int(m.group(1)) >= 100:
         return min(int(m.group(1)), int(m.group(2))), 'week'
-    m = re.search(r'(?:주|week(?:ly)?|pw)\s*\$?\s*(\d{2,4})(?!\s*(?:주|일))|\$?\s*(\d{2,4})\s*(?:/\s*(?:주|week|wk)|pw|per week)', s0, re.I)
+    m = re.search(r'(?:주|week(?:ly)?|pw)\s*\$?\s*(\d{2,4})(?!\s*(?:주|일))|\$?\s*(\d{2,4})\s*(?:/\s*(?:주|week|wk)\b|pw\b|per week)', s0, re.I)
     if m and not re.search(r'2\s*주\s*\$?\s*' + (m.group(1) or m.group(2)), s0):
         return int(m.group(1) or m.group(2)), 'week'
     s = s0.replace(',', '')
@@ -530,13 +547,45 @@ def crown_posted(s):
     return (NOW - timedelta(days=int(m.group(1)))).strftime('%Y-%m-%dT00:00:00Z') if m else None
 
 
-def src_crown():
+def crown_sitemap(prev):
+    """Fallback when the Workday API refuses us: the careers sitemap lists every open job (no dates or pay).
+    Jobs we already know keep their details; new ones get a title from the URL and today's date as first seen."""
+    site = 'https://crownresorts.wd3.myworkdayjobs.com/crown_careers'
+    xml = get(site + '/siteMap.xml', tries=1)
+    known = {p['url']: p for p in prev if p.get('src') == 'crown'}
+    out = []
+    for url in re.findall(r'<loc>(' + re.escape(site) + r'/job/Melbourne/[^<]+)</loc>', xml):
+        if url in known:
+            out.append(finish_job(dict(known[url]), ''))   # Crown posts have no body here: re-tag with today's rules
+            continue
+        slug = url.rsplit('/', 1)[-1]
+        rid = re.search(r'_(R\d+(?:-\d+)?)$', slug)
+        title = re.sub(r'_R\d+(?:-\d+)?$', '', slug).replace('---', ' - ').replace('-', ' ')
+        rec = {'src': 'crown', 'id': 'crown:' + (rid.group(1) if rid else slug), 'url': url, 'title': title,
+               'org': 'Crown Melbourne', 'area': 'Southbank', 'posted': iso(NOW), 'until': None,
+               'type': norm_type('', title), 'pay': '', 'lang': 'en', 'place': 'crown', 'seen': True}
+        out.append(finish_job(rec, ''))
+    log(f'crown: API refused, read {len(out)} Melbourne roles from the sitemap')
+    return out
+
+
+def src_crown(prev=()):
+    # Crown's site sits behind Cloudflare, which answers some automated clients with 429. We do not work around that:
+    # one try at the search API, one at the sitemap, and otherwise run_source keeps yesterday's Crown jobs.
+    try:
+        return crown_api()
+    except Exception as e:  # noqa: BLE001
+        log('crown: API failed', e)
+        return crown_sitemap(prev)
+
+
+def crown_api():
     api = 'https://crownresorts.wd3.myworkdayjobs.com/wday/cxs/crownresorts/crown_careers/jobs'
     site = 'https://crownresorts.wd3.myworkdayjobs.com/crown_careers'
     posts, offset, total = [], 0, 1
     while offset < total and offset < 300:
         body = json.dumps({'appliedFacets': {}, 'limit': 20, 'offset': offset, 'searchText': 'Melbourne'}).encode()
-        d = json.loads(get(api, data=body, headers={'Content-Type': 'application/json', 'Accept': 'application/json'}))
+        d = json.loads(get(api, data=body, headers={'Content-Type': 'application/json', 'Accept': 'application/json'}, tries=1))
         if offset == 0:
             total = d.get('total', 0)
         posts += d.get('jobPostings', [])
@@ -668,7 +717,7 @@ def main():
         meta, raw = {}, []
         raw += run_source('hojubada', lambda: hb_collect('jobs', HB_JOB_DAYS, pjobs, hb_job), pjobs, meta)
         raw += run_source('employmenthero', src_employmenthero, pjobs, meta)
-        raw += run_source('crown', src_crown, pjobs, meta)
+        raw += run_source('crown', lambda: src_crown(pjobs), pjobs, meta)
         raw += run_source('artscentre', src_artscentre, pjobs, meta)
         raw += run_source('ngv', src_ngv, pjobs, meta)
         jobs, seen = [], set()

@@ -1,0 +1,451 @@
+
+/* ---------- labels ---------- */
+const JC={cafe:['카페','#7b4a26'],hall:['홀·서빙','#c9303a'],kitchen:['주방','#e8710a'],retail:['리테일·캐셔','#df843f'],hotel:['호텔','#0074e2'],cleaning:['청소','#00897b'],beauty:['뷰티·피트니스','#d81b60'],events:['이벤트·공연·전시','#5e35b1'],office:['사무·고객응대','#455a64'],creative:['디자인·콘텐츠','#8e24aa'],logistics:['물류·배달','#8d6e63'],pro:['관리·전문직','#37474f'],care:['케어·교육','#2e7d32'],trades:['기술·현장','#6d4c41'],other:['기타','#757575']};
+const RM={single:'독방',master:'마스터룸',shared:'2인실·쉐어룸',living:'거실',whole:'집 전체',takeover:'테이크오버',other:'방 종류 미기재'};
+const SRCN={hojubada:'호주바다',employmenthero:'Employment Hero',crown:'Crown 채용',artscentre:'Arts Centre Melbourne',ngv:'NGV'};
+const SRC_EN=['employmenthero','crown','artscentre','ngv'];
+const TAGL={rsa:'RSA',english:'영어',korean:'한국어',japanese:'일본어',chinese:'중국어',barista_exp:'바리스타 경력',no_exp:'초보 가능',whv:'워홀 언급',weekend:'주말',night:'야간',design:'디자인·SNS',license:'운전·차량',senior:'경력·관리직',visa:'시민권·영주권 요건',rights:'근로 자격 요건'};
+const KEYT=['no_exp','whv','rsa','korean','barista_exp','design','senior','visa','rights','english'];
+const FLAGL={
+ below_min:['최저시급보다 낮은 표기','급여 칸의 시급 숫자','2026.7.1부터 국가 최저시급은 $26.44, 캐주얼은 $33.05입니다. 21세 미만 주니어 요율 같은 예외가 있을 수 있고, 업종 어워드가 더 높을 수 있습니다.',FW_MIN],
+ cash:['현금 지급 언급','캐쉬·캐시·현금·cash pay','현금으로 받더라도 고용주는 급여일 후 1영업일 안에 급여명세서를 줘야 합니다. 세금·슈퍼가 처리되는지 확인하세요.',FW_SLIP],
+ abn:['ABN 계약 언급','ABN','직원(캐주얼·파트타임) 고용이 아니라 계약자 조건일 수 있습니다. 면접 때 고용 형태를 확인하세요.',''],
+ commission:['커미션 언급','커미션·commission','기본 시급이 따로 있는지 확인하세요.',''],
+ unpaid:['무급 언급','무급·unpaid','무급 트라이얼은 기술을 보여주는 데 필요한 만큼(한 시간~한 시프트), 직접 감독 아래에서만 허용됩니다. 그 이상은 최저시급 이상을 받아야 합니다.',FW_TRIAL],
+ trial:['트라이얼 있음','트라이얼·trial shift','트라이얼이 한 시프트를 넘거나 실제 영업 업무라면 유급이어야 합니다.',FW_TRIAL]};
+const HTAGL={bills:'빌 포함',nobills:'빌 별도',female:'여성',male:'남성',any:'성별 무관',couple:'커플 가능',furnished:'가구',ensuite:'개인 욕실',short:'단기',parking:'주차',tram:'트램',train:'기차역',gym:'헬스·수영장'};
+const HFLAGL={
+ bond_high:['본드가 1개월치를 넘을 수 있음','주 렌트 $900 이하라면 본드는 대부분 1개월치 렌트까지입니다. 루밍하우스는 고정 기간 28일 치, 그 외 14일 치까지.',CAV+'rent-bond-bills-and-condition-reports/bond/bond-amounts-and-paying-a-bond'],
+ advance_high:['선불 렌트가 많음','주 단위로 낸다면 선불은 14일 치까지만 요구할 수 있습니다.',CAV+'rent-bond-bills-and-condition-reports/rent/rent-payments-and-rent-in-advance'],
+ no_inspect:['보기 전 입금 요구 가능성','집을 보거나 계약 내용을 받기 전에는 돈을 보내지 마세요. (실전 팁)','']};
+const JSTAT=['관심','지원함','면접','합격','보류'],HSTAT=['관심','연락함','인스펙션','계약','보류'];
+const CITY={lat:-37.8136,lon:144.9631,n:'시티'};
+
+/* ---------- state ---------- */
+const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const byId=Object.fromEntries(P.map(p=>[p.id,p]));
+const PURL=Object.fromEntries(J.filter(j=>j.place).map(j=>[j.url,j.place]));
+let saved=LS.get('mwh.saved',null);
+if(!saved){saved={};const old=LS.get('mwhjobs.v2',null)||LS.get('mwhjobs.v1',{})||{};for(const id in old){const p=byId[id];if(p)saved['p:'+id]={s:old[id],t:'',title:p.name,sub:p.addr,kind:'place',link:'#jobs/p:'+id}}LS.set('mwh.saved',saved)}
+const putSaved=()=>LS.set('mwh.saved',saved);
+let PROF=LS.get('mwh.profile',null);
+const putProf=()=>LS.set('mwh.profile',PROF);
+let CHECK=LS.get('mwh.check',{});
+let HOME=CITY;
+let MODE=LS.get('mwh.mode','jobs')==='homes'?'homes':'jobs';
+const FJ={cat:null,src:LS.get('mwh.src','all'),area:null,areaN:'',q:'',new:false,fit:false,saved:false,places:false,role:null,roleN:'',lvl:LS.get('mwh.lvl',false),type:'',old:false,noloc:false};
+const FH={room:null,area:null,areaN:'',q:'',max:0,gender:'all',recent:false,bills:false,saved:false,noloc:false};
+let SORTJ='rec',SORTH='new',HORIGIN='home',SEL=null,DETAIL=false,SHOWN=60,PENDING=null;
+let JOBS=[],HOMES=[],GEO={},META={},LOADED=false,IDX=new Map(),MED={},CL={};
+const MOBILE=()=>matchMedia('(max-width:820px)').matches;
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),2600)}
+const expired=j=>Date.now()>MEL(j.until+'T23:59:59+11:00');
+const jobsAt=id=>JOBS.filter(j=>j.place===id);
+const HS={open:['g dot','구인 중'],portal:['b','공식 포털'],closed:['r','자체 채용 마감'],ask:['n','공고 없음 · 직접 문의']};
+function hire(p){if(jobsAt(p.id).length)return'open';if(p.closed)return'closed';if(p.portal)return'portal';return'ask'}
+const ageOf=x=>x.when?Math.max(0,Math.floor((Date.now()-x.when)/864e5)):null;
+/* job filters that also set the counts on the toggles and chips: level, employment type, age */
+const OLD_D=45,isCity=x=>!!(x.ll&&x.ll[2]==='city'),isSenior=j=>j.cat==='pro'||j.tags.includes('senior');
+const JT={part:['캐주얼','파트타임','임시'],full:['풀타임'],contract:['계약','인턴','임시']};
+const jobBase=j=>!(FJ.lvl&&isSenior(j))&&!(FJ.type&&!JT[FJ.type].includes(j.type))&&!(!FJ.old&&!FJ.saved&&ageOf(j)>OLD_D);
+const agoTxt=n=>n==null?'':n===0?'오늘':n===1?'어제':n+'일 전';
+/* distance only when the post names a suburb or a matched shop; a city-level "Melbourne" says nothing about the street */
+const distOf=(x,o=HOME)=>x&&x.ll&&x.ll[2]!=='city'?hav(o,{lat:x.ll[0],lon:x.ll[1]}):null;
+const kmTxt=d=>d==null?'':(d<10?d.toFixed(1):Math.round(d))+'km';
+const ckey=x=>x.place?'p:'+x.place:x.ll?x.ll[0].toFixed(3)+','+x.ll[1].toFixed(3):null;
+const titleCase=s=>String(s||'').replace(/\b\w/g,c=>c.toUpperCase());
+function areaName(x){if(isCity(x))return'멜버른 (동네 미기재)';if(x.place&&byId[x.place])return byId[x.place].addr.split(',').pop().replace(/\s*\d{4}\s*$/,'').trim();return x.areaKo||x.area||'지역 미기재'}
+const shortName=j=>{const s=j.org||j.title||'';return s.length>16?s.slice(0,15)+'…':s};
+function median(a){if(!a.length)return null;const s=a.slice().sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:Math.round((s[m-1]+s[m])/2)}
+function melFmt(iso){if(!iso)return'';const f=new Intl.DateTimeFormat('en-AU',{timeZone:'Australia/Melbourne',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(iso));const g=t=>(f.find(x=>x.type===t)||{}).value;return `${g('month')}/${g('day')} ${g('hour')}:${g('minute')}`}
+const dirTo=(x,o=HOME)=>{const p=x.place&&byId[x.place];const dest=p?p.gq:x.ll?`${x.ll[0]},${x.ll[1]}`:areaName(x)+' VIC';return `https://www.google.com/maps/dir/?api=1&origin=${o.lat},${o.lon}&destination=${encodeURIComponent(dest)}&travelmode=transit`};
+function setHome(){const g=PROF&&PROF.home&&GEO[PROF.home];HOME=g?{lat:g[0],lon:g[1],n:titleCase(PROF.home)}:CITY}
+
+/* ---------- data ---------- */
+function normJob(j){j.kind='job';j.tags=j.tags||[];j.flags=j.flags||[];j.ev=j.ev||{};
+  const pid=j.place&&byId[j.place]?j.place:PURL[j.url];
+  if(pid&&byId[pid]){j.place=pid;const p=byId[pid];j.ll=[p.lat,p.lon,'place']}else j.place=null;
+  j.when=MEL(j.posted||'')||0;
+  j._roles=[];for(const r of ROLES)r.subs.forEach((x,i)=>{if(x[2].test(j.title))j._roles.push(r.k+':'+i)});
+  j._h=[j.title,j.org,j.area,j.areaKo,(JC[j.cat]||JC.other)[0],j.pay,j.type,j.excerpt,...j.tags.map(t=>TAGL[t]||'')].join(' ').toLowerCase();
+  return j}
+function normHome(h){h.kind='home';h.tags=h.tags||[];h.flags=h.flags||[];h.ev=h.ev||{};
+  h.when=h.posted?MEL(h.posted.length===10?h.posted+'T12:00:00+11:00':h.posted)||0:0;
+  h._h=[h.title,h.area,h.areaKo,RM[h.room],h.price,h.avail,h.excerpt,...h.tags.map(t=>HTAGL[t]||'')].join(' ').toLowerCase();
+  return h}
+function fallbackJobs(){const R={'홀':'hall','러너':'hall','캐셔':'retail','리셉션':'office','주방':'kitchen'};
+  return J.filter(j=>!expired(j)).map(j=>{const p=j.place&&byId[j.place];return{src:'hojubada',id:'cur:'+j.id,url:j.url,title:j.title,org:p?p.name:j.emp,area:j.area||'',areaKo:'',posted:j.posted+'T12:00:00+11:00',until:j.until,type:j.type,pay:j.pay,lang:'ko',cat:R[j.role]||(p&&p.cat==='cf'?'cafe':'hall'),tags:[],flags:[],ev:{},excerpt:[j.time,...j.cond].filter(Boolean).join(' · '),place:j.place,ll:null}})}
+async function getJSON(path){for(const b of CAN?['']:['',PAGES]){try{const r=await fetch(b+path,{cache:'no-cache'});if(r.ok)return await r.json()}catch(e){}}return null}
+function calcMed(){const acc={};for(const h of HOMES){if(!h.pw||h.pw<80||h.pw>3000)continue;const a=ckey(h);if(!a)continue;for(const k of[a,a+'|'+h.room])(acc[k]=acc[k]||[]).push(h.pw)}MED={};for(const k in acc)MED[k]={m:median(acc[k]),n:acc[k].length}}
+
+/* ---------- resume → profile ---------- */
+const SK={
+ rsa:['RSA 자격',/\bRSA\b|responsible service of alcohol/i],
+ hall:['홀·서빙 경험',/waiter|waitress|wait ?staff|\bserver\b|serving|서빙|홀\s*(?:서빙|스태프|직원|매니저|근무|알바)|food ?runner|front of house|\bFOH\b|restaurant|레스토랑|식당|bartend|바텐더|hospitality|호스피탈리티|\bf&b\b/i],
+ barista:['바리스타·커피',/barista|바리스타|espresso|에스프레소|latte|라떼|커피\s*(?:제조|추출)|coffee/i],
+ kitchen:['주방 경험',/kitchen|키친|주방|\bchef\b|셰프|\bcook\b|조리|요리사|\bprep\b|dishwash|설거지/i],
+ retail:['리테일·캐셔',/retail|리테일|cashier|캐셔|sales assistant|판매|매장|\bstore\b|shop assistant|merchandis|편의점|마트/i],
+ cs:['고객 응대',/customer service|고객\s*(?:응대|서비스|관리)|guest|게스트|front desk|call ?cent|콜센터|고객\s*안내/i],
+ office:['사무·리셉션',/\badmin|reception|리셉션|사무|\boffice\b|data entry|excel|엑셀|(?<!event |events |festival |exhibition |행사 |이벤트 )(?:coordinator|코디네이터)|회계|accounting/i],
+ hotel:['호텔·숙박',/hotel|호텔|resort|리조트|housekeep|하우스키핑|concierge|숙박/i],
+ cleaning:['청소',/clean|청소|housekeep|하우스키핑|janitor/i],
+ events:['이벤트·행사',/\bevent|이벤트|행사|festival|페스티벌|exhibition|전시|pop-?up|팝업|공연|stadium|venue|컨벤션/i],
+ care:['케어·교육',/childcare|child care|보육|aged care|요양|nanny|tutor|과외|teacher|교사|강사|nurse|간호|support worker/i],
+ beauty:['뷰티',/beauty|뷰티|\bnail|네일|\blash|속눈썹|\bhair|헤어|미용|skin ?care|피부|massage|마사지/i],
+ design:['디자인·SNS 툴',/photoshop|illustrator|figma|canva|capcut|premiere|after effects|indesign|디자인|designer|art director|아트\s*디렉터|instagram|인스타|\bsns\b|콘텐츠|content/i],
+ license:['운전면허·차량',/driver'?s? licen[cs]e|driving licen[cs]e|운전\s*면허|자차|own car/i],
+ trades:['기술·현장·창고',/construction|labou?rer|건설|공사|인테리어|electric|전기|plumb|carpent|목공|paint|페인트|weld|용접|mechanic|정비|warehouse|창고|forklift|지게차/i]};
+const LANGRX={ja:/일본어|japanese|JLPT|\bJPT\b/i,zh:/중국어|chinese|mandarin|\bHSK\b/i};
+const ENG=['기초','일상 대화','업무 가능','유창'];
+function engLevel(t){let m;
+  if((m=t.match(/IELTS[^\d\n]{0,20}(\d(?:\.\d)?)/i))){const v=+m[1];return[v>=7?3:v>=6?2:v>=5?1:0,m[0]]}
+  if((m=t.match(/TOEIC[^\d\n]{0,20}(\d{3})/i))){const v=+m[1];return[v>=900?3:v>=780?2:v>=600?1:0,m[0]]}
+  if((m=t.match(/OPIc[^A-Za-z\n]{0,12}(AL|IH|IM\d?|IL|NH|NM|NL)\b/i))){const v=m[1].toUpperCase();return[v==='AL'?3:v==='IH'?2:v.startsWith('IM')?1:0,m[0]]}
+  if((m=t.match(/TOEFL[^\d\n]{0,20}(\d{2,3})/i))){const v=+m[1];return[v>=100?3:v>=80?2:v>=60?1:0,m[0]]}
+  if((m=t.match(/(?:fluent|native|business)[- ]level english|english\s*[:\-–(]?\s*(?:fluent|native|business)|영어\s*(?:능통|유창|비즈니스)/i)))return[3,m[0]];
+  if((m=t.match(/(?:conversational|intermediate) english|english\s*[:\-–(]?\s*(?:conversational|intermediate)|영어\s*(?:회화|일상\s*대화|중급)/i)))return[1,m[0]];
+  return null}
+function analyze(text){const lines=text.split(/\r?\n|\s[•·▪●]\s/).map(s=>s.replace(/\s+/g,' ').trim()).filter(s=>s.length>1);
+  const sk={},ev={},lang={};
+  const PLAN=/예정|준비\s*중|취득\s*중|계획|희망|planned|planning|in progress|will (?:complete|obtain|get)|working towards/i;
+  for(const k in SK){const l=lines.find(s=>SK[k][1].test(s)&&!(k==='rsa'||k==='license'?PLAN.test(s):false));if(l){sk[k]=true;ev[k]=l.slice(0,110)}}
+  for(const k in LANGRX){const l=lines.find(s=>LANGRX[k].test(s));if(l){lang[k]=true;ev[k]=l.slice(0,110)}}
+  const e=engLevel(text);if(e)ev.eng=e[1];
+  return{sk,lang,eng:e?e[0]:null,ev,n:lines.length}}
+const defProf=()=>({sk:{},lang:{},eng:1,want:[],weekend:true,night:false,home:'',maxKm:0,ev:{},file:'',at:''});
+async function readResume(f){const n=f.name.toLowerCase();
+  if(n.endsWith('.txt')||f.type==='text/plain')return await f.text();
+  if(n.endsWith('.docx'))return await docxText(await f.arrayBuffer());
+  if(n.endsWith('.pdf')||f.type==='application/pdf')return await pdfText(await f.arrayBuffer());
+  throw new Error('PDF, Word(.docx), 텍스트 파일만 읽을 수 있습니다. 한글(.hwp)·사진은 내용을 복사해 붙여 넣어 주세요.')}
+async function docxText(buf){const u=new Uint8Array(buf),dv=new DataView(buf);let e=-1;
+  for(let i=u.length-22;i>=Math.max(0,u.length-65557);i--)if(dv.getUint32(i,true)===0x06054b50){e=i;break}
+  if(e<0)throw new Error('Word 파일 구조를 읽지 못했습니다.');
+  let p=dv.getUint32(e+16,true);const cnt=dv.getUint16(e+10,true),td=new TextDecoder();
+  for(let k=0;k<cnt;k++){const method=dv.getUint16(p+10,true),csize=dv.getUint32(p+20,true),nlen=dv.getUint16(p+28,true),xlen=dv.getUint16(p+30,true),clen=dv.getUint16(p+32,true),off=dv.getUint32(p+42,true);
+    const name=td.decode(u.subarray(p+46,p+46+nlen));
+    if(name==='word/document.xml'){const start=off+30+dv.getUint16(off+26,true)+dv.getUint16(off+28,true),data=u.subarray(start,start+csize);
+      let xml;if(method===0)xml=td.decode(data);else if(method===8&&'DecompressionStream'in window)xml=await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();else throw new Error('이 브라우저에서는 Word 파일을 열 수 없습니다. 내용을 붙여 넣어 주세요.');
+      return xml.replace(/<\/w:p>/g,'\n').replace(/<w:(?:tab|br)\/>/g,' ').replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,'&')}
+    p+=46+nlen+xlen+clen}
+  throw new Error('Word 파일에서 본문을 찾지 못했습니다.')}
+async function pdfText(buf){const lib=await import(PDFJS+'build/pdf.min.mjs');lib.GlobalWorkerOptions.workerSrc=PDFJS+'build/pdf.worker.min.mjs';
+  const doc=await lib.getDocument({data:new Uint8Array(buf),cMapUrl:PDFJS+'cmaps/',cMapPacked:true,isEvalSupported:false}).promise;const out=[];
+  for(let i=1;i<=Math.min(doc.numPages,8);i++){const tc=await(await doc.getPage(i)).getTextContent();let line='',y0=null;
+    for(const it of tc.items){const y=it.transform?it.transform[5]:null;if(y0!==null&&y!==null&&Math.abs(y-y0)>2){out.push(line);line=''}line+=it.str+(it.hasEOL?'\n':' ');y0=y}out.push(line)}
+  const t=out.join('\n');if(t.replace(/\s/g,'').length<20)throw new Error('PDF에서 글자를 찾지 못했습니다(스캔·이미지 PDF). 내용을 붙여 넣어 주세요.');return t}
+
+/* ---------- match score ---------- */
+const CSK={cafe:['barista','hall','cs'],hall:['hall','cs'],kitchen:['kitchen'],retail:['retail','cs'],hotel:['hotel','cleaning','cs'],cleaning:['cleaning','hotel'],beauty:['beauty'],events:['events','cs','hall'],office:['office','cs'],creative:['design'],logistics:['license','trades'],care:['care'],trades:['trades'],pro:['office'],other:[]};
+function score(j,P_=PROF){if(!P_)return null;const R=[],sk=P_.sk||{},ev=j.ev||{},pe=P_.ev||{},lg=P_.lang||{};let s=50;
+  const add=(d,ok,t,q,qq)=>{s+=d;R.push({ok,t,q,qq})};const cat=j.cat||'other',has=t=>j.tags.includes(t);
+  if(P_.want&&P_.want.length)P_.want.includes(cat)?add(15,'ok',`원하는 직종 (${JC[cat][0]})`):add(-20,'no',`원하는 직종이 아님 (${(JC[cat]||JC.other)[0]})`);
+  const hv=(CSK[cat]||[]).filter(k=>sk[k]);
+  if(hv.length)add(15,'ok',`관련 경험: ${hv.map(k=>SK[k][0]).join(', ')}`,'',pe[hv[0]]);
+  else if(cat!=='other')add(has('no_exp')?0:-5,'mid',`${JC[cat][0]} 경험이 프로필에 없음`);
+  const rf=(j._roles||[]).map(x=>x.split(':')).find(([a])=>ROLEBY[a].sk.some(k=>sk[k]));
+  if(rf)add(6,'ok',`관련 직무 분야: ${ROLEBY[rf[0]].n} (${ROLEBY[rf[0]].subs[+rf[1]][1]})`,'',pe[ROLEBY[rf[0]].sk.find(k=>sk[k])]);
+  if(has('no_exp'))add(hv.length?2:8,'ok','초보 가능',ev.no_exp);
+  if(has('rsa'))sk.rsa?add(8,'ok','RSA 있음',ev.rsa,pe.rsa):add(-10,'no','RSA 필요 — 술 서빙 시작 후 1개월 안에 이수해야 함',ev.rsa);
+  if(has('barista_exp'))sk.barista?add(5,'ok','바리스타 경험 있음',ev.barista_exp,pe.barista):add(-15,'no','바리스타 경력 요구',ev.barista_exp);
+  const eng=P_.eng??1;
+  if(j.lang==='en')eng>=2?add(5,'ok',`영어 공고 · 내 영어 ${ENG[eng]}`,'',pe.eng):eng===1?add(-5,'mid','영어 공고 · 면접·업무가 영어'):add(-20,'no','영어 공고 · 영어 업무가 어려울 수 있음');
+  else if(has('english'))eng>=1?add(3,'ok','영어 응대 가능',ev.english,pe.eng):add(-10,'no','영어 응대 필요',ev.english);
+  for(const[k,l]of[['japanese','ja'],['chinese','zh']])if(has(k))lg[l]?add(10,'ok',`${TAGL[k]} 가능`,ev[k],pe[l]):add(-8,'mid',`${TAGL[k]} 언급`,ev[k]);
+  if(has('korean'))add(5,'ok','한국어 언급',ev.korean);
+  if(has('design')&&sk.design)add(10,'ok','디자인·SNS 우대와 맞음',ev.design,pe.design);
+  if(has('license'))sk.license?add(3,'ok','운전면허·차량 있음',ev.license,pe.license):add(-12,'no','운전면허·차량 필요',ev.license);
+  if(has('senior'))add(-25,'no','경력·관리직 공고',ev.senior);
+  if(has('visa'))add(-30,'no','시민권·영주권(또는 보안 인가) 요건 — 워홀로는 지원이 어려울 수 있음',ev.visa);
+  else if(has('rights'))add(-3,'mid','근로 자격 요건 — 워홀 비자도 일할 수 있지만 한 고용주 6개월 제한(8547)이 있어 미리 말하는 게 좋음',ev.rights);
+  if(has('weekend'))P_.weekend?add(3,'ok','주말 근무 가능',ev.weekend):add(-8,'mid','주말 근무',ev.weekend);
+  if(has('night'))P_.night?add(2,'ok','야간 근무 가능',ev.night):add(-8,'mid','야간 근무',ev.night);
+  if(has('whv'))add(5,'ok','워홀 언급',ev.whv);
+  for(const f of j.flags)if(['below_min','cash','unpaid','abn'].includes(f))add(-8,'no',FLAGL[f][0],ev['!'+f]);
+  const d=distOf(j);if(d!=null&&P_.maxKm)d>P_.maxKm?add(-20,'no',`${HOME.n}에서 ${kmTxt(d)} — 설정한 ${P_.maxKm}km 초과`):add(3,'ok',`${HOME.n}에서 ${kmTxt(d)}`);
+  s=Math.max(0,Math.min(100,Math.round(s)));
+  return{score:s,b:s>=70?'b':s>=50?'n':'y',label:s>=70?'잘 맞음':s>=50?'지원 가능':'조건 확인',R}}
+function rescore(){const d=PROF?null:defProf();for(const j of JOBS){j._s=score(j);j._d=d?score(j,d):null}}
+
+/* ---------- filtering ---------- */
+function placeMatch(p){const q=FJ.q.toLowerCase();if(FJ.saved&&!saved['p:'+p.id])return false;return!q||[p.name,p.sub,p.gcat,p.addr,CATS[p.cat].n].join(' ').toLowerCase().includes(q)}
+function visJobs(){const q=FJ.q.toLowerCase();return JOBS.filter(j=>jobBase(j)&&!(FJ.noloc&&!isCity(j))&&!(FJ.cat&&j.cat!==FJ.cat)&&!(FJ.src==='ko'&&j.lang!=='ko')&&!(FJ.src==='en'&&j.lang!=='en')&&!(FJ.area&&ckey(j)!==FJ.area)&&!(FJ.new&&!(ageOf(j)<=3))&&!(FJ.saved&&!saved[j.id])&&!(FJ.fit&&!(j._s&&j._s.score>=50))&&!(FJ.role&&!roleHit(j,FJ.role))&&!(q&&!j._h.includes(q)))}
+const roleHit=(j,k)=>j._roles.some(x=>x===k||x.split(':')[0]===k);
+const roleName=k=>{const[a,i]=k.split(':'),r=ROLEBY[a];return i==null?r.n:r.subs[+i][1]};
+function genderOk(h){const t=h.tags;if(FH.gender==='f')return!(t.includes('male')&&!t.includes('female')&&!t.includes('any'));if(FH.gender==='m')return!(t.includes('female')&&!t.includes('male')&&!t.includes('any'));return true}
+function visHomes(){const q=FH.q.toLowerCase();return HOMES.filter(h=>!(FH.noloc&&!isCity(h))&&!(FH.room&&h.room!==FH.room)&&!(FH.area&&ckey(h)!==FH.area)&&!(FH.max&&!(h.pw&&h.pw<=FH.max))&&genderOk(h)&&!(FH.recent&&!(ageOf(h)<=7))&&!(FH.bills&&!h.tags.includes('bills'))&&!(FH.saved&&!saved[h.id])&&!(q&&!h._h.includes(q)))}
+function vis(){return MODE==='jobs'?(FJ.places?P.filter(placeMatch):visJobs()):visHomes()}
+function sortJobs(a){a=a.slice();if(SORTJ==='dist')a.sort((x,y)=>(distOf(x)??1e9)-(distOf(y)??1e9)||y.when-x.when);else if(SORTJ==='rec'){const sc=x=>((x._s||x._d)?.score??0)-Math.min(ageOf(x),60)*.3;a.sort((x,y)=>sc(y)-sc(x)||y.when-x.when)}else a.sort((x,y)=>y.when-x.when);return a}
+function origin(){if(HORIGIN!=='home'){const j=IDX.get(HORIGIN);if(j&&j.ll)return{lat:j.ll[0],lon:j.ll[1],n:shortName(j)}}return HOME}
+function sortHomes(a){a=a.slice();const o=origin();if(SORTH==='price')a.sort((x,y)=>(x.pw??1e9)-(y.pw??1e9));else if(SORTH==='dist')a.sort((x,y)=>(distOf(x,o)??1e9)-(distOf(y,o)??1e9));else a.sort((x,y)=>y.when-x.when);return a}
+function anyFilter(){return MODE==='jobs'?!!(FJ.q||FJ.area||FJ.saved||FJ.cat||FJ.new||FJ.fit||FJ.role||FJ.src!=='all'||FJ.places):!!(FH.q||FH.area||FH.saved||FH.room||FH.max||FH.recent||FH.bills||FH.gender!=='all')}
+function corePts(){const v=vis();const pts=MODE==='jobs'&&FJ.places?v.map(p=>({lat:p.lat,lon:p.lon})):v.filter(x=>x.ll&&!isCity(x)).map(x=>({lat:x.ll[0],lon:x.ll[1]}));
+  if(anyFilter()||pts.length<3)return pts;const c=pts.filter(p=>hav(CITY,p)<12);return c.length>2?c:pts}
+
+/* ---------- list items ---------- */
+const flagBadges=j=>j.flags.filter(f=>FLAGL[f]&&f!=='trial').map(f=>`<span class="badge w">${FLAGL[f][0]}</span>`).join('');
+const payTxt=p=>p&&/^\s*\d{2}(?:\.\d{1,2})?(?![\d,])/.test(p)&&!/\$/.test(p)?'$'+p.trim():p||'';
+function jobItem(j){const c=JC[j.cat]||JC.other,s=j._s,d=distOf(j),sv_=saved[j.id];
+  return `<button class="item${j.id===SEL?' on':''}" data-id="${esc(j.id)}" role="listitem">
+  <div class="it1"><span class="ttl"><i class="cd" style="background:${c[1]}"></i>${esc(j.title)}</span>${s?`<span class="badge ${s.b}">${s.label} ${s.score}</span>`:''}</div>
+  <div class="meta">${esc(j.org||'업체명 미기재')} · ${esc(areaName(j))}${d!=null?` · ${esc(HOME.n)} ${kmTxt(d)}`:''}</div>
+  <div class="meta">${j.pay?`<b>${esc(payTxt(j.pay))}</b> · `:''}${j.type?esc(j.type)+' · ':''}${agoTxt(ageOf(j))}${ageOf(j)>30?' · <span class="stale">마감됐을 수 있음</span>':''}${j.reposts?` · 같은 글 ${j.reposts}번 더 올림`:''}</div>
+  <div class="hr"><span class="badge s">${esc(SRCN[j.src]||j.src)}</span>${sv_?`<span class="badge mine">${esc(sv_.s)}</span>`:''}${flagBadges(j)}${KEYT.filter(t=>j.tags.includes(t)).slice(0,4).map(t=>`<span class="badge ${t==='senior'||t==='visa'?'o':'n'}">${TAGL[t]}</span>`).join('')}</div></button>`}
+function priceHTML(h,big){if(!h.pw)return big?'<div class="dprice">금액 문의</div>':'<span class="price" style="font-size:15px">금액 문의</span>';const u=h.unit==='month'?' (월세 환산)':h.unit==='fortnight'?' (2주 금액 환산)':'';return big?`<div class="dprice">$${h.pw}<small>/주${u}</small></div>`:`<span class="price">$${h.pw}<small>/주${u}</small></span>`}
+function homeItem(h){const o=origin(),d=distOf(h,o),sv_=saved[h.id];
+  return `<button class="item${h.id===SEL?' on':''}" data-id="${esc(h.id)}" role="listitem">
+  <div class="it1">${priceHTML(h)}<span class="badge n">${RM[h.room]||'기타'}</span></div>
+  <div class="ttl" style="font-weight:500;font-size:14px;margin-top:2px">${esc(h.title)}</div>
+  <div class="meta">${esc(areaName(h))}${d!=null?` · ${esc(o.n)} ${kmTxt(d)}`:''}${h.avail?` · 입주 ${esc(h.avail)}`:''} · ${agoTxt(ageOf(h))}${h.reposts?` · 재게시 ${h.reposts}회`:''}</div>
+  <div class="hr"><span class="badge s">호주바다</span>${sv_?`<span class="badge mine">${esc(sv_.s)}</span>`:''}${h.flags.filter(f=>HFLAGL[f]).map(f=>`<span class="badge w">${HFLAGL[f][0]}</span>`).join('')}${['bills','nobills','female','male','any','couple','furnished','ensuite','short'].filter(t=>h.tags.includes(t)).map(t=>`<span class="badge ${t==='bills'?'g':'n'}">${HTAGL[t]}</span>`).join('')}</div></button>`}
+function placeItem(p){const hs=hire(p),st=openState(p),js=jobsAt(p.id),sv_=saved['p:'+p.id];
+  return `<button class="item${'p:'+p.id===SEL?' on':''}" data-id="p:${p.id}" role="listitem">
+  <div class="it1"><span class="nm"><i class="cd" style="background:${CATS[p.cat].c}"></i>${esc(p.name)}</span>${sv_?`<span class="badge mine">${esc(sv_.s)}</span>`:''}</div>
+  ${p.g?`<div class="rt"><b>${p.g[0].toFixed(1)}</b>${stars(p.g[0])}<span>(${p.g[1].toLocaleString('en-US')})</span><span>· ${esc(p.gcat||p.sub)}</span></div>`:`<div class="rt"><span>${esc(p.gcat||p.sub)}</span></div>`}
+  <div class="ad">${esc(p.addr)}</div>
+  ${st?`<div class="op">${st.txt}</div>`:p.hn?`<div class="op">${esc(p.hn)}</div>`:''}
+  ${js.length?`<div class="jl"><span>${esc(js[0].title)}${js.length>1?` 외 ${js.length-1}건`:''}</span></div>`:''}
+  <div class="hr"><span class="badge ${HS[hs][0]}">${HS[hs][1]}</span></div></button>`}
+
+/* ---------- panel ---------- */
+function renderList(){const homes=MODE==='homes',places=!homes&&FJ.places;
+  const v=homes?sortHomes(visHomes()):places?P.filter(placeMatch):sortJobs(visJobs());
+  const unit=homes?'개':places?'곳':'건';
+  $('#count').textContent=LOADED?`${v.length.toLocaleString()}${unit} · 멜버른 ${melNow().hm}`:'불러오는 중';
+  let html=v.slice(0,SHOWN).map(homes?homeItem:places?placeItem:jobItem).join('');
+  if(v.length<=SHOWN&&LOADED&&!places)html+=moreHTML();
+  if(v.length>SHOWN)html+=`<div class="more"><button class="btn" id="moreBtn" type="button">더 보기 (${(v.length-SHOWN).toLocaleString()}${unit} 남음)</button></div>`;
+  if(!v.length)html=!LOADED?'<div class="loading">공고와 매물을 불러오는 중…</div>':homes&&!HOMES.length?'<div class="empty">매물 데이터를 불러오지 못했습니다. <a href="https://hojubada.com/housing" target="_blank" rel="noopener">호주바다 숙소</a>에서 직접 확인하세요.</div>':`<div class="empty">조건에 맞는 ${homes?'매물':'공고'}이 없습니다.<br><button class="btn sm" id="resetF" type="button" style="margin-top:10px">필터 초기화</button></div>`;
+  if(LOADED&&!homes&&!places&&!PROF)html=`<div class="cta"><span>이력서를 올리면 맞는 공고부터 보여드려요</span><a href="#me">이력서 올리기</a></div>`+html;
+  $('#list').innerHTML=html;
+  renderSum();renderSeg();renderSrcLine();renderFsel();renderActive();MAP.setMarkers(markers(v))}
+function renderSum(){let t;const F_=MODE==='jobs'?FJ:FH,ns=k=>Object.values(saved).filter(s=>k.includes(s.kind)).length;
+  if(MODE==='jobs')t=[['new',JOBS.filter(j=>ageOf(j)<=3).length,'최근 3일 새 공고','var(--hire)'],PROF?['fit',JOBS.filter(j=>j._s&&j._s.score>=50).length,'내 조건에 맞음','var(--info)']:['me','이력서','맞춤 점수','var(--info)'],['saved',ns(['job','place']),'저장','var(--accent)']];
+  else t=[['recent',HOMES.filter(h=>ageOf(h)<=7).length,'최근 7일','var(--hire)'],['bills',HOMES.filter(h=>h.tags.includes('bills')).length,'빌 포함','var(--ok)'],['saved',ns(['home']),'저장','var(--accent)']];
+  $('#sum').innerHTML=t.map(([k,n,l,c])=>`<button type="button" data-k="${k}" aria-pressed="${!!F_[k]}"><b>${LOADED||typeof n!=='number'?typeof n==='number'?n.toLocaleString():n:'–'}</b><span><i style="color:${c}"></i>${l}</span></button>`).join('')}
+function renderFsel(){const el=$('#fsel');
+  if(MODE==='jobs'){if(FJ.places){el.innerHTML='';return}
+    el.innerHTML=`<select id="fSort" aria-label="정렬"><option value="rec">${PROF?'내 조건 맞춤순':'워홀 추천순'}</option><option value="new">최신순</option><option value="dist">${esc(HOME.n)}에서 가까운 순</option></select><select id="fType" aria-label="고용 형태"><option value="">고용 형태 전체</option><option value="part">캐주얼·파트타임</option><option value="full">풀타임</option><option value="contract">계약·임시·인턴</option></select>`
+      +ftog(FJ,'lvl','관리·전문직 빼기',JOBS.filter(isSenior).length,'매니저·디렉터·시니어와 전문직(관리·전문직 분류) 공고를 숨깁니다')
+      +ftog(FJ,'old',`${OLD_D}일 지난 글 포함`,JOBS.filter(j=>ageOf(j)>OLD_D).length,`${OLD_D}일이 지난 공고는 마감됐을 가능성이 커서 기본으로 숨깁니다`)
+      +ftog(FJ,'noloc','동네 미기재만',JOBS.filter(j=>jobBase(j)&&isCity(j)).length,'"Melbourne"으로만 올라와 동네를 모르는 공고입니다. 지도에는 핀이 없고 목록에만 나옵니다');
+    $('#fSort').value=SORTJ;$('#fType').value=FJ.type}
+  else{const sj=JOBS.filter(j=>saved[j.id]&&j.ll);
+    el.innerHTML=`<select id="fMax" aria-label="주 최대 금액"><option value="0">금액 제한 없음</option>${[200,250,300,350,400,500,700].map(x=>`<option value="${x}">주 $${x} 이하</option>`).join('')}</select><select id="fGen" aria-label="성별"><option value="all">성별 전체</option><option value="f">여성 가능</option><option value="m">남성 가능</option></select><select id="fSort" aria-label="정렬"><option value="new">최신순</option><option value="price">가격 낮은 순</option><option value="dist:home">${esc(HOME.n)}에서 가까운 순</option>${sj.map(j=>`<option value="dist:${esc(j.id)}">저장한 일터 근처: ${esc(shortName(j))}</option>`).join('')}</select>`;
+    const nc=HOMES.filter(isCity).length;if(nc)el.insertAdjacentHTML('beforeend',ftog(FH,'noloc','동네 미기재만',nc,'동네를 모르는 매물입니다. 지도에는 핀이 없고 목록에만 나옵니다'));
+    $('#fMax').value=FH.max;$('#fGen').value=FH.gender;$('#fSort').value=SORTH==='dist'?'dist:'+HORIGIN:SORTH}}
+const ftog=(F_,k,l,n,tip)=>`<button type="button" class="ftog" data-t="${k}" aria-pressed="${!!F_[k]}" title="${esc(tip)}">${l}<b>${LOADED?n.toLocaleString():'–'}</b></button>`;
+function renderActive(){const F_=MODE==='jobs'?FJ:FH,t=[],x=sv('<path d="M6 6l12 12M18 6 6 18"/>',14);
+  if(MODE==='jobs'&&FJ.role)t.push(`<button class="tag" data-x="role">직무: ${esc(roleName(FJ.role))} ${x}</button>`);
+  if(F_.area)t.push(`<button class="tag" data-x="area">지역: ${esc(F_.areaN)} ${x}</button>`);
+  if(F_.q)t.push(`<button class="tag" data-x="q">"${esc(F_.q)}" ${x}</button>`);
+  $('#activef').innerHTML=t.join('')}
+function renderChips(){let h;
+  if(MODE==='jobs'){const cnt={};for(const j of JOBS)if(jobBase(j))cnt[j.cat]=(cnt[j.cat]||0)+1;
+    h=`<button class="chip" data-c="" aria-pressed="${!FJ.cat&&!FJ.places}">전체</button>`+Object.keys(JC).filter(k=>cnt[k]).map(k=>`<button class="chip" data-c="${k}" aria-pressed="${FJ.cat===k&&!FJ.places}"><i style="background:${JC[k][1]}"></i>${JC[k][0]} ${cnt[k]}</button>`).join('')+`<button class="chip" data-c="@places" aria-pressed="${FJ.places}"><i style="background:#1b1b1b"></i>구글지도 대조 가게 ${P.length}</button>`;
+    $('#legend').innerHTML=FJ.places?Object.values(CATS).map(c=>`<span><i style="background:${c.c}"></i>${c.n}</span>`).join('')+'<span><i class="lh"></i>구인 중</span>':`<span>숫자 = 공고 수</span><span>가까운 동네는 합쳐 표시 · 누르면 확대 · 정확한 주소는 원문</span>${LOADED?`<span>동네 미기재 ${JOBS.filter(j=>jobBase(j)&&isCity(j)).length}건은 목록에만</span>`:''}`}
+  else{const cnt={};for(const x of HOMES)cnt[x.room]=(cnt[x.room]||0)+1;
+    h=`<button class="chip" data-c="" aria-pressed="${!FH.room}">전체</button>`+Object.keys(RM).filter(k=>cnt[k]).map(k=>`<button class="chip" data-c="${k}" aria-pressed="${FH.room===k}">${RM[k]} ${cnt[k]}</button>`).join('');
+    $('#legend').innerHTML='<span>$ = 호주바다 매물의 주 렌트 중앙값 · 매물 수</span><span>가까운 동네는 합쳐 표시 · 누르면 확대</span>'}
+  $('#chips').innerHTML=h;chipEdges(true)}
+function markers(v){CL={};
+  if(MODE==='jobs'&&FJ.places)return v.map(p=>({id:'p:'+p.id,lat:p.lat,lon:p.lon,ax:14,ay:37,cls:'pin',label:p.name+' — '+HS[hire(p)][1],html:`<svg width="28" height="38" viewBox="0 0 28 38"><path d="M14 37C12.6 31.5 2 24 2 14a12 12 0 0 1 24 0c0 10-10.6 17.5-12 23z" fill="${CATS[p.cat].c}" stroke="#fff" stroke-width="1.6"/><circle cx="14" cy="14" r="4.6" fill="#fff"/></svg>${hire(p)==='open'?'<span class="hb"></span>':''}<span class="lb">${esc(p.name.replace(/\s*\(.*\)$/,''))}</span>`}));
+  const m=new Map();for(const x of v){const k=ckey(x);if(!k||isCity(x))continue;   /* no suburb known: list only, not a pin in the city centre */
+  let c=m.get(k);if(!c){c={k,lat:x.ll[0],lon:x.ll[1],items:[],name:x.place?byId[x.place].name.replace(/\s*\(.*\)$/,''):areaName(x)};m.set(k,c)}c.items.push(x)}
+  /* pins of nearby areas that would overlap on screen at this zoom are shown as one (bigger group keeps its spot) */
+  const z=Math.round(MAP.z()),KEYW=c=>{const n=c.items.length;if(MODE==='homes'){const ps=c.items.map(h=>h.pw).filter(Boolean);return 22+((ps.length?'$'+median(ps):n+'개')+(n>1?' · '+n:'')).length*7.4}return Math.max(28,14+String(n).length*8.5)};
+  const gs=[...m.values()].sort((a,b)=>b.items.length-a.items.length).map(g=>{const[x,y]=MAP.px(g.lat,g.lon,z),c={k:g.k,lat:g.lat,lon:g.lon,x,y,name:g.name,parts:[g],items:[...g.items]};c.w=KEYW(c);return c});KEYID={};
+  for(let moved=true,pass=0;moved&&pass<6;pass++){moved=false;
+    for(let i=0;i<gs.length;i++)for(let j=i+1;j<gs.length;j++){const a=gs[i],b=gs[j];
+      if(Math.abs(a.x-b.x)<(a.w+b.w)/2+6&&Math.abs(a.y-b.y)<34){a.parts.push(...b.parts);a.items.push(...b.items);a.w=KEYW(a);gs.splice(j,1);j--;moved=true}}}
+  const out=[];for(const c of gs){const id=(c.parts.length>1?'m:':'c:')+c.k;CL[id]=c;for(const p of c.parts)KEYID[p.k]=id;
+    if(c.parts.length>1)c.name=`${c.parts[0].name} 외 ${c.parts.length-1}곳`;const n=c.items.length;let lab=String(n),col='#1b1b1b';
+    if(MODE==='jobs'){const cs=new Set(c.items.map(x=>x.cat));if(cs.size===1)col=(JC[c.items[0].cat]||JC.other)[1]}
+    else{const ps=c.items.map(h=>h.pw).filter(Boolean);col='#0b6e4f';lab=ps.length?'$'+median(ps)+(n>1?' · '+n:''):n+'개'}
+    out.push({id,lat:c.lat,lon:c.lon,ax:0,ay:0,cls:'pin cl'+(c.parts.length>1?' mg':''),label:`${c.name} ${n}${MODE==='homes'?'개 매물':'건'}`,html:`<span class="bb" style="--c:${col}">${esc(lab)}</span><span class="lb">${esc(c.name)}</span>`})}
+  return out}
+let KEYID={};function markerOf(id){if(id.startsWith('p:'))return id;const x=IDX.get(id);const k=x&&ckey(x);return k?KEYID[k]||'c:'+k:null}
+function onMapZoom(){if(LOADED&&!(MODE==='jobs'&&FJ.places))MAP.setMarkers(markers(MODE==='homes'?visHomes():visJobs()))}
+
+/* ---------- detail ---------- */
+const evq=(lab,q)=>q?`<q>${lab}: ${esc(q)}</q>`:'';
+function scoreHTML(s){return `<section class="sec"><h3>${I.user} 내 조건과 비교</h3><div class="score"><b>${s.score}</b><div class="meter"><i style="width:${s.score}%"></i></div><span class="badge ${s.b}">${s.label}</span></div>
+  <ul class="rs">${s.R.map(r=>`<li class="${r.ok}"><i>${r.ok==='ok'?'✓':r.ok==='no'?'✕':'!'}</i><span>${esc(r.t)}${evq('공고',r.q)}${evq('내 이력서',r.qq)}</span></li>`).join('')||'<li class="mid"><i>·</i><span>공고에서 비교할 조건을 찾지 못했습니다.</span></li>'}</ul>
+  <p style="font-size:12px;color:var(--text-3)">공고 문구와 내 조건을 규칙으로 비교한 참고 점수입니다. <a href="#me">내 조건 고치기</a></p></section>`}
+function segHTML(id,list){const s=saved[id];return `<section class="sec"><h3>${I.check} 내 진행 상태</h3><div class="seg" id="dSeg">${list.map(x=>`<button type="button" data-s="${x}" aria-pressed="${s?.s===x}">${x}</button>`).join('')}</div><p style="font-size:12px">이 브라우저에만 저장됩니다.${s&&s.t?` 마지막 변경 ${esc(s.t)}.`:''} <a href="#me">진행 상황 모아 보기</a></p></section>`}
+function jobDetail(j){const c=JC[j.cat]||JC.other,s=j._s,sv_=saved[j.id],p=j.place&&byId[j.place],d=distOf(j);
+  const evs=j.tags.filter(t=>TAGL[t]&&j.ev[t]).map(t=>`<li><span class="badge ${t==='senior'||t==='visa'?'o':'n'}">${TAGL[t]}</span><q>${esc(j.ev[t])}</q></li>`).join('');
+  const warns=j.flags.filter(f=>FLAGL[f]).map(f=>{const L=FLAGL[f];return `<div class="${f==='trial'?'info':'warn'}"><b>${L[0]}</b>${esc(L[2])}${L[3]?` <a href="${L[3]}" target="_blank" rel="noopener">근거</a>`:''}${evq('공고',j.ev['!'+f])}</div>`}).join('');
+  const geo=!j.ll?'위치 정보 없음':j.ll[2]==='place'?'구글지도로 대조한 가게 위치':j.ll[2]==='city'?'멜버른 (동네 미기재 · 지도에는 표시하지 않음)':'동네 중심 좌표 (정확한 주소는 원문)';
+  return `<div class="dtop"><button class="iconbtn" id="dBack" aria-label="목록으로">${I.back}</button><span class="crumb">${c[0]} · ${esc(SRCN[j.src]||'')}</span><button class="iconbtn" id="dClose" aria-label="상세 닫기">${I.x}</button></div>
+  <div class="dhead"><h2>${esc(j.title)}</h2><div class="gc">${esc(j.org||'업체명 미기재')} · ${esc(areaName(j))}</div>
+    <div class="tags">${j.type?`<span class="badge n">${esc(j.type)}</span>`:''}${j.level?`<span class="badge n">${esc(j.level)}</span>`:''}<span class="badge s">${agoTxt(ageOf(j))} 게시</span>${j.lang==='en'?'<span class="badge s">영어 공고</span>':''}</div></div>
+  <div class="acts">
+    <a class="act pri" href="${esc(j.url)}" target="_blank" rel="noopener"><i>${I.ext.replace(/"14"/g,'"18"')}</i>원문·지원</a>
+    <button class="act" id="dSave" aria-pressed="${!!sv_}"><i>${I.save}</i>${sv_?'저장됨':'저장'}</button>
+    ${j.ll?`<a class="act" href="${dirTo(j)}" target="_blank" rel="noopener"><i>${I.dir}</i>경로</a>`:`<span class="act dis"><i>${I.dir}</i>경로</span>`}
+    <button class="act" id="dTpl"><i>${I.mail.replace(/"20"/g,'"18"')}</i>지원 문구</button>
+    <button class="act" id="dShare"><i>${I.share}</i>공유</button></div>
+  ${s?scoreHTML(s):`<div class="cta"><span>이력서나 조건을 넣으면 이 공고와 맞는지 비교해 드려요</span><a href="#me">입력하기</a></div>`}
+  <section class="sec"><h3>${I.brief} 공고 내용</h3>
+    <dl class="kv" style="grid-template-columns:52px 1fr;margin-top:8px"><dt>급여</dt><dd>${esc(j.pay||'공고에 없음')}${j.flags.includes('below_min')?'':j.pay&&/26\.44/.test(j.pay)?' <span style="color:var(--text-3)">(파트·풀타임 최저시급)</span>':''}</dd><dt>형태</dt><dd>${esc(j.type||'공고에 없음')}</dd><dt>위치</dt><dd>${esc(areaName(j))}${d!=null?` · ${esc(HOME.n)}에서 직선 ${kmTxt(d)}`:''}<br><span style="color:var(--text-3);font-size:12px">${geo}</span></dd></dl>
+    ${j.excerpt?`<div class="ex">${esc(j.excerpt)}</div>`:''}
+    ${warns}
+    ${evs?`<h3 style="margin-top:16px">공고에서 찾은 조건과 근거 문장</h3><ul class="evl">${evs}</ul>`:''}
+  </section>
+  ${p?`<section class="sec"><h3>${I.pin} 구글지도로 대조한 가게</h3><div class="mini-place"><div><b>${esc(p.name)}</b><span>${p.g?`★ ${p.g[0]} (${p.g[1].toLocaleString('en-US')}) · `:''}${esc(p.addr)}</span></div><button class="btn sm" type="button" data-open="p:${p.id}">가게 정보</button></div></section>`:''}
+  ${segHTML(j.id,JSTAT)}
+  <div class="foot">출처 <a href="${esc(j.url)}" target="_blank" rel="noopener">${esc(SRCN[j.src]||'')} 원문</a> · 게시 ${j.posted?esc(j.posted.slice(0,10)):'—'}${j.until?` · 게시 기간 ~${esc(j.until.slice(0,10))}`:''}${j.reposts?` · 같은 글을 ${j.reposts}번 더 올려 가장 최근 글만 보여 줍니다`:''} · 수집 ${META.jobs?melFmt(META.jobs.generatedAt):'2026.12.9'} · 연락처는 원문에서 확인하세요</div>`}
+function homeDetail(h){const sv_=saved[h.id],k=ckey(h),mA=k&&MED[k],mR=k&&MED[k+'|'+h.room];
+  const evs=[['room',RM[h.room]],...h.tags.map(t=>[t,HTAGL[t]])].filter(x=>x[1]&&h.ev[x[0]]).map(([t,l])=>`<li><span class="badge ${t==='bills'?'g':'n'}">${l}</span><q>${esc(h.ev[t])}</q></li>`).join('');
+  const warns=h.flags.filter(f=>HFLAGL[f]).map(f=>{const L=HFLAGL[f];return `<div class="warn"><b>${L[0]}</b>${esc(L[1])}${L[2]?` <a href="${L[2]}" target="_blank" rel="noopener">근거</a>`:''}${evq('글',h.ev['!'+f])}</div>`}).join('');
+  const cmp=(m,lab)=>m&&m.n>=3&&h.pw?`<li><span class="badge n">${lab}</span><span>중앙값 <b>$${m.m}</b>/주 (${m.n}건) · 이 매물 ${h.pw>=m.m?'+':''}${Math.round((h.pw-m.m)/m.m*100)}%</span></li>`:'';
+  const near=JOBS.filter(j=>saved[j.id]&&j.ll&&h.ll).map(j=>`<li><span class="badge n">${esc(shortName(j))}</span><span>직선 ${kmTxt(hav({lat:j.ll[0],lon:j.ll[1]},{lat:h.ll[0],lon:h.ll[1]}))} · <a href="${dirTo(j,{lat:h.ll[0],lon:h.ll[1]})}" target="_blank" rel="noopener">대중교통 경로</a></span></li>`).join('');
+  return `<div class="dtop"><button class="iconbtn" id="dBack" aria-label="목록으로">${I.back}</button><span class="crumb">${RM[h.room]||'기타'} · 호주바다</span><button class="iconbtn" id="dClose" aria-label="상세 닫기">${I.x}</button></div>
+  <div class="dhead">${priceHTML(h,1)}<div class="gc">글의 금액 칸: ${esc(h.price||'없음')}</div><h2 style="font-size:18px;margin-top:8px">${esc(h.title)}</h2><div class="gc">${esc(areaName(h))}${h.area&&h.areaKo?` (${esc(h.area)})`:''}${h.avail?` · 입주 ${esc(h.avail)}`:''} · ${agoTxt(ageOf(h))} 게시</div></div>
+  <div class="acts">
+    <a class="act pri" href="${esc(h.url)}" target="_blank" rel="noopener"><i>${I.ext.replace(/"14"/g,'"18"')}</i>원문·연락</a>
+    <button class="act" id="dSave" aria-pressed="${!!sv_}"><i>${I.save}</i>${sv_?'저장됨':'저장'}</button>
+    ${h.ll?`<a class="act" href="https://www.google.com/maps/dir/?api=1&origin=${h.ll[0]},${h.ll[1]}&destination=${CITY.lat},${CITY.lon}&travelmode=transit" target="_blank" rel="noopener"><i>${I.dir}</i>시티까지</a>`:`<span class="act dis"><i>${I.dir}</i>시티까지</span>`}
+    <button class="act" id="dTpl"><i>${I.mail.replace(/"20"/g,'"18"')}</i>문의 문구</button>
+    <button class="act" id="dShare"><i>${I.share}</i>공유</button></div>
+  <section class="sec"><h3>${I.check} 조건과 근거 문장</h3>${evs?`<ul class="evl">${evs}</ul>`:'<p>글에서 조건 키워드를 찾지 못했습니다. 원문을 확인하세요.</p>'}${h.excerpt?`<div class="ex">${esc(h.excerpt)}</div>`:''}${warns}</section>
+  ${cmp(mA,'같은 동네')||cmp(mR,'같은 방 종류')?`<section class="sec"><h3>${I.g} 이 동네 시세</h3><ul class="evl">${cmp(mR,RM[h.room]||'같은 방')}${cmp(mA,'동네 전체')}</ul><p style="font-size:12px">호주바다 최근 ${HOMES.length.toLocaleString()}개 매물 중 같은 동네 글 기준. 금액 칸만 읽은 자동 계산이라 참고용입니다.</p></section>`:''}
+  ${near?`<section class="sec"><h3>${I.brief} 저장한 일터까지</h3><ul class="evl">${near}</ul></section>`:''}
+  <section class="sec"><h3>${I.user} 계약 전에 확인</h3><ul class="rs">
+    <li class="ok"><i>✓</i><span>본드는 대부분 1개월치 렌트까지, RTBA 등록 영수증을 받습니다.</span></li>
+    <li class="ok"><i>✓</i><span>주 단위 렌트라면 선불은 14일 치까지입니다.</span></li>
+    <li class="ok"><i>✓</i><span>입주하면 컨디션 리포트를 5영업일 안에 돌려줍니다.</span></li>
+    <li class="mid"><i>!</i><span>집을 보기 전에는 돈을 보내지 마세요. <a href="#guide/rent">집 구할 때 규칙 전체</a></span></li></ul></section>
+  ${segHTML(h.id,HSTAT)}
+  ${homeSrc(h)}`}
+function placeDetail(p){const js=jobsAt(p.id),hs=hire(p),st=openState(p),d=hav(HOME,p);
+  return `<div class="dtop"><button class="iconbtn" id="dBack" aria-label="목록으로">${I.back}</button><span class="crumb">${esc(CATS[p.cat].n)} · 구글지도 대조</span><button class="iconbtn" id="dClose" aria-label="상세 닫기">${I.x}</button></div>
+  <div class="dhead"><h2>${esc(p.name)}</h2>${rating(p)}<div class="gc">${esc(p.gcat||'')}${p.gcat?' · ':''}${esc(p.sub)}</div>${st?`<div class="op">${st.txt} <span style="color:var(--text-3)">(멜버른 ${melNow().hm})</span></div>`:''}</div>
+  <div class="acts">
+    <a class="act pri" href="${dirTo({place:p.id})}" target="_blank" rel="noopener"><i>${I.dir}</i>길찾기</a>
+    <button class="act" id="dSave" aria-pressed="${!!saved['p:'+p.id]}"><i>${I.save}</i>${saved['p:'+p.id]?'저장됨':'저장'}</button>
+    ${p.tel?`<a class="act" href="tel:${p.tel.replace(/[^+\d]/g,'')}"><i>${I.phone}</i>전화</a>`:`<span class="act dis"><i>${I.phone}</i>전화</span>`}
+    ${p.web?`<a class="act" href="${esc(p.web)}" target="_blank" rel="noopener"><i>${I.web}</i>웹사이트</a>`:`<span class="act dis"><i>${I.web}</i>웹사이트</span>`}
+    <button class="act" id="dShare"><i>${I.share}</i>공유</button></div>
+  <section class="sec"><h3>${I.brief} 채용 <span class="badge ${HS[hs][0]}">${HS[hs][1]}</span></h3>
+    ${js.map(j=>`<button class="jlink" type="button" data-open="${esc(j.id)}"><b>${esc(j.title)}</b><span>${esc(j.pay||'')}${j.pay?' · ':''}${agoTxt(ageOf(j))} 게시 · ${esc(SRCN[j.src]||'')}</span></button>`).join('')}
+    ${p.portal?`<div class="portal"><b>${esc(p.portal.now)}</b><p>${esc(p.portal.next)} · 12/9 확인</p><a class="btn sm pri" href="${p.portal.u}" target="_blank" rel="noopener">공식 채용 포털 ${I.ext}</a>${p.dn?` <a class="btn sm" href="${DN}" target="_blank" rel="noopener">Delaware North ${I.ext}</a>`:''}</div>`:''}
+    ${!js.length&&!p.portal?`<p>지금 수집된 공개 공고가 없습니다. ${p.mail?'아래 공식 이메일로 이력서를 보내거나':'전화로 묻거나'} 바쁘지 않은 시간에 이력서를 들고 방문하세요.</p>`:''}
+    ${MEMO[p.id]?`<p>${esc(MEMO[p.id])}</p>`:''}
+  </section>
+  <div class="rows">
+    <div class="row">${I.pin}<div class="rv">${esc(p.addr)}<button class="mini" id="dCopy">복사</button><span class="sub">${esc(HOME.n)}에서 직선 ${kmTxt(d)} · <a href="${dirTo({place:p.id})}" target="_blank" rel="noopener" style="color:var(--info-text)">대중교통 경로</a></span></div></div>
+    <div class="row">${I.clock}<div class="rv">${st?st.txt:esc(p.hn||'')}${p.h?weekHTML(p):''}<span class="sub">구글지도 영업시간 · 12/9 확인</span></div></div>
+    ${p.tel?`<div class="row">${I.phone.replace('width="18" height="18"','width="20" height="20"')}<div class="rv"><a href="tel:${p.tel.replace(/[^+\d]/g,'')}">${esc(p.tel)}</a><span class="sub">가게 대표 번호</span></div></div>`:''}
+    ${p.web?`<div class="row">${I.web.replace('width="18" height="18"','width="20" height="20"')}<div class="rv"><a href="${esc(p.web)}" target="_blank" rel="noopener">${esc(p.web.replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,''))}</a></div></div>`:''}
+    ${p.mail?`<div class="row">${I.mail}<div class="rv"><a href="mailto:${esc(p.mail)}">${esc(p.mail)}</a><span class="sub">공식 가이드·웹사이트에 공개된 이메일</span></div></div>`:''}
+    <div class="row">${I.g}<div class="rv"><a href="${gUrl(p)}" target="_blank" rel="noopener">구글지도에서 사진·리뷰 보기</a></div></div>
+  </div>
+  ${segHTML('p:'+p.id,JSTAT)}
+  <div class="foot">확인 2026.12.9 · ${esc(p.chk)}</div>`}
+function findItem(id){if(id.startsWith('p:')){const p=byId[id.slice(2)];return p?{kind:'place',x:p}:null}const x=IDX.get(id);return x?{kind:x.kind,x}:null}
+function openItem(id,opt={}){const f=findItem(id);if(!f){if(LOADED)toast('이 공고나 매물은 지금 목록에 없습니다');return}
+  const want=f.kind==='home'?'homes':'jobs';
+  if(MODE!==want)setMode(want,true);
+  if(f.kind==='place'&&!FJ.places){FJ.places=true;FJ.cat=null;renderChips();renderList()}
+  else if(f.kind==='job'&&FJ.places){FJ.places=false;renderChips();renderList()}
+  SEL=id;DETAIL=true;const x=f.x,d=$('#detail');
+  d.innerHTML=f.kind==='place'?placeDetail(x):f.kind==='home'?homeDetail(x):jobDetail(x);d.hidden=false;$('#list').hidden=true;$('.phead').hidden=true;if(!opt.keep)d.scrollTop=0;
+  bindDetail(id,f);
+  MAP.select(markerOf(id));
+  const ll=f.kind==='place'?[x.lat,x.lon]:x.ll;
+  if(!opt.keep){if(MOBILE())SHEET.set('half');if(ll&&!opt.nofly)MAP.flyTo(ll[0],ll[1],Math.max(MAP.z(),f.kind==='place'?16:14))}
+  const h='#'+MODE+'/'+id;if(location.hash!==h)history.replaceState(null,'',h);
+  $$('.item').forEach(e=>e.classList.toggle('on',e.dataset.id===id))}
+function bindDetail(id,f){const x=f.x,kind=f.kind;
+  $('#dBack').onclick=()=>closeDetail();$('#dClose').onclick=()=>closeDetail(true);
+  const snap=()=>kind==='place'?{title:x.name,sub:x.addr,kind,link:'#jobs/'+id}:kind==='job'?{title:x.title,sub:[x.org,areaName(x)].filter(Boolean).join(' · '),kind,url:x.url,link:'#jobs/'+id}:{title:x.title,sub:[x.pw?'$'+x.pw+'/주':'',areaName(x)].filter(Boolean).join(' · '),kind,url:x.url,link:'#homes/'+id};
+  const setS=s=>{if(!s)delete saved[id];else saved[id]={...snap(),s,t:new Date().toLocaleDateString('ko-KR')};putSaved();openItem(id,{keep:1,nofly:1});renderSum()};
+  $('#dSave').onclick=()=>{setS(saved[id]?null:'관심');toast(saved[id]?'저장했습니다 — 내 이력서 탭에서 모아 볼 수 있어요':'저장을 해제했습니다')};
+  $('#dSeg').onclick=e=>{const b=e.target.closest('button');if(b)setS(saved[id]?.s===b.dataset.s?null:b.dataset.s)};
+  $('#dShare').onclick=async()=>{const url=location.href.split('#')[0]+'#'+(kind==='home'?'homes':'jobs')+'/'+id;try{if(navigator.share){await navigator.share({title:x.title||x.name,url});return}}catch(e){return}copy(url,'링크를 복사했습니다')};
+  const t=$('#dTpl');if(t)t.onclick=()=>copy(fillTpl(kind==='home'?'home':x.lang==='en'?'emailEn':'smsKo',x),'문구를 복사했습니다 — [ ] 부분을 채워 쓰세요');
+  const c=$('#dCopy');if(c)c.onclick=()=>copy(x.addr,'주소를 복사했습니다');
+  $('#detail').querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openItem(b.dataset.open))}
+function closeDetail(clearSel){DETAIL=false;$('#detail').hidden=true;$('#list').hidden=false;$('.phead').hidden=false;
+  if(clearSel){SEL=null;MAP.select(null)}
+  const h='#'+MODE;if(location.hash!==h&&/^#(jobs|homes)/.test(location.hash))history.replaceState(null,'',h);
+  renderList();if(SEL){const e=[...$$('.item')].find(e=>e.dataset.id===SEL);e&&e.scrollIntoView({block:'nearest'})}}
+function setMode(m,quiet){MODE=m;LS.set('mwh.mode',m);SHOWN=60;
+  if(DETAIL&&!quiet){DETAIL=false;SEL=null;$('#detail').hidden=true;$('#list').hidden=false;$('.phead').hidden=false;MAP.select(null)}
+  applyMode();renderChips();renderList();if(!quiet&&LOADED)MAP.fit(corePts())}
+function applyMode(){const F_=MODE==='jobs'?FJ:FH;$('#q').value=F_.q;$('#qx').hidden=!F_.q;
+  $('#q').placeholder=MODE==='jobs'?'직무·업체·동네 검색 (예: 카페, 바리스타)':'동네·조건 검색 (예: 시티, 마스터룸)';
+  $$('.mode a').forEach(a=>a.setAttribute('aria-selected',String(a.dataset.m===MODE)));
+  $$('[data-v="map"]').forEach(a=>a.setAttribute('href','#'+MODE));
+  $('#panel').setAttribute('aria-label',MODE==='jobs'?'공고 목록':'매물 목록')}
+
+/* ---------- templates ---------- */
+const TPL={
+ emailEn:['영어 이메일 지원','Employment Hero·Crown 같은 영어 공고에',`Subject: Application for [Job title] – [Your name]
+
+Hi [Manager's name / Hiring team],
+
+I'm applying for the [Job title] position I saw on [where you saw it]. I'm in Melbourne on a Working Holiday visa (subclass 417) and available [days / hours] from [start date].
+
+I have [X years] of experience in [customer service / hospitality / ...], including [one specific achievement]. [I hold a Victorian RSA.] I'm comfortable working weekends and in a fast-paced team.
+
+My resume is attached. I'd be happy to come in for a chat or a trial at a time that suits you.
+
+Thank you,
+[Your name]
+[Phone] · [Email]`],
+ smsKo:['한인 공고 문자·이메일','호주바다 공고에 연락할 때',`안녕하세요, 호주바다에 올리신 [공고 제목] 보고 연락드립니다.
+[이름]이고 워킹홀리데이 비자로 [도착일 / 현재] 멜버른에 있습니다.
+[관련 경험 한 줄 — 예: 한국에서 카페 홀 1년]
+근무 가능: [요일·시간] · RSA [있음/없음]
+이력서는 [이메일로 보내드렸습니다 / 보내드릴까요?]
+면접이나 트라이얼 가능한 시간 알려주시면 맞추겠습니다. 감사합니다!`],
+ walkin:['워크인 (이력서 직접 전달)','점심·저녁 피크 시간을 피해 방문할 때',`Hi! Are you looking for any staff at the moment?
+I'm [name]. I'm on a working holiday visa and I'm looking for [all-rounder / floor / kitchen hand] work.
+Could I leave my resume with you? Is the manager around, or when would be a good time to come back?
+Thanks so much — have a good day!`],
+ follow:['면접·트라이얼 후 감사 메시지','다음 날까지 보내기',`Hi [name],
+Thanks for having me in for the [interview / trial] yesterday. I enjoyed meeting the team and I'm keen to join.
+Let me know if you need anything else from me (TFN, bank or super details, RSA).
+Best,
+[Your name]`],
+ home:['집 문의 문자','호주바다·쉐어 매물에 연락할 때',`안녕하세요, 호주바다에 올리신 [지역] [방 종류] 글 보고 연락드립니다.
+[이름]이고 [인원·성별], 워킹홀리데이 비자로 [일·학교]를 다닙니다.
+입주 희망일: [날짜] · 거주 예정: [기간]
+확인하고 싶은 것: 주 렌트에 빌 포함 여부, 본드 금액과 RTBA 등록 여부, 최소 거주 기간, 퇴실 노티스 기간
+인스펙션 가능한 시간 알려주시면 방문하겠습니다. 감사합니다!`]};
+function fillTpl(k,x){let t=TPL[k][2];if(!x)return t;
+  return t.replace(/\[Job title\]/g,x.title||'[Job title]').replace(/\[where you saw it\]/g,SRCN[x.src]||'[where you saw it]').replace(/\[공고 제목\]/g,x.title?`"${x.title}"`:'[공고 제목]').replace(/\[지역\]/g,x.areaKo||x.area||'[지역]').replace(/\[방 종류\]/g,RM[x.room]||'[방 종류]')}
+
+/* ---------- source line, 한인/현지 toggle, chip bar ---------- */
+const isKo=j=>j.lang==='ko';
+function renderSeg(){const el=$('#kseg');if(MODE!=='jobs'||FJ.places){el.hidden=true;return}el.hidden=false;
+  const B=JOBS.filter(jobBase),n={all:B.length,ko:B.filter(isKo).length,en:B.filter(j=>!isKo(j)).length};
+  el.innerHTML=[['all','전체'],['ko','한인 잡'],['en','현지 잡']].map(([k,l])=>`<button type="button" role="radio" data-s="${k}" aria-checked="${FJ.src===k}">${l}<b>${LOADED?n[k].toLocaleString():'–'}</b></button>`).join('')+`<span class="kinfo" title="한인 잡: 호주바다(멜번 한인 커뮤니티)에 한국어로 올라온 공고 · 현지 잡: Employment Hero·Crown·Arts Centre·NGV 채용의 영어 공고">${I.info||'?'}</span>`}
+function srcAge(m,k){const s=m&&m.sources&&m.sources[k];return s&&s.checkedAt?melFmt(s.checkedAt):''}
+function renderSrcLine(){const el=$('#srcline');if(!LOADED){el.innerHTML='';return}
+  if(MODE==='homes'){const t=srcAge(META.homes,'hojubada');
+    el.innerHTML=`출처 <a href="https://hojubada.com/housing" target="_blank" rel="noopener">호주바다 숙소 게시판</a> 최근 45일 글 · 매일 자동 수집${t?` · ${t} 확인`:''} · <a href="#sources">자세히</a>`;return}
+  const ks=Object.keys((META.jobs&&META.jobs.sources)||{});
+  el.innerHTML=`출처 ${ks.map(k=>`<span>${esc(SRCN[k]||k)}</span>`).join(' · ')||'—'} · 매일 자동 수집 · <a href="#sources">자세히</a>`}
+function homeSrc(h){const u=h.unit==='month'?'월 금액 × 12 ÷ 52':h.unit==='fortnight'?'2주 금액 ÷ 2':'주 금액 그대로';
+  return `<section class="sec srcsec"><h3>${I.ext} 출처</h3><dl class="kv">
+  <dt>게시판</dt><dd><a href="https://hojubada.com/housing" target="_blank" rel="noopener">호주바다 숙소</a> (멜번 한인 커뮤니티)</dd>
+  <dt>원문</dt><dd><a href="${esc(h.url)}" target="_blank" rel="noopener">${esc(h.url.replace(/^https?:\/\//,''))}</a></dd>
+  <dt>게시</dt><dd>${h.posted?esc(String(h.posted).slice(0,10)):'—'}${h.reposts?` · 같은 글 ${h.reposts}번 재게시`:''}</dd>
+  <dt>수집</dt><dd>${srcAge(META.homes,'hojubada')||(META.homes?melFmt(META.homes.generatedAt):'—')} (멜버른 시간)</dd>
+  <dt>금액</dt><dd>글의 금액 칸 "${esc(h.price||'없음')}" → ${h.pw?`주 $${h.pw} (${u})`:'환산 못 함'}</dd>
+  <dt>위치</dt><dd>글에 적힌 동네의 중심 좌표 (OpenStreetMap). 정확한 주소는 원문에서 확인</dd></dl>
+  <p class="gc" style="margin-top:8px">사진·연락처는 올린 사람의 정보라 가져오지 않았어요. 이 앱은 매물을 중개하지 않아요.</p></section>`}
+function moreHTML(){if(MODE==='homes')return `<div class="moreout"><b>다른 곳에서 더 찾기</b><div>${[['https://flatmates.com.au/rooms/melbourne','Flatmates 멜버른 방'],['https://hojubada.com/housing','호주바다 숙소 원문'],['https://www.realestate.com.au/rent/in-melbourne,+vic+3000/list-1','realestate.com.au'],['https://www.domain.com.au/rent/melbourne-vic-3000/','Domain']].map(([u,n])=>`<a href="${u}" target="_blank" rel="noopener">${n} ${I.ext}</a>`).join('')}</div><span>이 사이트들은 자동 수집하지 않아 링크만 드려요.</span></div>`;
+  const r=FJ.role&&ROLEBY[FJ.role.split(':')[0]],sub=FJ.role&&FJ.role.includes(':')?r.subs[+FJ.role.split(':')[1]][0].split(' /')[0]:null;
+  const KW={cafe:['barista','restaurant-and-cafe-jobs'],hall:['waitstaff','hospitality-jobs'],kitchen:['kitchen hand','chef-jobs'],retail:['retail assistant','retail-jobs'],hotel:['housekeeping','hotel-and-hostel-work'],cleaning:['cleaner','cleaning-jobs'],beauty:['beauty therapist','hair-beauty-jobs'],events:['event staff','events-promotions'],creative:['graphic designer','graphic-design-jobs'],office:['receptionist','office-work-jobs'],logistics:['warehouse','warehouse-jobs'],care:['childcare','education-jobs'],trades:['labourer','labour-trade'],pro:['','it-jobs']};
+  const kw=(sub||(r?r.subs[0][0].split(' /')[0]:FJ.cat&&KW[FJ.cat]?KW[FJ.cat][0]:FJ.q)||'').toLowerCase(),bj=FJ.cat&&KW[FJ.cat]?KW[FJ.cat][1]:r?{events:'events-promotions',hosp:'hospitality-jobs',retail:'retail-jobs',arts:'graphic-design-jobs',cs:'customer-service'}[r.k]:null;
+  const ls=[[SEEK(kw),`SEEK${kw?` · ${kw}`:''}`],[bj?BJB(bj):'https://www.backpackerjobboard.com.au/jobs-in/melbourne/','Backpacker Job Board'],[INDEED(kw),`Indeed${kw?` · ${kw}`:''}`],[FBG('melbourne backpackers jobs'),'페이스북 백패커 그룹']];
+  return `<div class="moreout"><b>다른 사이트에서 더 찾기</b><div>${ls.map(([u,n])=>`<a href="${u}" target="_blank" rel="noopener">${esc(n)} ${I.ext}</a>`).join('')}</div><span>자동 수집을 막거나 금지한 곳이라 검색 링크만 드려요. 페이스북은 로그인 필요, 선입금 요구 글은 사기 주의.</span></div>`}
+let chipT=0;function chipEdges(reveal){const c=$('#chips'),b=$('#cbar');if(!c||!b)return;
+  const f=()=>{b.classList.toggle('l',c.scrollLeft>4);b.classList.toggle('r',c.scrollLeft+c.clientWidth<c.scrollWidth-4)};
+  if(reveal===true){const on=c.querySelector('[aria-pressed=true]');if(on&&on.dataset.c){const l=on.offsetLeft,r=l+on.offsetWidth;if(l<c.scrollLeft+40||r>c.scrollLeft+c.clientWidth-40)c.scrollLeft=l-c.clientWidth/2+on.offsetWidth/2}}
+  cancelAnimationFrame(chipT);chipT=requestAnimationFrame(f)}
