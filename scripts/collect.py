@@ -395,14 +395,21 @@ HOME_TAGS = {
 HOME_TAG_RE = {k: re.compile(p, re.I) for k, p in HOME_TAGS.items()}
 HOME_SEEK = re.compile(r'(?:방|집|숙소|룸|자리|쉐어\s*하우스)\s*(?:을|를)?\s*(?:구해요|구합니다|찾습니다|찾아요|구함|구하고)|^\s*\[?\s*구해요')
 # not a room on offer: a shop/business being sold, or a post edited to say it is already let
-NOT_HOME = re.compile(r'(?:가게|매장|식당|비즈니스|business|사업체)\s*(?:를|을)?\s*(?:take\s*over|테이크\s*오버|양도|매매|인수)|권리금'
+NOT_HOME = re.compile(r'(?:상가|창고|사무실|오피스)\s*(?:/\s*)?(?:임대|렌트|lease)|카페\s*/\s*상가|냉장창고|commercial|(?:가게|매장|식당|비즈니스|business|사업체)\s*(?:를|을)?\s*(?:take\s*over|테이크\s*오버|양도|매매|인수)|권리금'
                       r'|(?:임대|계약|거래|렌트)\s*완료|\b(?:rented|leased)\b|\[?\s*마감\s*\]?', re.I)
 HOME_SEEK_BODY = re.compile(r'(?:방|집|숙소|룸)\s*(?:을|를)?\s*(?:(?:찾고|구하고)\s*있(?:습니다|어요|음)|찾아요|찾습니다)')   # "…살 방을 찾고 있습니다": a seeker, even if the title says takeover
 HOME_OFFER = re.compile(r'쉐어생|하우스\s*메이트|입주자|세입자|룸메|메이트|테이크\s*오버|양도|모십니다|나왔|있습니다|available|모집')
 
 
-def weekly_price(price, text):
-    s = (price or '').replace(',', '')
+def weekly_price(price, text=''):
+    s0 = price or ''
+    m = re.search(r'(?<![\d,])(\d{3}),\s?(\d{3})(?![\d,])', s0)   # "270,280": two rents for two rooms, not 270,280 dollars
+    if m and int(m.group(1)) >= 100:
+        return min(int(m.group(1)), int(m.group(2))), 'week'
+    m = re.search(r'(?:주|week(?:ly)?|pw)\s*\$?\s*(\d{2,4})(?!\s*(?:주|일))|\$?\s*(\d{2,4})\s*(?:/\s*(?:주|week|wk)|pw|per week)', s0, re.I)
+    if m and not re.search(r'2\s*주\s*\$?\s*' + (m.group(1) or m.group(2)), s0):
+        return int(m.group(1) or m.group(2)), 'week'
+    s = s0.replace(',', '')
     m = re.search(r'(\d{2,5}(?:\.\d+)?)', s)
     if not m:
         return None, ''
@@ -552,11 +559,23 @@ def src_crown():
 ACM = 'https://careers.artscentremelbourne.com.au'
 
 
+NGV = 'https://careers.ngv.vic.gov.au'
+
+
 def src_artscentre():
-    """Arts Centre Melbourne careers: sitemap lists the open jobs; each page carries a JobPosting.
-    robots.txt allows /jobs/ pages with Crawl-delay: 5."""
-    xml = get(ACM + '/sitemap.xml')
-    urls = re.findall(r'<loc>(' + re.escape(ACM) + r'/jobs/[^<]+)</loc>', xml)
+    return arts_careers(ACM, 'artscentre', 'acm', 'Arts Centre Melbourne', 'Southbank')
+
+
+def src_ngv():
+    return arts_careers(NGV, 'ngv', 'ngv', 'National Gallery of Victoria', 'Southbank')
+
+
+def arts_careers(base, src, pre, org, area):
+    """Careers sites of Arts Centre Melbourne and the NGV (same platform): the sitemap lists the open jobs and
+    each job page carries a JobPosting. Both robots.txt files allow /jobs/ pages with Crawl-delay: 5."""
+    xml = get(base + '/sitemap.xml')
+    urls = re.findall(r'<loc>(' + re.escape(base) + r'/jobs/[^<]+)</loc>', xml)
+    urls = [u for u in urls if not re.search(r'/jobs/search', u)]
     out = []
     for url in urls:
         time.sleep(5)
@@ -587,12 +606,12 @@ def src_artscentre():
                     pay = pay.split(' ', 1)[-1]        # don't start mid-word
                 break
         title = re.sub(r'\s+', ' ', d.get('title') or '').strip()
-        rec = {'src': 'artscentre', 'id': 'acm:' + url.rsplit('/', 1)[-1][-60:], 'url': url, 'title': title,
-               'org': 'Arts Centre Melbourne', 'area': 'Southbank', 'posted': d.get('datePosted'),
+        rec = {'src': src, 'id': pre + ':' + url.rsplit('/', 1)[-1][-60:], 'url': url, 'title': title,
+               'org': org, 'area': area, 'posted': d.get('datePosted'),
                'until': d.get('validThrough'), 'type': norm_type(d.get('employmentType') or '', f'{title}\n{body[:400]}'),
                'pay': pay, 'lang': 'en'}
         out.append(finish_job(rec, body))
-    log(f'artscentre: {len(out)} jobs of {len(urls)} in sitemap')
+    log(f'{src}: {len(out)} jobs of {len(urls)} in sitemap')
     return out
 
 
@@ -651,6 +670,7 @@ def main():
         raw += run_source('employmenthero', src_employmenthero, pjobs, meta)
         raw += run_source('crown', src_crown, pjobs, meta)
         raw += run_source('artscentre', src_artscentre, pjobs, meta)
+        raw += run_source('ngv', src_ngv, pjobs, meta)
         jobs, seen = [], set()
         for j in raw:
             u = parse_dt(j.get('until'))
@@ -678,6 +698,7 @@ def main():
         raw = run_source('hojubada', lambda: hb_collect('housing', HB_HOME_DAYS, phomes, hb_home), phomes, meta)
         homes = []
         for h in raw:
+            h['pw'], h['unit'] = weekly_price(h.get('price', ''))
             if NOT_HOME.search(h['title']) or HOME_SEEK_BODY.search(h['title'] + ' ' + h.get('excerpt', '')[:160]) or not place_job(h):
                 continue
             homes.append(h)
