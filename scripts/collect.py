@@ -1,0 +1,699 @@
+#!/usr/bin/env python3
+"""Collect Melbourne job and housing posts into data/jobs.json and data/homes.json.
+
+Standard library only, so the daily GitHub Actions run needs no installs.
+
+Sources (robots.txt checked 2026-12-09, all allow these paths):
+  hojubada.com        Korean community board. sitemap.xml -> /jobs/<id> and /housing/<id>
+                      pages -> schema.org JobPosting / RealEstateListing + labelled fields
+  employmenthero.com  /jobs/melbourne-vic/ listing pages carry each job as JSON (Crawl-delay 10)
+  Crown Melbourne     public Workday job search (crownresorts.wd3.myworkdayjobs.com)
+Suburb coordinates: OpenStreetMap Nominatim, cached in data/geo.json, max 1 request/second.
+
+Each record keeps the source URL, the dates, and for every tag or warning the exact
+phrase from the post that triggered it ("ev"). Emails and phone numbers are removed
+from excerpts; the app links to the original post for contact details.
+"""
+import html, json, math, os, re, sys, time, urllib.parse, urllib.request
+from datetime import datetime, timedelta, timezone
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DATA = os.path.join(ROOT, 'data')
+JOBS = os.path.join(DATA, 'jobs.json')
+HOMES = os.path.join(DATA, 'homes.json')
+GEO = os.path.join(DATA, 'geo.json')
+UA = 'melbourne-whm-job-map/1.0 (+https://github.com/hyuck9859-web/melbourne-whm-job-map)'
+NOW = datetime.now(timezone.utc)
+CBD = (-37.8136, 144.9631)
+MAX_KM = 80
+RULES = 5                     # bump when job tagging rules change: cached job posts are re-read
+HOME_RULES = 4                # same for housing posts
+HB_JOB_DAYS, HB_HOME_DAYS = 62, 45
+HB_MAX_FETCH = int(os.environ.get('HB_MAX_FETCH', '900'))
+MIN_PT, MIN_CASUAL = 26.44, 33.05   # Fair Work National Minimum Wage from 1 July 2026
+
+
+def log(*a):
+    print(' '.join(str(x) for x in a), flush=True)
+
+
+def get(url, data=None, headers=None, timeout=40, tries=3, wait=6):
+    h = {'User-Agent': UA, 'Accept-Language': 'en-AU,en;q=0.8,ko;q=0.6'}
+    h.update(headers or {})
+    for i in range(tries):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, data=data, headers=h), timeout=timeout) as r:
+                return r.read().decode('utf-8', 'replace')
+        except Exception as e:  # noqa: BLE001
+            if i == tries - 1:
+                raise
+            log('  retry', url, e)
+            time.sleep(wait * (i + 1) * (5 if '429' in str(e) else 1))
+
+
+def text_of(s):
+    s = re.sub(r'(?is)<(script|style).*?</\1>', ' ', s or '')
+    s = re.sub(r'(?i)<br\s*/?>|</p>|</li>|</h\d>|</div>', '\n', s)
+    s = html.unescape(re.sub(r'<[^>]+>', ' ', s))
+    s = re.sub(r'[ \t ]+', ' ', s)
+    return re.sub(r'\n\s*\n+', '\n', s).strip()
+
+
+def page_lines(page):
+    t = re.sub(r'(?is)<(script|style).*?</\1>', '', page)
+    return [l.strip() for l in html.unescape(re.sub(r'<[^>]+>', '\n', t)).split('\n') if l.strip()]
+
+
+EMAIL = re.compile(r'[\w.+-]+@[\w-]+(?:\.[\w-]+)+')
+PHONE = re.compile(r'(?:\+?61[\s.-]?|0)4\d{2}[\s.-]?\d{3}[\s.-]?\d{3}|(?:\+?61[\s.-]?|0)[2378][\s.-]?\d{4}[\s.-]?\d{4}|\b04\d{8}\b')
+KAKAO = re.compile(r'(?i)(카톡|카카오톡?|kakao(?:talk)?|오픈채팅|위챗|wechat|라인|line)\s*(?:id|아이디)?\s*[:：]?\s*[A-Za-z0-9_.-]{3,}')
+
+
+def scrub(s):
+    s = EMAIL.sub('[이메일]', s)
+    s = PHONE.sub('[전화]', s)
+    return KAKAO.sub(lambda m: m.group(1) + ' [ID]', s)
+
+
+def snippet(text, m, width=40):
+    a, b = max(0, m.start() - width), min(len(text), m.end() + width)
+    s = re.sub(r'\s+', ' ', text[a:b]).strip()
+    return scrub(('…' if a else '') + s + ('…' if b < len(text) else ''))
+
+
+def excerpt(body, n=260):
+    ex = scrub(re.sub(r'\s+', ' ', body)).strip()
+    return ex[:n] + ('…' if len(ex) > n else '')
+
+
+def iso(d):
+    return d.astimezone(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ') if d else None
+
+
+def parse_dt(s):
+    if not s:
+        return None
+    try:
+        d = datetime.fromisoformat(s.replace('Z', '+00:00'))
+        return d if d.tzinfo else d.replace(tzinfo=timezone.utc)
+    except ValueError:
+        return None
+
+
+def km(a, b):
+    t = math.radians
+    dl, dn = t(b[0] - a[0]), t(b[1] - a[1])
+    x = math.sin(dl / 2) ** 2 + math.cos(t(a[0])) * math.cos(t(b[0])) * math.sin(dn / 2) ** 2
+    return 2 * 6371 * math.asin(math.sqrt(x))
+
+
+def load_json(p, default):
+    try:
+        with open(p, encoding='utf-8') as f:
+            return json.load(f)
+    except Exception:  # noqa: BLE001
+        return default
+
+
+def save_json(p, obj, pretty=False):
+    with open(p, 'w', encoding='utf-8', newline='\n') as f:
+        if pretty:
+            json.dump(obj, f, ensure_ascii=False, indent=1, sort_keys=True)
+        else:
+            json.dump(obj, f, ensure_ascii=False, separators=(',', ':'))
+        f.write('\n')
+
+
+# ------------------------------------------------------------------ geocoding
+GEOCACHE = load_json(GEO, {})
+ALIAS = {'melbourne': 'cbd', 'melbourne cbd': 'cbd', 'cbd': 'cbd', 'melbourne city': 'cbd', 'city': 'cbd',
+         '멜번 cbd': 'cbd', '멜버른 cbd': 'cbd', 'melbourne city centre': 'cbd'}
+
+
+def geo_key(area):
+    k = re.sub(r'\s+', ' ', (area or '').strip().lower())
+    k = re.sub(r',?\s*(victoria|vic)\b.*$', '', k)
+    k = re.sub(r'\s*\d{4}$', '', k).strip(' ,')
+    return ALIAS.get(k, k)
+
+
+def geocode(area):
+    """[lat, lon, quality] for a suburb name, or None. quality: 'suburb' or 'city'."""
+    k = geo_key(area)
+    if not k or k in ('australia', 'remote', 'victoria', 'vic'):
+        return None
+    if k == 'cbd':
+        return [CBD[0], CBD[1], 'city']
+    if k not in GEOCACHE:
+        q = urllib.parse.urlencode({'q': f'{k}, Victoria, Australia', 'format': 'json', 'limit': 1, 'countrycodes': 'au'})
+        try:
+            time.sleep(1.2)
+            r = json.loads(get('https://nominatim.openstreetmap.org/search?' + q, timeout=30))
+            GEOCACHE[k] = [round(float(r[0]['lat']), 5), round(float(r[0]['lon']), 5)] if r else None
+        except Exception as e:  # noqa: BLE001
+            log('  geocode failed', k, e)
+            return None
+    v = GEOCACHE.get(k)
+    return [v[0], v[1], 'suburb'] if v else None
+
+
+# ------------------------------------------------------------------ job rules
+CATS = [  # first match on the title wins, then the start of the body
+    ('kitchen', r'주방|키친|kitchen|chef|셰프|쉐프|\bcook\b|쿡|sushi|스시|dishwash|설거지|프렙|pastry|베이커|baker|cuisine'),
+    ('cafe', r'카페|바리스타|barista|\bcaf[eé]\b|coffee|커피|브런치'),
+    ('hall', r'홀\b|홀서빙|홀 서빙|홀스탭|홀 스탭|서빙|웨이터|웨이트리스|waiter|waitress|wait ?staff|front of house|\bfoh\b|food (?:and|&) beverage|\bf&b\b|food runner|러너|\bhost(?:ess)?\b|bartender|바텐더|\bbar\b|sommelier|restaurant|레스토랑|식당|이자카야|포차|올라운더|all.?rounder|dining'),
+    ('hotel', r'hotel|호텔|housekeep|하우스키핑|room attendant|concierge|night audit|guest service|front office'),
+    ('cleaning', r'청소|클리닝|cleaner|cleaning'),
+    ('beauty', r'뷰티|네일|\bnail|속눈썹|\blash|헤어|\bhair|미용|스킨케어|beauty|\bspa\b|마사지|massage|therapist|테크니션'),
+    ('retail', r'리테일|retail|sales assistant|\bstore\b|shop assistant|매장|마트|편의점|캐셔|cashier|판매|merchandis|customer service|sales associate|\bsales\b'),
+    ('events', r'event|이벤트|stadium|venue|festival|usher|crowd|ticket|wedding'),
+    ('office', r'리셉션|reception|\badmin|사무|office|data entry|assistant|coordinator|marketing|account|bookkeep|finance|officer|manager|legal|paralegal|hr\b|people'),
+    ('pro', r'engineer|developer|programmer|software|analyst|scientist|specialist|consultant|architect|\bdata\b|cyber|\bproduct\b|head of|lawyer|solicitor|이민|회계사|변호사'),
+    ('logistics', r'창고|warehouse|picker|packer|forklift|driver|드라이버|배달|delivery|courier|logistic|물류|storeperson|이사|removal'),
+    ('care', r'care worker|aged care|disability|support worker|childcare|child care|educator|early learning|nanny|tutor|과외|보육|teacher|nurse|간호|community worker|youth'),
+    ('trades', r'페인트|paint|labou?rer|타일|\btile|carpent|electric|plumb|construction|공사|인테리어|용접|weld|mechanic|technician|정비|maintenance|service advisor|hvac'),
+]
+CAT_RE = [(k, re.compile(p, re.I)) for k, p in CATS]
+TAGS = {
+    'rsa': r'\bRSA\b',
+    'english': r'영어|english|fluent|communication skills',
+    'korean': r'한국어|한국말|korean[- ](?:speak|speaker|language)|speak(?:s|ing)? korean|fluent in korean|bilingual[^.\n]{0,30}korean',
+    'japanese': r'일본어|japanese[- ](?:speak|speaker|language)|speak(?:s|ing)? japanese|fluent in japanese|\bJLPT\b|bilingual[^.\n]{0,30}japanese',
+    'chinese': r'중국어|mandarin|cantonese|chinese[- ](?:speak|speaker|language)|speak(?:s|ing)? chinese|fluent in chinese',
+    'barista_exp': r'바리스타\s*(?:경력|경험)|barista experience|experienced barista|\d+\s*(?:년|years?)\s*(?:이상\s*)?(?:의\s*)?(?:바리스타|barista)',
+    'no_exp': r'초보|경력\s*무관|경험\s*무관|무경험|경험이?\s*없어도|no (?:prior )?experience (?:required|necessary|needed)|without experience|will train|가르쳐\s*드|처음(?:이신|인)\s*분',
+    'whv': r'워홀|워킹\s*홀리데이|working holiday|\bWHV\b|\bWHM\b|(?:subclass|visa|비자)\s*\(?(?:417|462)\b|\b(?:417|462)\s*(?:visa|비자)',
+    'weekend': r'주말|weekends?|토[,·]\s*일|saturday|sunday',
+    'night': r'야간|심야|새벽|late night|night shift|overnight',
+    'design': r'canva|capcut|photoshop|illustrator|figma|graphic design|디자인|\bsns\b|instagram|인스타|콘텐츠|content creat|social media|사진\s*촬영',
+    'license': r'운전\s*면허|driver.?s? licen[cs]e|own car|own vehicle|차량\s*소지|자차',
+    'senior': r'\b(?:manager|director|head|senior|lead|supervisor|executive|principal)\b|매니저|팀장|실장|경력\s*[2-9]\s*년|[2-9]\+?\s*years',
+    'visa': r'citizens?\s*(?:or|and|/)\s*(?:permanent|PR\b)|permanent residen(?:t|cy|ts)\s*(?:only|required|or)|must be (?:an? )?(?:australian )?citizen|baseline clearance|security clearance|시민권|영주권자\s*(?:만|only)',
+    'rights': r'(?:full|unrestricted)\s+(?:australian\s+)?(?:working|work) rights|(?:working|work) rights in australia|right to work in australia',
+}
+TAG_RE = {k: re.compile(p, re.I) for k, p in TAGS.items()}
+FLAGS = {
+    'cash': r'캐쉬(?!어)|캐시(?!어|백)|현금|cash\s*(?:pay|in hand|only|job)',
+    'abn': r'(?<!no )\bABN\b(?!\s*(?:아님|아닌|아니|x\b|불가|안\s*됨|no\b))',
+    'commission': r'커미션|\bcommissions?\b|commission[- ]based',
+    'unpaid': r'무급(?!\s*(?:트라이얼\s*)?(?:없|x\b|no\b|아님))|unpaid(?!\s*leave)|무료\s*트라이얼|트라이얼\s*무급',
+    'trial': r'트라이얼(?!\s*(?:은\s*)?(?:없|x\b|no\b))|트라이아웃|trial shift|work trial',
+}
+FLAG_RE = {k: re.compile(p, re.I) for k, p in FLAGS.items()}
+SEEKER = re.compile(r'^\s*\[?\s*구직|일\s*(?:자리)?\s*(?:구해요|구합니다|찾습니다|찾아요)|구직합니다|구직중')
+
+
+HALL_STRICT = re.compile(r'홀|서빙|waiter|waitress|front of house|\bfoh\b|올라운더|all.?rounder|러너|runner', re.I)
+
+
+def classify(title, body):
+    hit = [k for k, rx in CAT_RE if rx.search(title)]
+    if 'kitchen' in hit and HALL_STRICT.search(title):
+        return 'hall'          # "홀·주방 스태프" posts take both; list them with floor jobs
+    for k, rx in CAT_RE:
+        if rx.search(title):
+            return k
+    for k, rx in CAT_RE:
+        if rx.search(body[:500]):
+            return k
+    return 'other'
+
+
+def tag_job(title, pay, body):
+    text = f'{title}\n{pay}\n{body}'
+    tags, flags, ev = [], [], {}
+    for k, rx in TAG_RE.items():
+        src = title if k == 'senior' else text
+        m = rx.search(src)
+        if m:
+            tags.append(k)
+            ev[k] = snippet(src, m)
+    for k, rx in FLAG_RE.items():
+        m = rx.search(text)
+        if m:
+            flags.append(k)
+            ev['!' + k] = snippet(text, m)
+    for m in re.finditer(r'(?:\$\s?(\d{2}(?:\.\d{1,2})?)|(?<![\d.$A-Za-z])(\d{2}\.\d{2})|^\s*(\d{2})(?=\s*(?:\+|불|달러|/|시간|$)))(?![\d%]|\.[xX])', pay or ''):
+        v = float(m.group(1) or m.group(2) or m.group(3))
+        tail = (pay[m.end():m.end() + 12] or '').lower()
+        if 15 <= v < MIN_PT and not re.match(r'\s*(?:k|,\d|000|만|천)', tail):
+            flags.append('below_min')
+            ev['!below_min'] = f'급여 표기 "{pay.strip()[:60]}"'
+            break
+    return tags, sorted(set(flags)), ev
+
+
+TYPE_MAP = {'FULL_TIME': '풀타임', 'PART_TIME': '파트타임', 'CONTRACTOR': '계약', 'TEMPORARY': '임시', 'CASUAL': '캐주얼',
+            'INTERN': '인턴', 'Full-time': '풀타임', 'Full time': '풀타임', 'Part-time': '파트타임', 'Part time': '파트타임',
+            'Casual': '캐주얼', 'Contract': '계약', 'Temporary': '임시'}
+
+
+def norm_type(t, text=''):
+    if isinstance(t, list):
+        t = t[0] if t else ''
+    t = (t or '').strip()
+    t = TYPE_MAP.get(t, '' if t in ('OTHER', 'Other') else t)
+    if re.search(r'캐주얼|캐쥬얼|\bcasual\b', text, re.I) and t in ('', '파트타임'):
+        t = '캐주얼'
+    return t
+
+
+def finish_job(j, body):
+    j['cat'] = classify(j['title'], body)
+    j['tags'], j['flags'], j['ev'] = tag_job(j['title'], j.get('pay', ''), body)
+    j['excerpt'] = excerpt(body)
+    j['rules'] = RULES
+    return j
+
+
+def place_job(j):
+    ll = geocode(j.get('area'))
+    if ll and km(CBD, ll) > MAX_KM:
+        return False
+    j['ll'] = ll
+    return True
+
+
+# ------------------------------------------------------------------ hojubada
+def hb_sitemap(kind, days):
+    xml = get('https://hojubada.com/sitemap.xml')
+    out = []
+    for block in re.findall(r'<url>(.*?)</url>', xml, re.S):
+        # post ids are UUIDs or 20-character ids; /area/... and other listing pages contain a further slash
+        loc = re.search(rf'<loc>(https://hojubada\.com/{kind}/[A-Za-z0-9-]{{18,}})</loc>', block)
+        if loc:
+            lm = re.search(r'<lastmod>([^<]+)</lastmod>', block)
+            out.append((loc.group(1), lm.group(1) if lm else ''))
+    cutoff = (NOW - timedelta(days=days)).strftime('%Y-%m-%d')
+    return [e for e in out if not e[1] or e[1] >= cutoff]
+
+
+def hb_ld(page, typ):
+    for s in re.findall(r'<script type="application/ld\+json">(.*?)</script>', page, re.S):
+        try:
+            x = json.loads(s)
+        except ValueError:
+            continue
+        for y in (x if isinstance(x, list) else [x]):
+            if isinstance(y, dict) and y.get('@type') == typ:
+                return y
+    return None
+
+
+def after(lines, label):
+    for i, l in enumerate(lines[:-1]):
+        if l == label:
+            return lines[i + 1]
+    return ''
+
+
+def hb_posted(lines):
+    i = lines.index('판매자') if '판매자' in lines else -1
+    for l in lines[i + 1:i + 3] if i >= 0 else []:
+        m = re.match(r'(\d{4})년\s*(\d{1,2})월\s*(\d{1,2})일', l)
+        if m:
+            return f'{m.group(1)}-{int(m.group(2)):02d}-{int(m.group(3)):02d}'
+    return None
+
+
+def hb_collect(kind, days, prev, parse):
+    old = {r['url']: r for r in prev if r.get('src') == 'hojubada'}
+    entries = hb_sitemap(kind, days)
+    log(f'hojubada/{kind}: {len(entries)} URLs in sitemap (last {days} days)')
+    out, fetched = [], 0
+    for url, lm in entries:
+        o = old.get(url)
+        if o and o.get('lastmod', '') >= lm and o.get('rules') == (RULES if kind == 'jobs' else HOME_RULES):
+            out.append(o)
+            continue
+        if fetched >= HB_MAX_FETCH:
+            if o:
+                out.append(o)
+            continue
+        try:
+            time.sleep(1.0)
+            page = get(url)
+            fetched += 1
+        except Exception as e:  # noqa: BLE001
+            log('  fail', url, e)
+            if o:
+                out.append(o)
+            continue
+        rec = parse(url, page)
+        if rec:
+            rec['lastmod'] = lm
+            out.append(rec)
+    log(f'hojubada/{kind}: fetched {fetched}, kept {len(out)}')
+    return out
+
+
+def hb_job(url, page):
+    ld = hb_ld(page, 'JobPosting')
+    if not ld:
+        return None
+    lines = page_lines(page)
+    title = re.sub(r'\s+', ' ', ld.get('title') or '').strip()
+    if SEEKER.search(title):
+        return None
+    body = text_of(ld.get('description', ''))
+    org = re.sub(r'\s+', ' ', (ld.get('hiringOrganization') or {}).get('name') or '').strip()
+    addr = (ld.get('jobLocation') or {}).get('address') or {}
+    pay = after(lines, '급여')[:80]
+    j = {'src': 'hojubada', 'id': 'hb:' + url.rsplit('/', 1)[-1], 'url': url, 'title': title,
+         'org': '' if org == title else org, 'area': addr.get('addressLocality') or '', 'areaKo': after(lines, '지역'),
+         'posted': ld.get('datePosted'), 'until': ld.get('validThrough'),
+         'type': norm_type(ld.get('employmentType'), title + ' ' + body), 'pay': pay, 'lang': 'ko'}
+    return finish_job(j, body)
+
+
+ROOM = [  # checked on the title first, then the start of the body; first match wins
+    ('takeover', r'테이크\s*오버|take\s*over|렌트\s*양도|리스\s*양도|계약\s*양도|양도|lease\s*transfer|transfer\s*(?:of\s*)?lease'),
+    ('living', r'거실(?!\s*(?:쉐어\s*)?(?:없|x\b))'),
+    ('shared', r'[2-4]\s*인\s*1?\s*실|쉐어\s*룸|셰어\s*룸|룸\s*쉐어|twin|shared room|share room|방\s*같이'),
+    ('master', r'마스터\s*룸|마스터룸|master'),
+    ('single', r'독방|싱글\s*룸|single\s*room|세컨\s*룸|세컨드\s*룸|개인\s*방|own room|private room|\b방\s*1개|큰방|작은방'),
+    # a whole place only when the post says so; "2B1B 아파트" alone describes the flat a room is in
+    ('whole', r'집\s*전체|아파트\s*전체|유닛\s*전체|하우스\s*전체|전체\s*렌트|통\s*렌트|통째|entire|whole\s+(?:house|unit|apartment|place|flat)|스튜디오(?!\s*같)|studio(?!\s*like)'),
+]
+SHARE = re.compile(r'쉐어|셰어|share|플랫\s*메이트|flatmate|하우스\s*메이트|housemate|룸\s*메이트|roommate|명\s*(?:살|거주)|같이\s*(?:살|지내)', re.I)
+ROOM_RE = [(k, re.compile(p, re.I)) for k, p in ROOM]
+HOME_TAGS = {
+    'bills': r'빌\s*(?:비\s*)?포함|빌포|모든\s*빌|bills?\s*incl|including bills|공과금\s*포함',
+    'nobills': r'빌\s*(?:비\s*)?미포함|빌\s*별도|bills?\s*(?:not incl|excl|extra|separate)|공과금\s*별도',
+    'female': r'여성|여자|female|girls? only|women',
+    'male': r'남성|남자|\bmale\b|boys? only',
+    'any': r'남녀\s*무관|성별\s*무관|무관|any gender',
+    'couple': r'커플|couple',
+    'furnished': r'풀\s*퍼니|퍼니쉬|퍼니시|가구\s*(?:완비|포함|있)|furnished',
+    'ensuite': r'개인\s*(?:화장실|욕실)|전용\s*(?:화장실|욕실)|ensuite|en-suite',
+    'short': r'단기|short[\s-]*term|\d+\s*주\s*(?:만|단기)',
+    'parking': r'주차|parking|car\s*space',
+    'tram': r'트램|tram',
+    'train': r'기차역|트레인|train|역\s*(?:도보|근처|앞)',
+    'gym': r'헬스장|\bgym\b|수영장|pool',
+}
+HOME_TAG_RE = {k: re.compile(p, re.I) for k, p in HOME_TAGS.items()}
+HOME_SEEK = re.compile(r'(?:방|집|숙소|룸|자리|쉐어\s*하우스)\s*(?:을|를)?\s*(?:구해요|구합니다|찾습니다|찾아요|구함|구하고)|^\s*\[?\s*구해요')
+# not a room on offer: a shop/business being sold, or a post edited to say it is already let
+NOT_HOME = re.compile(r'(?:가게|매장|식당|비즈니스|business|사업체)\s*(?:를|을)?\s*(?:take\s*over|테이크\s*오버|양도|매매|인수)|권리금'
+                      r'|(?:임대|계약|거래|렌트)\s*완료|\b(?:rented|leased)\b|\[?\s*마감\s*\]?', re.I)
+HOME_SEEK_BODY = re.compile(r'(?:방|집|숙소|룸)\s*(?:을|를)?\s*(?:(?:찾고|구하고)\s*있(?:습니다|어요|음)|찾아요|찾습니다)')   # "…살 방을 찾고 있습니다": a seeker, even if the title says takeover
+HOME_OFFER = re.compile(r'쉐어생|하우스\s*메이트|입주자|세입자|룸메|메이트|테이크\s*오버|양도|모십니다|나왔|있습니다|available|모집')
+
+
+def weekly_price(price, text):
+    s = (price or '').replace(',', '')
+    m = re.search(r'(\d{2,5}(?:\.\d+)?)', s)
+    if not m:
+        return None, ''
+    v = float(m.group(1))
+    if re.search(r'월|month|pcm|/\s*m\b', s, re.I) or (v >= 1200 and not re.search(r'주|week|pw', s, re.I)):
+        return round(v * 12 / 52), 'month'
+    if re.search(r'2\s*주|fortnight|격주', s, re.I):
+        return round(v / 2), 'fortnight'
+    if re.search(r'(?:하루|1일|박|night|day)\b', s, re.I) and v < 150:
+        return None, 'night'
+    return round(v), 'week'
+
+
+def hb_home(url, page):
+    ld = hb_ld(page, 'RealEstateListing')
+    if not ld:
+        return None
+    lines = page_lines(page)
+    title = re.sub(r'\s+', ' ', ld.get('name') or '').strip()
+    body = text_of(ld.get('description', ''))
+    text = f'{title}\n{body}'
+    if HOME_SEEK.search(title) and not HOME_OFFER.search(title):
+        return None                     # someone looking for a room, not offering one
+    price_raw = after(lines, '금액')[:60]
+    pw, unit = weekly_price(price_raw, text)
+    room, ev = 'other', {}
+    for src in (title, body[:400]):
+        for k, rx in ROOM_RE:
+            m = rx.search(src)
+            if m and not (k == 'whole' and SHARE.search(f'{title} {body[:600]}')):
+                room = k
+                ev['room'] = snippet(src, m)
+                break
+        if room != 'other':
+            break
+    tags = []
+    for k, rx in HOME_TAG_RE.items():
+        m = rx.search(text)
+        if m:
+            tags.append(k)
+            ev[k] = snippet(text, m)
+    if 'bills' in tags and 'nobills' in tags:
+        # "빌 미포함" also matches "빌 포함"? no — but both may appear in long posts; trust the price field
+        tags.remove('bills' if re.search(HOME_TAGS['nobills'], price_raw, re.I) else 'nobills')
+    flags = []
+    m = re.search(r'(?:본드|디파짓|보증금|bond|deposit)\s*(?:은|는|:)?\s*(\d{1,2})\s*(?:주|weeks?)', text, re.I)
+    if m:
+        wk = int(m.group(1))
+        if wk >= 5 and (pw or 0) <= 900:
+            flags.append('bond_high')
+            ev['!bond_high'] = snippet(text, m)
+    m = re.search(r'(\d{1,2})\s*주\s*(?:치\s*)?(?:렌트\s*)?(?:선불|선납|선지급|미리)|(\d)\s*weeks?\s*(?:rent\s*)?in advance', text, re.I)
+    if m and int(m.group(1) or m.group(2)) > 2:
+        flags.append('advance_high')
+        ev['!advance_high'] = snippet(text, m)
+    m = re.search(r'(?:인스펙션|inspection|집\s*보기).{0,12}(?:불가|안\s*됨|어렵)|(?:선입금|입금\s*후\s*(?:인스펙션|방문))', text, re.I)
+    if m:
+        flags.append('no_inspect')
+        ev['!no_inspect'] = snippet(text, m)
+    addr = ld.get('address') or {}
+    return {'src': 'hojubada', 'id': 'hbh:' + url.rsplit('/', 1)[-1], 'url': url, 'title': title,
+            'area': addr.get('addressLocality') or '', 'areaKo': after(lines, '지역'),
+            'posted': hb_posted(lines), 'price': price_raw, 'pw': pw, 'unit': unit,
+            'avail': after(lines, '입주 가능일')[:40], 'room': room, 'tags': tags, 'flags': flags, 'ev': ev,
+            'excerpt': excerpt(body), 'rules': HOME_RULES}
+
+
+# ------------------------------------------------------------------ Employment Hero
+def src_employmenthero():
+    out, page, pages = [], 1, 1
+    while page <= pages and page <= 20:
+        q = {'item_per_page': 50, 'sort': 'date_posted', 'date_posted': 30, 'radius': 10}
+        if page > 1:
+            q['page'] = page
+            time.sleep(10)          # robots.txt Crawl-delay: 10
+        h = get('https://employmenthero.com/jobs/melbourne-vic/?' + urllib.parse.urlencode(q))
+        m = re.search(r'<script[^>]*id="wp-script-module-data-@wordpress/interactivity"[^>]*>(.*?)</script>', h, re.S)
+        if not m:
+            raise RuntimeError('job data block not found on listing page')
+        st = json.loads(m.group(1))['state']['jobListState']
+        pages = int(st.get('totalPages') or 1)
+        for j in st.get('jobs', []):
+            if j.get('remote') or (j.get('workplace_type') or '').lower() == 'remote':
+                continue
+            title = re.sub(r'\s+', ' ', j.get('title') or '').strip()
+            body = text_of(j.get('description') or '')
+            pay = '' if j.get('hide_pay_rate') else re.sub(r'^[\s•]+|[\s•]+$', '', j.get('formatted_salary_range') or '')
+            rate = {'Hour': '시간', 'Annum': '연', 'Day': '일', 'Week': '주', 'Month': '월'}.get(j.get('salary_rate_name') or '')
+            if pay and rate:
+                pay += ' / ' + rate
+            rec = {'src': 'employmenthero', 'id': 'eh:' + str(j.get('id')), 'url': j.get('jobUrl') or '',
+                   'title': title, 'org': (j.get('organisation_name') or '').strip(),
+                   'area': re.sub(r',?\s*Victoria\s*\d*$', '', j.get('vendor_location_name') or '').strip(),
+                   'posted': j.get('created_at'), 'until': None,
+                   'type': norm_type(j.get('employment_type_name'), title), 'pay': pay[:80], 'lang': 'en',
+                   'level': j.get('experience_level_name') or ''}
+            if rec['url']:
+                out.append(finish_job(rec, body))
+        log(f'employmenthero: page {page}/{pages}, {len(out)} jobs')
+        page += 1
+    return out
+
+
+# ------------------------------------------------------------------ Crown (Workday)
+def crown_posted(s):
+    s = (s or '').lower()
+    m = re.search(r'(\d{1,2}) (\w{3}) (\d{4})', s)
+    if m:
+        try:
+            return datetime.strptime(m.group(0), '%d %b %Y').strftime('%Y-%m-%dT00:00:00Z')
+        except ValueError:
+            return None
+    if 'today' in s:
+        return NOW.strftime('%Y-%m-%dT00:00:00Z')
+    if 'yesterday' in s:
+        return (NOW - timedelta(days=1)).strftime('%Y-%m-%dT00:00:00Z')
+    m = re.search(r'(\d+)\+? days ago', s)
+    return (NOW - timedelta(days=int(m.group(1)))).strftime('%Y-%m-%dT00:00:00Z') if m else None
+
+
+def src_crown():
+    api = 'https://crownresorts.wd3.myworkdayjobs.com/wday/cxs/crownresorts/crown_careers/jobs'
+    site = 'https://crownresorts.wd3.myworkdayjobs.com/crown_careers'
+    posts, offset, total = [], 0, 1
+    while offset < total and offset < 300:
+        body = json.dumps({'appliedFacets': {}, 'limit': 20, 'offset': offset, 'searchText': 'Melbourne'}).encode()
+        d = json.loads(get(api, data=body, headers={'Content-Type': 'application/json', 'Accept': 'application/json'}))
+        if offset == 0:
+            total = d.get('total', 0)
+        posts += d.get('jobPostings', [])
+        offset += 20
+        time.sleep(4)
+    out = []
+    for p in posts:
+        if 'melbourne' not in (p.get('locationsText') or '').lower():
+            continue
+        path = p.get('externalPath') or ''
+        title = re.sub(r'\s+', ' ', p.get('title') or '').strip()
+        rec = {'src': 'crown', 'id': 'crown:' + ((p.get('bulletFields') or [path])[0]), 'url': site + path,
+               'title': title, 'org': 'Crown Melbourne', 'area': 'Southbank', 'posted': crown_posted(p.get('postedOn')),
+               'until': None, 'type': norm_type('', title), 'pay': '', 'lang': 'en', 'place': 'crown'}
+        out.append(finish_job(rec, ''))
+    log(f'crown: {len(out)} Melbourne roles of {len(posts)} results')
+    return out
+
+
+ACM = 'https://careers.artscentremelbourne.com.au'
+
+
+def src_artscentre():
+    """Arts Centre Melbourne careers: sitemap lists the open jobs; each page carries a JobPosting.
+    robots.txt allows /jobs/ pages with Crawl-delay: 5."""
+    xml = get(ACM + '/sitemap.xml')
+    urls = re.findall(r'<loc>(' + re.escape(ACM) + r'/jobs/[^<]+)</loc>', xml)
+    out = []
+    for url in urls:
+        time.sleep(5)
+        try:
+            page = get(url)
+        except Exception as e:  # noqa: BLE001
+            log('  fail', url, e)
+            continue
+        d = None
+        for blob in re.findall(r'<script[^>]*application/ld\+json[^>]*>(.*?)</script>', page, re.S):
+            try:
+                x = json.loads(blob)
+            except ValueError:
+                continue
+            if isinstance(x, dict) and x.get('@type') == 'JobPosting':
+                d = x
+                break
+        if not d:
+            continue
+        body = text_of(d.get('description', ''))
+        pay = ''
+        for line in body.split('\n'):              # the paragraph that states the pay, around the first "$"
+            m = re.search(r'\$\s?\d', line)
+            if m:
+                k = m.start()
+                pay = re.sub(r'\s+', ' ', line[max(0, k - 40):k + 60]).strip(' .,')
+                if k > 40:
+                    pay = pay.split(' ', 1)[-1]        # don't start mid-word
+                break
+        title = re.sub(r'\s+', ' ', d.get('title') or '').strip()
+        rec = {'src': 'artscentre', 'id': 'acm:' + url.rsplit('/', 1)[-1][-60:], 'url': url, 'title': title,
+               'org': 'Arts Centre Melbourne', 'area': 'Southbank', 'posted': d.get('datePosted'),
+               'until': d.get('validThrough'), 'type': norm_type(d.get('employmentType') or '', f'{title}\n{body[:400]}'),
+               'pay': pay, 'lang': 'en'}
+        out.append(finish_job(rec, body))
+    log(f'artscentre: {len(out)} jobs of {len(urls)} in sitemap')
+    return out
+
+
+# ------------------------------------------------------------------ main
+def run_source(name, fn, prev_items, meta):
+    t0 = time.time()
+    try:
+        got = fn()
+        meta[name] = {'ok': True, 'count': len(got), 'checkedAt': iso(datetime.now(timezone.utc)), 'secs': round(time.time() - t0)}
+        return got
+    except Exception as e:  # noqa: BLE001
+        log(f'{name} FAILED: {e!r} — keeping the previous run\'s posts')
+        got = [r for r in prev_items if r.get('src') == name.split('/')[0]]
+        meta[name] = {'ok': False, 'error': str(e)[:200], 'count': len(got)}
+        return got
+
+
+def _norm(t):
+    return re.sub(r'[^0-9a-z가-힣]', '', (t or '').lower())
+
+
+def collapse_reposts(items, org_key):
+    """Posters re-upload the same ad every few days. Keep the newest copy (items are sorted newest first)
+    and count the older ones; two posts are the same ad when poster+title or poster+opening text match."""
+    keep, idx = [], {}
+    for x in items:
+        org = _norm(x.get(org_key)) if org_key else ''
+        t, e = _norm(x.get('title')), _norm(x.get('excerpt'))[:60]
+        if x.get('src') != 'hojubada':  # company boards: only an exact repeat (same title, place) is a copy
+            keys = [(x.get('src'), org, 'ta', t + '|' + _norm(x.get('area')))]
+        elif org:   # same poster: a matching title or a matching opening is enough
+            keys = [(x.get('src'), org, 't', t), (x.get('src'), org, 'e', e)]
+        else:     # poster unknown: generic titles like "쉐어생 구합니다" repeat across people, so need both
+            keys = [(x.get('src'), '', 'te', t + '|' + e)] if t and e else []
+        keys = [k for k in keys if len(k[3]) >= 8]
+        hit = next((idx[k] for k in keys if k in idx), None)
+        if hit is not None:
+            hit['reposts'] = hit.get('reposts', 0) + 1
+            continue
+        x.pop('reposts', None)
+        for k in keys:
+            idx[k] = x
+        keep.append(x)
+    return keep
+
+
+def main():
+    os.makedirs(DATA, exist_ok=True)
+    pj, ph = load_json(JOBS, {}), load_json(HOMES, {})
+    pjobs, phomes = pj.get('jobs', []), ph.get('homes', [])
+    which = set((os.environ.get('ONLY') or 'jobs,homes').split(','))
+
+    if 'jobs' in which:
+        meta, raw = {}, []
+        raw += run_source('hojubada', lambda: hb_collect('jobs', HB_JOB_DAYS, pjobs, hb_job), pjobs, meta)
+        raw += run_source('employmenthero', src_employmenthero, pjobs, meta)
+        raw += run_source('crown', src_crown, pjobs, meta)
+        raw += run_source('artscentre', src_artscentre, pjobs, meta)
+        jobs, seen = [], set()
+        for j in raw:
+            u = parse_dt(j.get('until'))
+            if (u and u < NOW) or j['id'] in seen:
+                continue
+            seen.add(j['id'])
+            if j.get('place') == 'crown':
+                j['ll'] = [-37.8240922, 144.9574598, 'place']
+            elif not place_job(j):
+                continue
+            jobs.append(j)
+        jobs.sort(key=lambda j: j.get('posted') or '', reverse=True)
+        n0 = len(jobs)
+        jobs = collapse_reposts(jobs, 'org')
+        log(f'jobs: {n0 - len(jobs)} re-posted copies folded into their newest post')
+        save_json(JOBS, {'generatedAt': iso(NOW), 'minWage': {'pt': MIN_PT, 'casual': MIN_CASUAL, 'from': '2026-07-01'},
+                         'sources': meta, 'jobs': jobs})
+        cats = {}
+        for j in jobs:
+            cats[j['cat']] = cats.get(j['cat'], 0) + 1
+        log(f'jobs: wrote {len(jobs)}', json.dumps(cats))
+
+    if 'homes' in which:
+        meta = {}
+        raw = run_source('hojubada', lambda: hb_collect('housing', HB_HOME_DAYS, phomes, hb_home), phomes, meta)
+        homes = []
+        for h in raw:
+            if NOT_HOME.search(h['title']) or HOME_SEEK_BODY.search(h['title'] + ' ' + h.get('excerpt', '')[:160]) or not place_job(h):
+                continue
+            homes.append(h)
+        homes.sort(key=lambda h: (h.get('posted') or '', h.get('lastmod') or ''), reverse=True)
+        n0 = len(homes)
+        homes = collapse_reposts(homes, None)
+        log(f'homes: {n0 - len(homes)} re-posted copies folded into their newest post')
+        save_json(HOMES, {'generatedAt': iso(NOW), 'sources': meta, 'homes': homes})
+        rooms = {}
+        for h in homes:
+            rooms[h['room']] = rooms.get(h['room'], 0) + 1
+        log(f'homes: wrote {len(homes)}', json.dumps(rooms))
+
+    save_json(GEO, GEOCACHE, pretty=True)
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
