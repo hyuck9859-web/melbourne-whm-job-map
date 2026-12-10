@@ -58,6 +58,7 @@ function renderAcct(){const el=$('#acct');if(!el)return;let h='';
     :`<div class="arow"><div><b>로그인하고 기기끼리 맞추기</b><span>휴대폰과 컴퓨터에서 같은 지원 현황을 봐요. 비밀번호 없이 이메일로 받은 코드로 로그인합니다.</span></div></div>
     <form class="aform" data-a="send"><input id="aEmail" type="email" autocomplete="email" placeholder="이메일 주소" aria-label="이메일" required value="${esc(SYNC.email)}"><button class="btn sm pri" type="submit"${SYNC.busy?' disabled':''}>코드 받기</button></form>`;
   else h=`<div class="arow"><div><b>이 기기에만 저장 중</b><span>로그인 동기화는 아직 켜지지 않았어요. 다른 기기로 옮길 때는 아래 백업 파일을 쓰세요.</span></div></div>`;
+  if(!CAN){el.innerHTML=h+`<div class="abk"><small>백업 파일과 로그인은 <a href="${PAGES}#me" target="_blank" rel="noopener">GitHub 페이지</a>에서 쓸 수 있어요. 이 미리보기 창에서는 파일을 내려받을 수 없어요.</small></div>`;return}
   h+=`<div class="abk"><button class="btn sm" type="button" data-a="export">백업 파일 내려받기</button><label class="btn sm">백업 파일 불러오기<input type="file" id="aImport" accept="application/json,.json" hidden></label><small>백업에는 저장한 공고·매물과 진행 상태, 첫 주 체크리스트가 들어가요. 이력서 분석 결과는 들어가지 않아요.</small></div>`;
   el.innerHTML=h}
 
