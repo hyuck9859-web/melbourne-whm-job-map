@@ -3,7 +3,7 @@ const BJB=c=>`https://www.backpackerjobboard.com.au/jobs/${c}/melbourne/`;
 const FBG=q=>'https://www.facebook.com/search/groups/?q='+encodeURIComponent(q);
 /* 12/10 확인: 링크가 열리는지, 멜버른 공고가 있는지, 자동 수집을 허용하는지 */
 const BOARDG=[
-['호주바다','멜번 한인 커뮤니티 · 이용약관 때문에 12/10부터 새 글은 자동으로 모으지 않아요. 새 글은 여기서 직접 보세요',[
+['호주바다','멜번 한인 커뮤니티 · 이용약관 때문에 12/11부터 새 글은 자동으로 모으지 않아요. 새 글은 여기서 직접 보세요',[
  ['https://hojubada.com/jobs','호주바다 · 구인','한국어 공고 · 한인 잡'],
  ['https://hojubada.com/housing','호주바다 · 숙소','쉐어·렌트·테이크오버 · 부동산 탭의 출처'],
 ]],
@@ -65,8 +65,8 @@ const FW_SLIP='https://www.fairwork.gov.au/pay-and-wages/paying-wages/pay-slips'
 const CAV='https://www.consumer.vic.gov.au/housing/renting/';
 const ATO_WHM='https://www.ato.gov.au/individuals-and-families/coming-to-australia-or-going-overseas/coming-to-australia/working-holiday-makers';
 const SRC=[
-['https://hojubada.com/sitemap.xml','호주바다 사이트맵 → 구인·숙소 글 (12/10까지)'],
-['https://hojubada.com/terms','호주바다 이용약관: 회사가 허용하지 않은 크롤러·스크립트로 서비스 정보를 수집·배포하는 행위 금지 → 12/10부터 자동 수집 멈춤'],
+['https://hojubada.com/sitemap.xml','호주바다 사이트맵 → 구인·숙소 글 (12/11까지)'],
+['https://hojubada.com/terms','호주바다 이용약관: 회사가 허용하지 않은 크롤러·스크립트로 서비스 정보를 수집·배포하는 행위 금지 → 12/11부터 자동 수집 멈춤'],
 ['https://employmenthero.com/jobs/melbourne-vic/','Employment Hero 멜버른 공고 목록 (매일)'],
 ['https://crownresorts.wd3.myworkdayjobs.com/crown_careers','Crown 채용 Workday (매일)'],
 ['https://careers.artscentremelbourne.com.au/sitemap.xml','Arts Centre Melbourne 채용 사이트맵 → 공고 (매일, robots.txt 5초 간격)'],
@@ -132,7 +132,7 @@ const ROLES=[
  awards:[['MA000080','Amusement Award','전시·컨벤션 시설, 박람회 부스 설치, 안내·입장·호스트 직무 포함'],['MA000081','Live Performance Award','공연·페스티벌 제작과 공연장']]},
 {k:'hosp',n:'호스피탈리티·관광',d:'카페·레스토랑·바·호텔·케이터링에서 주문·서빙·음료·안내를 맡거나, 시티 투어나 클래스를 진행하는 일입니다.',sk:['hall','barista','rsa','hotel','kitchen'],cats:['cafe','hall','hotel'],
  subs:[['All-Rounder','카페·레스토랑 올라운더',/all[- ]?rounder|올라운더/i],
-  ['Front of House','홀·프런트',/front of house|\bFOH\b|(?<!워)홀(?!리)|서빙/i],
+  ['Front of House','홀·프런트',/front of house|\bFOH\b|(?:^|[^워])홀(?!리)|서빙/i],
   ['F&B Attendant','식음료 어텐던트',/food (?:and|&) beverage|\bF&B\b|foyer bar|attendant[,\s-]*(?:hospitality|bar)|catering assistant/i],
   ['Host / Hostess','레스토랑 호스트',/\bhost(?:ess)?\b|maitre d/i],
   ['Barista','바리스타',/barista|바리스타/i],

@@ -121,7 +121,7 @@ components:
 ## 데이터
 
 - `scripts/collect.py`(표준 라이브러리만)가 매일 GitHub Actions에서 돌아 `data/jobs.json`, `data/homes.json`, `data/geo.json`을 갱신한다.
-- 호주바다는 이용약관(허락 없는 크롤러·스크립트 수집·배포 금지) 때문에 2026-12-10부터 `HOJUBADA=1`일 때만 수집한다. 꺼져 있으면 `hb_paused()`가 이전 글 중 기간 안의 것만 남기고(직종은 오늘 규칙으로 제목·발췌에서 다시 분류, 위치는 매번 다시 계산) `sources.hojubada`에 `paused`, `lastAt`을 기록한다. 화면은 출처 줄·출처 페이지에 '수집 멈춤 — 이용약관'을 표시한다.
+- 호주바다는 이용약관(허락 없는 크롤러·스크립트 수집·배포 금지) 때문에 2026-12-11(멜버른 시간)부터 `HOJUBADA=1`일 때만 수집한다. 꺼져 있으면 `hb_paused()`가 이전 글 중 기간 안의 것만 남기고(직종은 오늘 규칙으로 제목·발췌에서 다시 분류, 위치는 매번 다시 계산) `sources.hojubada`에 `paused`, `lastAt`을 기록한다. 화면은 출처 줄·출처 페이지에 '수집 멈춤 — 이용약관'을 표시한다.
 - 공고: 호주바다 구인(사이트맵 → 글의 JobPosting 구조화 데이터, 12/10까지), Employment Hero 멜버른 목록(robots.txt Crawl-delay 10초 준수), Crown 채용 Workday 검색(API가 거절하면 robots.txt가 허용하는 채용 사이트맵을 한 번 읽고, 그것도 429면 차단을 우회하지 않고 이전 데이터를 유지), Arts Centre Melbourne·NGV 채용(같은 채용 플랫폼: 사이트맵 → 공고의 JobPosting, Crawl-delay 5초 준수). 매물: 호주바다 숙소.
 - SEEK·Indeed·Workforce Australia·부동산 포털은 자동 수집하지 않고 링크만 둔다(자동 접속 차단 또는 robots.txt 금지).
 - 위치는 글의 동네 이름을 OpenStreetMap Nominatim으로 동네 중심 좌표로 바꾼다(초당 1회, 캐시). 구글지도로 대조한 가게 35곳과 연결된 공고만 가게 좌표를 쓴다. "Melbourne"·"멜번"처럼 시 단위 위치는 품질 `city`로 두고 지도 핀에서 뺀다(목록과 '동네 미기재만' 토글에만). 호주바다 지역 칸 '멜번 CBD'(160건 중 다른 동네를 적은 글 5건)나 제목·본문 앞부분의 CBD·시티("시티까지", "시티 근처" 같은 표현은 제외)는 CBD(`suburb`)로 올리고 `area`를 `Melbourne CBD`로 바꾼다.
@@ -137,6 +137,15 @@ components:
 - 표시는 `setMarkers([{id, lat, lon, html, cls, label, ax, ay}])`로 통째로 바꾼다. 정수 줌이 바뀌면(90ms 디바운스) `onMapZoom()`이 다시 묶는다. 화면에서 라벨 폭 기준으로 겹칠 동네 묶음은 하나로 합치고(큰 묶음 위치 유지, 이중 테두리 `.pin.mg`, id `m:`), 누르면 그 동네들에 맞춰 확대해 다시 나뉜다. 공고·매물은 가게 또는 동네 좌표(소수 셋째 자리)로 묶어 숫자(공고 수) 또는 `$중앙값 · 개수`(매물)를 보여 준다. 묶음을 누르면 그 동네로 목록을 거르고, 한 건이면 바로 상세를 연다.
 - 첫 화면은 시티 반경 12km 안 표시에 맞추고, 필터·'전체 보기'는 해당 표시 전부에 맞춘다.
 - 미리보기 환경(claude.ai 아티팩트)은 외부 iframe을 막으므로 안내 카드와 GitHub Pages 링크를 띄운다.
+
+## 계정·동기화
+
+- 설정: `src/js/05-config.js`의 `SB={url,key,signup}`. 비어 있으면 로그인 칸 대신 '이 기기에만 저장 중'과 백업 버튼만 보인다.
+- 로그인: Supabase Auth REST를 라이브러리 없이 호출 — `POST /auth/v1/otp`(코드 메일, `create_user`=signup) → `POST /auth/v1/verify`(type email) → 세션 `mwh.sb`{at, rt, exp, email, uid}, 만료 1분 전 `grant_type=refresh_token`으로 갱신, 401이면 한 번 갱신 후 재시도.
+- 저장: `user_state(user_id pk, data jsonb, updated_at)` 한 사람 한 행, RLS로 자기 행만. `data`={app, v, saved, del, check, checkU}.
+- 병합: `putSaved()`가 바뀐 항목에 `u`(시각)를, 지운 항목에 `DEL[id]`(시각)를 남긴다. `mergeState()`는 항목마다 더 최근 변경을 고르고, 항목보다 최근의 삭제가 있으면 지운다. 체크리스트는 `checkU`가 최근인 쪽 전체. 4개월 지난 삭제 기록은 버린다. 서버·파일에서 온 항목은 `cleanItem()`으로 문자열 필드만 남긴다.
+- 동기화 시점: 로그인 직후, 페이지 열 때, 변경 1.5초 뒤, 다시 화면에 돌아올 때(30초 간격). 순서는 내려받기 → 병합 → 올리기(upsert).
+- 백업 파일: 같은 `data` 형식의 JSON을 내려받고, 불러오면 같은 병합 규칙으로 합친다.
 
 ## 앱 설치 (PWA)
 

@@ -33,7 +33,7 @@ HB_JOB_DAYS, HB_HOME_DAYS = 62, 45
 # scripts the company has not allowed. So we do not fetch it unless HOJUBADA=1 is set, which is only for after the company
 # agrees in writing. While off, posts collected before stay until they pass the same age window, then drop out.
 HOJUBADA = os.environ.get('HOJUBADA') == '1'
-HB_PAUSE = '호주바다 이용약관이 허락 없는 자동 수집·배포를 금지해 12/10부터 새로 수집하지 않음'
+HB_PAUSE = '호주바다 이용약관이 허락 없는 자동 수집·배포를 금지해 12/11부터 새로 수집하지 않음'
 HB_MAX_FETCH = int(os.environ.get('HB_MAX_FETCH', '900'))
 MIN_PT, MIN_CASUAL = 26.44, 33.05   # Fair Work National Minimum Wage from 1 July 2026
 

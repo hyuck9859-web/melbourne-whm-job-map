@@ -22,12 +22,20 @@ const JSTAT=['관심','지원함','면접','합격','보류'],HSTAT=['관심','�
 const CITY={lat:-37.8136,lon:144.9631,n:'시티'};
 
 /* ---------- state ---------- */
+const RX=(s,f,fb)=>{try{return new RegExp(s,f)}catch(e){return new RegExp(fb,f)}};   /* lookbehind needs iOS 16.4+: as a literal it would stop the whole page on older iPhones */
+/* links that come from collected or synced data: only http(s), so a stored 'javascript:' link can never run */
+const U=u=>/^(?:https?:\/\/|#)/i.test(u||'')?esc(u):'#';
 const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const byId=Object.fromEntries(P.map(p=>[p.id,p]));
 const PURL=Object.fromEntries(J.filter(j=>j.place).map(j=>[j.url,j.place]));
 let saved=LS.get('mwh.saved',null);
 if(!saved){saved={};const old=LS.get('mwhjobs.v2',null)||LS.get('mwhjobs.v1',{})||{};for(const id in old){const p=byId[id];if(p)saved['p:'+id]={s:old[id],t:'',title:p.name,sub:p.addr,kind:'place',link:'#jobs/p:'+id}}LS.set('mwh.saved',saved)}
-const putSaved=()=>LS.set('mwh.saved',saved);
+/* every change gets a time (u) and every removal a tombstone (DEL), so two devices can be merged item by item */
+let DEL=LS.get('mwh.del',{});
+const sig=v=>{const{u,...r}=v;return JSON.stringify(r)},sigs=()=>Object.fromEntries(Object.entries(saved).map(([k,v])=>[k,sig(v)]));
+let LASTS=sigs();
+const putSaved=()=>{const now=Date.now();for(const[k,v]of Object.entries(saved))if(LASTS[k]!==sig(v)){v.u=now;delete DEL[k]}
+  for(const k in LASTS)if(!saved[k])DEL[k]=now;LASTS=sigs();LS.set('mwh.saved',saved);LS.set('mwh.del',DEL);onLocalChange()};
 let PROF=LS.get('mwh.profile',null);
 const putProf=()=>LS.set('mwh.profile',PROF);
 let CHECK=LS.get('mwh.check',{});
@@ -86,7 +94,7 @@ const SK={
  kitchen:['주방 경험',/kitchen|키친|주방|\bchef\b|셰프|\bcook\b|조리|요리사|\bprep\b|dishwash|설거지/i],
  retail:['리테일·캐셔',/retail|리테일|cashier|캐셔|sales assistant|판매|매장|\bstore\b|shop assistant|merchandis|편의점|마트/i],
  cs:['고객 응대',/customer service|고객\s*(?:응대|서비스|관리)|guest|게스트|front desk|call ?cent|콜센터|고객\s*안내/i],
- office:['사무·리셉션',/\badmin|reception|리셉션|사무|\boffice\b|data entry|excel|엑셀|(?<!event |events |festival |exhibition |행사 |이벤트 )(?:coordinator|코디네이터)|회계|accounting/i],
+ office:['사무·리셉션',RX('\\badmin|reception|리셉션|사무|\\boffice\\b|data entry|excel|엑셀|(?<!event |events |festival |exhibition |행사 |이벤트 )(?:coordinator|코디네이터)|회계|accounting','i','\\badmin|reception|리셉션|사무|\\boffice\\b|data entry|excel|엑셀|(?:coordinator|코디네이터)|회계|accounting')],
  hotel:['호텔·숙박',/hotel|호텔|resort|리조트|housekeep|하우스키핑|concierge|숙박/i],
  cleaning:['청소',/clean|청소|housekeep|하우스키핑|janitor/i],
  events:['이벤트·행사',/\bevent|이벤트|행사|festival|페스티벌|exhibition|전시|pop-?up|팝업|공연|stadium|venue|컨벤션/i],
@@ -281,7 +289,7 @@ function jobDetail(j){const c=JC[j.cat]||JC.other,s=j._s,sv_=saved[j.id],p=j.pla
   <div class="dhead"><h2>${esc(j.title)}</h2><div class="gc">${esc(j.org||'업체명 미기재')} · ${esc(areaName(j))}</div>
     <div class="tags">${j.type?`<span class="badge n">${esc(j.type)}</span>`:''}${j.level?`<span class="badge n">${esc(j.level)}</span>`:''}<span class="badge s">${agoTxt(ageOf(j))} 게시</span>${j.lang==='en'?'<span class="badge s">영어 공고</span>':''}</div></div>
   <div class="acts">
-    <a class="act pri" href="${esc(j.url)}" target="_blank" rel="noopener"><i>${I.ext.replace(/"14"/g,'"18"')}</i>원문·지원</a>
+    <a class="act pri" href="${U(j.url)}" target="_blank" rel="noopener"><i>${I.ext.replace(/"14"/g,'"18"')}</i>원문·지원</a>
     <button class="act" id="dSave" aria-pressed="${!!sv_}"><i>${I.save}</i>${sv_?'저장됨':'저장'}</button>
     ${j.ll?`<a class="act" href="${dirTo(j)}" target="_blank" rel="noopener"><i>${I.dir}</i>경로</a>`:`<span class="act dis"><i>${I.dir}</i>경로</span>`}
     <button class="act" id="dTpl"><i>${I.mail.replace(/"20"/g,'"18"')}</i>지원 문구</button>
@@ -295,7 +303,7 @@ function jobDetail(j){const c=JC[j.cat]||JC.other,s=j._s,sv_=saved[j.id],p=j.pla
   </section>
   ${p?`<section class="sec"><h3>${I.pin} 구글지도로 대조한 가게</h3><div class="mini-place"><div><b>${esc(p.name)}</b><span>${p.g?`★ ${p.g[0]} (${p.g[1].toLocaleString('en-US')}) · `:''}${esc(p.addr)}</span></div><button class="btn sm" type="button" data-open="p:${p.id}">가게 정보</button></div></section>`:''}
   ${segHTML(j.id,JSTAT)}
-  <div class="foot">출처 <a href="${esc(j.url)}" target="_blank" rel="noopener">${esc(SRCN[j.src]||'')} 원문</a> · 게시 ${j.posted?esc(j.posted.slice(0,10)):'—'}${j.until?` · 게시 기간 ~${esc(j.until.slice(0,10))}`:''}${j.reposts?` · 같은 글을 ${j.reposts}번 더 올려 가장 최근 글만 보여 줍니다`:''} · 수집 ${META.jobs?melFmt(META.jobs.generatedAt):'2026.12.9'} · 연락처는 원문에서 확인하세요</div>`}
+  <div class="foot">출처 <a href="${U(j.url)}" target="_blank" rel="noopener">${esc(SRCN[j.src]||'')} 원문</a> · 게시 ${j.posted?esc(j.posted.slice(0,10)):'—'}${j.until?` · 게시 기간 ~${esc(j.until.slice(0,10))}`:''}${j.reposts?` · 같은 글을 ${j.reposts}번 더 올려 가장 최근 글만 보여 줍니다`:''} · 수집 ${META.jobs?melFmt(META.jobs.generatedAt):'2026.12.9'} · 연락처는 원문에서 확인하세요</div>`}
 function homeDetail(h){const sv_=saved[h.id],k=ckey(h),mA=k&&MED[k],mR=k&&MED[k+'|'+h.room];
   const evs=[['room',RM[h.room]],...h.tags.map(t=>[t,HTAGL[t]])].filter(x=>x[1]&&h.ev[x[0]]).map(([t,l])=>`<li><span class="badge ${t==='bills'?'g':'n'}">${l}</span><q>${esc(h.ev[t])}</q></li>`).join('');
   const warns=h.flags.filter(f=>HFLAGL[f]).map(f=>{const L=HFLAGL[f];return `<div class="warn"><b>${L[0]}</b>${esc(L[1])}${L[2]?` <a href="${L[2]}" target="_blank" rel="noopener">근거</a>`:''}${evq('글',h.ev['!'+f])}</div>`}).join('');
@@ -304,7 +312,7 @@ function homeDetail(h){const sv_=saved[h.id],k=ckey(h),mA=k&&MED[k],mR=k&&MED[k+
   return `<div class="dtop"><button class="iconbtn" id="dBack" aria-label="목록으로">${I.back}</button><span class="crumb">${RM[h.room]||'기타'} · 호주바다</span><button class="iconbtn" id="dClose" aria-label="상세 닫기">${I.x}</button></div>
   <div class="dhead">${priceHTML(h,1)}<div class="gc">글의 금액 칸: ${esc(h.price||'없음')}</div><h2 style="font-size:18px;margin-top:8px">${esc(h.title)}</h2><div class="gc">${esc(areaName(h))}${h.area&&h.areaKo?` (${esc(h.area)})`:''}${h.avail?` · 입주 ${esc(h.avail)}`:''} · ${agoTxt(ageOf(h))} 게시</div></div>
   <div class="acts">
-    <a class="act pri" href="${esc(h.url)}" target="_blank" rel="noopener"><i>${I.ext.replace(/"14"/g,'"18"')}</i>원문·연락</a>
+    <a class="act pri" href="${U(h.url)}" target="_blank" rel="noopener"><i>${I.ext.replace(/"14"/g,'"18"')}</i>원문·연락</a>
     <button class="act" id="dSave" aria-pressed="${!!sv_}"><i>${I.save}</i>${sv_?'저장됨':'저장'}</button>
     ${h.ll?`<a class="act" href="https://www.google.com/maps/dir/?api=1&origin=${h.ll[0]},${h.ll[1]}&destination=${CITY.lat},${CITY.lon}&travelmode=transit" target="_blank" rel="noopener"><i>${I.dir}</i>시티까지</a>`:`<span class="act dis"><i>${I.dir}</i>시티까지</span>`}
     <button class="act" id="dTpl"><i>${I.mail.replace(/"20"/g,'"18"')}</i>문의 문구</button>
@@ -326,7 +334,7 @@ function placeDetail(p){const js=jobsAt(p.id),hs=hire(p),st=openState(p),d=hav(H
     <a class="act pri" href="${dirTo({place:p.id})}" target="_blank" rel="noopener"><i>${I.dir}</i>길찾기</a>
     <button class="act" id="dSave" aria-pressed="${!!saved['p:'+p.id]}"><i>${I.save}</i>${saved['p:'+p.id]?'저장됨':'저장'}</button>
     ${p.tel?`<a class="act" href="tel:${p.tel.replace(/[^+\d]/g,'')}"><i>${I.phone}</i>전화</a>`:`<span class="act dis"><i>${I.phone}</i>전화</span>`}
-    ${p.web?`<a class="act" href="${esc(p.web)}" target="_blank" rel="noopener"><i>${I.web}</i>웹사이트</a>`:`<span class="act dis"><i>${I.web}</i>웹사이트</span>`}
+    ${p.web?`<a class="act" href="${U(p.web)}" target="_blank" rel="noopener"><i>${I.web}</i>웹사이트</a>`:`<span class="act dis"><i>${I.web}</i>웹사이트</span>`}
     <button class="act" id="dShare"><i>${I.share}</i>공유</button></div>
   <section class="sec"><h3>${I.brief} 채용 <span class="badge ${HS[hs][0]}">${HS[hs][1]}</span></h3>
     ${js.map(j=>`<button class="jlink" type="button" data-open="${esc(j.id)}"><b>${esc(j.title)}</b><span>${esc(j.pay||'')}${j.pay?' · ':''}${agoTxt(ageOf(j))} 게시 · ${esc(SRCN[j.src]||'')}</span></button>`).join('')}
@@ -338,7 +346,7 @@ function placeDetail(p){const js=jobsAt(p.id),hs=hire(p),st=openState(p),d=hav(H
     <div class="row">${I.pin}<div class="rv">${esc(p.addr)}<button class="mini" id="dCopy">복사</button><span class="sub">${esc(HOME.n)}에서 직선 ${kmTxt(d)} · <a href="${dirTo({place:p.id})}" target="_blank" rel="noopener" style="color:var(--info-text)">대중교통 경로</a></span></div></div>
     <div class="row">${I.clock}<div class="rv">${st?st.txt:esc(p.hn||'')}${p.h?weekHTML(p):''}<span class="sub">구글지도 영업시간 · 12/9 확인</span></div></div>
     ${p.tel?`<div class="row">${I.phone.replace('width="18" height="18"','width="20" height="20"')}<div class="rv"><a href="tel:${p.tel.replace(/[^+\d]/g,'')}">${esc(p.tel)}</a><span class="sub">가게 대표 번호</span></div></div>`:''}
-    ${p.web?`<div class="row">${I.web.replace('width="18" height="18"','width="20" height="20"')}<div class="rv"><a href="${esc(p.web)}" target="_blank" rel="noopener">${esc(p.web.replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,''))}</a></div></div>`:''}
+    ${p.web?`<div class="row">${I.web.replace('width="18" height="18"','width="20" height="20"')}<div class="rv"><a href="${U(p.web)}" target="_blank" rel="noopener">${esc(p.web.replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,''))}</a></div></div>`:''}
     ${p.mail?`<div class="row">${I.mail}<div class="rv"><a href="mailto:${esc(p.mail)}">${esc(p.mail)}</a><span class="sub">공식 가이드·웹사이트에 공개된 이메일</span></div></div>`:''}
     <div class="row">${I.g}<div class="rv"><a href="${gUrl(p)}" target="_blank" rel="noopener">구글지도에서 사진·리뷰 보기</a></div></div>
   </div>
@@ -436,7 +444,7 @@ function renderSrcLine(){const el=$('#srcline');if(!LOADED){el.innerHTML='';retu
 function homeSrc(h){const u=h.unit==='month'?'월 금액 × 12 ÷ 52':h.unit==='fortnight'?'2주 금액 ÷ 2':'주 금액 그대로';
   return `<section class="sec srcsec"><h3>${I.ext} 출처</h3><dl class="kv">
   <dt>게시판</dt><dd><a href="https://hojubada.com/housing" target="_blank" rel="noopener">호주바다 숙소</a> (멜번 한인 커뮤니티)</dd>
-  <dt>원문</dt><dd><a href="${esc(h.url)}" target="_blank" rel="noopener">${esc(h.url.replace(/^https?:\/\//,''))}</a></dd>
+  <dt>원문</dt><dd><a href="${U(h.url)}" target="_blank" rel="noopener">${esc(h.url.replace(/^https?:\/\//,''))}</a></dd>
   <dt>게시</dt><dd>${h.posted?esc(String(h.posted).slice(0,10)):'—'}${h.reposts?` · 같은 글 ${h.reposts}번 재게시`:''}</dd>
   <dt>수집</dt><dd>${srcAge(META.homes,'hojubada')||(META.homes?melFmt(META.homes.generatedAt):'—')} (멜버른 시간)</dd>
   <dt>금액</dt><dd>글의 금액 칸 "${esc(h.price||'없음')}" → ${h.pw?`주 $${h.pw} (${u})`:'환산 못 함'}</dd>

@@ -2,10 +2,12 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ZSJQzulwQynNn0mdRL7ts2kOqgffuEC5Nm6bOUF0PbY=' https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/; worker-src 'self' blob: https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; frame-src https://www.google.com https://maps.google.com; connect-src 'self' https://hyuck9859-web.github.io https://cdn.jsdelivr.net https://*.supabase.co; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>멜버른 워홀 잡·집 지도</title>
 <meta name="description" content="한인 워킹홀리데이 메이커를 위한 멜버른 구인 공고·쉐어 숙소 지도. 호주바다·Employment Hero·Crown 공고와 호주바다 숙소 글을 매일 자동으로 모아 출처와 근거 문장과 함께 보여 주고, 이력서를 올리면 맞는 공고를 골라 줍니다.">
 <meta name="claude:search" content="멜버른 워홀 잡·집 지도. 구인 공고와 쉐어 숙소를 지도에서 보고, 이력서 맞춤 점수, 시급·세금 계산기, 임대 규칙, 지원 문구 템플릿을 제공.">
+<meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#ffffff">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
@@ -17,6 +19,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
+<meta name="referrer" content="strict-origin-when-cross-origin">
 /* Design tokens: Astryx neutral theme — @astryxdesign/theme-neutral@0.7.21, @astryxdesign/core@0.7.21
    (MIT, Copyright (c) Meta Platforms, Inc. and affiliates). Map interaction modelled on Google Maps. See DESIGN.md. */
 :root{color-scheme:light;
@@ -526,6 +529,19 @@ body{height:100vh;height:100dvh}
 .instcard[hidden]{display:none}
 @media (max-width:820px){.inst{left:12px;right:12px;width:auto;bottom:calc(70px + env(safe-area-inset-bottom))}}
 @media (max-width:560px){.instcard{flex-wrap:wrap}.instcard .btn{margin-left:52px}}
+/* account and backup card on the resume page */
+.acct{padding:14px 16px;display:flex;flex-direction:column;gap:12px;margin-bottom:4px}
+.acct .arow{display:flex;gap:10px;align-items:flex-start}
+.acct .arow>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.acct .arow b{font-size:14px;overflow-wrap:anywhere}
+.acct .arow span{font-size:13px;color:var(--text-2);line-height:1.45}
+.acct .adot{width:9px;height:9px;border-radius:50%;margin-top:6px;flex:none;background:var(--text-3)}
+.acct .adot.ok{background:var(--ok)}
+.acct .aacts,.acct .aform,.acct .abk{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.acct .aform input{flex:1;min-width:180px;height:34px;border:1px solid var(--border-2);border-radius:8px;padding:0 10px;font-size:16px;background:var(--surface);color:var(--text)}
+.acct .abk{border-top:1px solid var(--border);padding-top:12px}
+.acct .abk small{flex-basis:100%;font-size:12px;color:var(--text-3)}
+.acct label.btn{cursor:pointer}
 </style>
 </head>
 <body>
@@ -593,7 +609,8 @@ body{height:100vh;height:100dvh}
     <p class="lead">이력서에서 찾은 경험과 원하는 직종으로 아래 다섯 분야를 맞는 순서대로 보여줍니다. 숫자는 지금 수집된 공고 중 그 직무 이름이 제목에 들어간 공고 수입니다.</p>
     <div id="roleRec"></div>
     <h3 class="h">지원·집 구하기 진행 상황</h3>
-    <p class="lead">저장한 공고와 매물입니다. 상세 화면에서 상태를 바꾸면 여기 모입니다. 이 브라우저에만 저장됩니다.</p>
+    <p class="lead">저장한 공고와 매물입니다. 상세 화면에서 상태를 바꾸면 여기 모입니다. 로그인하면 휴대폰·컴퓨터에서 같은 기록을 봐요.</p>
+    <section class="card acct" id="acct" aria-label="계정과 백업"></section>
     <div id="tracker"></div>
   </div>
 </main>
@@ -718,6 +735,11 @@ const CAN=!/claude|anthropic/i.test(location.hostname);
 const rep=(s,n)=>Array(n).fill(s).join('|');
 const CATS={kr:{n:'한식당·주점',c:'#c9303a'},cf:{n:'카페',c:'#7b4a26'},ev:{n:'이벤트·리조트',c:'#0074e2'},sh:{n:'리테일·뷰티',c:'#df843f'},cu:{n:'갤러리·문화',c:'#a24bbf'}};
 const DAYS=['월','화','수','목','금','토','일'];
+/* ---------- login / sync settings ----------
+   Fill in after creating the Supabase project (see docs/LOGIN_SETUP.md). The anon key is meant to be public:
+   row level security in supabase/setup.sql lets each signed-in person read and write only their own row.
+   signup:false = only emails the owner adds in the Supabase dashboard can sign in. */
+const SB={url:'',key:'',signup:false};
 /* 가게 35곳: 2026-12-09 구글지도 대조. g:[평점,리뷰수] h:영업시간 월|화|…|일 ('x'=휴무) */
 const P=[
 {id:'onbeauty',cat:'sh',name:'ON:BEAUTY Melbourne',sub:'K-뷰티 살롱',gcat:'뷰티 살롱',lat:-37.8140249,lon:144.9605605,g:[4.9,705],addr:'Suite 3, Level 1/190 Queen St, Melbourne 3000',tel:'+61 421 304 615',web:'https://onbeautymelbourne.as.me/',h:'1000-1900|1000-1900|1000-1900|1000-2000|1000-2000|1000-1700|x',gq:'ON:BEAUTY Melbourne 190 Queen St',chk:'공고 업체명 "온뷰티"(작성자 OnBeautymelbourne) = 구글지도 ON:BEAUTY Melbourne'},
@@ -787,7 +809,7 @@ const BJB=c=>`https://www.backpackerjobboard.com.au/jobs/${c}/melbourne/`;
 const FBG=q=>'https://www.facebook.com/search/groups/?q='+encodeURIComponent(q);
 /* 12/10 확인: 링크가 열리는지, 멜버른 공고가 있는지, 자동 수집을 허용하는지 */
 const BOARDG=[
-['호주바다','멜번 한인 커뮤니티 · 이용약관 때문에 12/10부터 새 글은 자동으로 모으지 않아요. 새 글은 여기서 직접 보세요',[
+['호주바다','멜번 한인 커뮤니티 · 이용약관 때문에 12/11부터 새 글은 자동으로 모으지 않아요. 새 글은 여기서 직접 보세요',[
  ['https://hojubada.com/jobs','호주바다 · 구인','한국어 공고 · 한인 잡'],
  ['https://hojubada.com/housing','호주바다 · 숙소','쉐어·렌트·테이크오버 · 부동산 탭의 출처'],
 ]],
@@ -849,8 +871,8 @@ const FW_SLIP='https://www.fairwork.gov.au/pay-and-wages/paying-wages/pay-slips'
 const CAV='https://www.consumer.vic.gov.au/housing/renting/';
 const ATO_WHM='https://www.ato.gov.au/individuals-and-families/coming-to-australia-or-going-overseas/coming-to-australia/working-holiday-makers';
 const SRC=[
-['https://hojubada.com/sitemap.xml','호주바다 사이트맵 → 구인·숙소 글 (12/10까지)'],
-['https://hojubada.com/terms','호주바다 이용약관: 회사가 허용하지 않은 크롤러·스크립트로 서비스 정보를 수집·배포하는 행위 금지 → 12/10부터 자동 수집 멈춤'],
+['https://hojubada.com/sitemap.xml','호주바다 사이트맵 → 구인·숙소 글 (12/11까지)'],
+['https://hojubada.com/terms','호주바다 이용약관: 회사가 허용하지 않은 크롤러·스크립트로 서비스 정보를 수집·배포하는 행위 금지 → 12/11부터 자동 수집 멈춤'],
 ['https://employmenthero.com/jobs/melbourne-vic/','Employment Hero 멜버른 공고 목록 (매일)'],
 ['https://crownresorts.wd3.myworkdayjobs.com/crown_careers','Crown 채용 Workday (매일)'],
 ['https://careers.artscentremelbourne.com.au/sitemap.xml','Arts Centre Melbourne 채용 사이트맵 → 공고 (매일, robots.txt 5초 간격)'],
@@ -916,7 +938,7 @@ const ROLES=[
  awards:[['MA000080','Amusement Award','전시·컨벤션 시설, 박람회 부스 설치, 안내·입장·호스트 직무 포함'],['MA000081','Live Performance Award','공연·페스티벌 제작과 공연장']]},
 {k:'hosp',n:'호스피탈리티·관광',d:'카페·레스토랑·바·호텔·케이터링에서 주문·서빙·음료·안내를 맡거나, 시티 투어나 클래스를 진행하는 일입니다.',sk:['hall','barista','rsa','hotel','kitchen'],cats:['cafe','hall','hotel'],
  subs:[['All-Rounder','카페·레스토랑 올라운더',/all[- ]?rounder|올라운더/i],
-  ['Front of House','홀·프런트',/front of house|\bFOH\b|(?<!워)홀(?!리)|서빙/i],
+  ['Front of House','홀·프런트',/front of house|\bFOH\b|(?:^|[^워])홀(?!리)|서빙/i],
   ['F&B Attendant','식음료 어텐던트',/food (?:and|&) beverage|\bF&B\b|foyer bar|attendant[,\s-]*(?:hospitality|bar)|catering assistant/i],
   ['Host / Hostess','레스토랑 호스트',/\bhost(?:ess)?\b|maitre d/i],
   ['Barista','바리스타',/barista|바리스타/i],
@@ -1043,12 +1065,20 @@ const JSTAT=['관심','지원함','면접','합격','보류'],HSTAT=['관심','�
 const CITY={lat:-37.8136,lon:144.9631,n:'시티'};
 
 /* ---------- state ---------- */
+const RX=(s,f,fb)=>{try{return new RegExp(s,f)}catch(e){return new RegExp(fb,f)}};   /* lookbehind needs iOS 16.4+: as a literal it would stop the whole page on older iPhones */
+/* links that come from collected or synced data: only http(s), so a stored 'javascript:' link can never run */
+const U=u=>/^(?:https?:\/\/|#)/i.test(u||'')?esc(u):'#';
 const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const byId=Object.fromEntries(P.map(p=>[p.id,p]));
 const PURL=Object.fromEntries(J.filter(j=>j.place).map(j=>[j.url,j.place]));
 let saved=LS.get('mwh.saved',null);
 if(!saved){saved={};const old=LS.get('mwhjobs.v2',null)||LS.get('mwhjobs.v1',{})||{};for(const id in old){const p=byId[id];if(p)saved['p:'+id]={s:old[id],t:'',title:p.name,sub:p.addr,kind:'place',link:'#jobs/p:'+id}}LS.set('mwh.saved',saved)}
-const putSaved=()=>LS.set('mwh.saved',saved);
+/* every change gets a time (u) and every removal a tombstone (DEL), so two devices can be merged item by item */
+let DEL=LS.get('mwh.del',{});
+const sig=v=>{const{u,...r}=v;return JSON.stringify(r)},sigs=()=>Object.fromEntries(Object.entries(saved).map(([k,v])=>[k,sig(v)]));
+let LASTS=sigs();
+const putSaved=()=>{const now=Date.now();for(const[k,v]of Object.entries(saved))if(LASTS[k]!==sig(v)){v.u=now;delete DEL[k]}
+  for(const k in LASTS)if(!saved[k])DEL[k]=now;LASTS=sigs();LS.set('mwh.saved',saved);LS.set('mwh.del',DEL);onLocalChange()};
 let PROF=LS.get('mwh.profile',null);
 const putProf=()=>LS.set('mwh.profile',PROF);
 let CHECK=LS.get('mwh.check',{});
@@ -1107,7 +1137,7 @@ const SK={
  kitchen:['주방 경험',/kitchen|키친|주방|\bchef\b|셰프|\bcook\b|조리|요리사|\bprep\b|dishwash|설거지/i],
  retail:['리테일·캐셔',/retail|리테일|cashier|캐셔|sales assistant|판매|매장|\bstore\b|shop assistant|merchandis|편의점|마트/i],
  cs:['고객 응대',/customer service|고객\s*(?:응대|서비스|관리)|guest|게스트|front desk|call ?cent|콜센터|고객\s*안내/i],
- office:['사무·리셉션',/\badmin|reception|리셉션|사무|\boffice\b|data entry|excel|엑셀|(?<!event |events |festival |exhibition |행사 |이벤트 )(?:coordinator|코디네이터)|회계|accounting/i],
+ office:['사무·리셉션',RX('\\badmin|reception|리셉션|사무|\\boffice\\b|data entry|excel|엑셀|(?<!event |events |festival |exhibition |행사 |이벤트 )(?:coordinator|코디네이터)|회계|accounting','i','\\badmin|reception|리셉션|사무|\\boffice\\b|data entry|excel|엑셀|(?:coordinator|코디네이터)|회계|accounting')],
  hotel:['호텔·숙박',/hotel|호텔|resort|리조트|housekeep|하우스키핑|concierge|숙박/i],
  cleaning:['청소',/clean|청소|housekeep|하우스키핑|janitor/i],
  events:['이벤트·행사',/\bevent|이벤트|행사|festival|페스티벌|exhibition|전시|pop-?up|팝업|공연|stadium|venue|컨벤션/i],
@@ -1302,7 +1332,7 @@ function jobDetail(j){const c=JC[j.cat]||JC.other,s=j._s,sv_=saved[j.id],p=j.pla
   <div class="dhead"><h2>${esc(j.title)}</h2><div class="gc">${esc(j.org||'업체명 미기재')} · ${esc(areaName(j))}</div>
     <div class="tags">${j.type?`<span class="badge n">${esc(j.type)}</span>`:''}${j.level?`<span class="badge n">${esc(j.level)}</span>`:''}<span class="badge s">${agoTxt(ageOf(j))} 게시</span>${j.lang==='en'?'<span class="badge s">영어 공고</span>':''}</div></div>
   <div class="acts">
-    <a class="act pri" href="${esc(j.url)}" target="_blank" rel="noopener"><i>${I.ext.replace(/"14"/g,'"18"')}</i>원문·지원</a>
+    <a class="act pri" href="${U(j.url)}" target="_blank" rel="noopener"><i>${I.ext.replace(/"14"/g,'"18"')}</i>원문·지원</a>
     <button class="act" id="dSave" aria-pressed="${!!sv_}"><i>${I.save}</i>${sv_?'저장됨':'저장'}</button>
     ${j.ll?`<a class="act" href="${dirTo(j)}" target="_blank" rel="noopener"><i>${I.dir}</i>경로</a>`:`<span class="act dis"><i>${I.dir}</i>경로</span>`}
     <button class="act" id="dTpl"><i>${I.mail.replace(/"20"/g,'"18"')}</i>지원 문구</button>
@@ -1316,7 +1346,7 @@ function jobDetail(j){const c=JC[j.cat]||JC.other,s=j._s,sv_=saved[j.id],p=j.pla
   </section>
   ${p?`<section class="sec"><h3>${I.pin} 구글지도로 대조한 가게</h3><div class="mini-place"><div><b>${esc(p.name)}</b><span>${p.g?`★ ${p.g[0]} (${p.g[1].toLocaleString('en-US')}) · `:''}${esc(p.addr)}</span></div><button class="btn sm" type="button" data-open="p:${p.id}">가게 정보</button></div></section>`:''}
   ${segHTML(j.id,JSTAT)}
-  <div class="foot">출처 <a href="${esc(j.url)}" target="_blank" rel="noopener">${esc(SRCN[j.src]||'')} 원문</a> · 게시 ${j.posted?esc(j.posted.slice(0,10)):'—'}${j.until?` · 게시 기간 ~${esc(j.until.slice(0,10))}`:''}${j.reposts?` · 같은 글을 ${j.reposts}번 더 올려 가장 최근 글만 보여 줍니다`:''} · 수집 ${META.jobs?melFmt(META.jobs.generatedAt):'2026.12.9'} · 연락처는 원문에서 확인하세요</div>`}
+  <div class="foot">출처 <a href="${U(j.url)}" target="_blank" rel="noopener">${esc(SRCN[j.src]||'')} 원문</a> · 게시 ${j.posted?esc(j.posted.slice(0,10)):'—'}${j.until?` · 게시 기간 ~${esc(j.until.slice(0,10))}`:''}${j.reposts?` · 같은 글을 ${j.reposts}번 더 올려 가장 최근 글만 보여 줍니다`:''} · 수집 ${META.jobs?melFmt(META.jobs.generatedAt):'2026.12.9'} · 연락처는 원문에서 확인하세요</div>`}
 function homeDetail(h){const sv_=saved[h.id],k=ckey(h),mA=k&&MED[k],mR=k&&MED[k+'|'+h.room];
   const evs=[['room',RM[h.room]],...h.tags.map(t=>[t,HTAGL[t]])].filter(x=>x[1]&&h.ev[x[0]]).map(([t,l])=>`<li><span class="badge ${t==='bills'?'g':'n'}">${l}</span><q>${esc(h.ev[t])}</q></li>`).join('');
   const warns=h.flags.filter(f=>HFLAGL[f]).map(f=>{const L=HFLAGL[f];return `<div class="warn"><b>${L[0]}</b>${esc(L[1])}${L[2]?` <a href="${L[2]}" target="_blank" rel="noopener">근거</a>`:''}${evq('글',h.ev['!'+f])}</div>`}).join('');
@@ -1325,7 +1355,7 @@ function homeDetail(h){const sv_=saved[h.id],k=ckey(h),mA=k&&MED[k],mR=k&&MED[k+
   return `<div class="dtop"><button class="iconbtn" id="dBack" aria-label="목록으로">${I.back}</button><span class="crumb">${RM[h.room]||'기타'} · 호주바다</span><button class="iconbtn" id="dClose" aria-label="상세 닫기">${I.x}</button></div>
   <div class="dhead">${priceHTML(h,1)}<div class="gc">글의 금액 칸: ${esc(h.price||'없음')}</div><h2 style="font-size:18px;margin-top:8px">${esc(h.title)}</h2><div class="gc">${esc(areaName(h))}${h.area&&h.areaKo?` (${esc(h.area)})`:''}${h.avail?` · 입주 ${esc(h.avail)}`:''} · ${agoTxt(ageOf(h))} 게시</div></div>
   <div class="acts">
-    <a class="act pri" href="${esc(h.url)}" target="_blank" rel="noopener"><i>${I.ext.replace(/"14"/g,'"18"')}</i>원문·연락</a>
+    <a class="act pri" href="${U(h.url)}" target="_blank" rel="noopener"><i>${I.ext.replace(/"14"/g,'"18"')}</i>원문·연락</a>
     <button class="act" id="dSave" aria-pressed="${!!sv_}"><i>${I.save}</i>${sv_?'저장됨':'저장'}</button>
     ${h.ll?`<a class="act" href="https://www.google.com/maps/dir/?api=1&origin=${h.ll[0]},${h.ll[1]}&destination=${CITY.lat},${CITY.lon}&travelmode=transit" target="_blank" rel="noopener"><i>${I.dir}</i>시티까지</a>`:`<span class="act dis"><i>${I.dir}</i>시티까지</span>`}
     <button class="act" id="dTpl"><i>${I.mail.replace(/"20"/g,'"18"')}</i>문의 문구</button>
@@ -1347,7 +1377,7 @@ function placeDetail(p){const js=jobsAt(p.id),hs=hire(p),st=openState(p),d=hav(H
     <a class="act pri" href="${dirTo({place:p.id})}" target="_blank" rel="noopener"><i>${I.dir}</i>길찾기</a>
     <button class="act" id="dSave" aria-pressed="${!!saved['p:'+p.id]}"><i>${I.save}</i>${saved['p:'+p.id]?'저장됨':'저장'}</button>
     ${p.tel?`<a class="act" href="tel:${p.tel.replace(/[^+\d]/g,'')}"><i>${I.phone}</i>전화</a>`:`<span class="act dis"><i>${I.phone}</i>전화</span>`}
-    ${p.web?`<a class="act" href="${esc(p.web)}" target="_blank" rel="noopener"><i>${I.web}</i>웹사이트</a>`:`<span class="act dis"><i>${I.web}</i>웹사이트</span>`}
+    ${p.web?`<a class="act" href="${U(p.web)}" target="_blank" rel="noopener"><i>${I.web}</i>웹사이트</a>`:`<span class="act dis"><i>${I.web}</i>웹사이트</span>`}
     <button class="act" id="dShare"><i>${I.share}</i>공유</button></div>
   <section class="sec"><h3>${I.brief} 채용 <span class="badge ${HS[hs][0]}">${HS[hs][1]}</span></h3>
     ${js.map(j=>`<button class="jlink" type="button" data-open="${esc(j.id)}"><b>${esc(j.title)}</b><span>${esc(j.pay||'')}${j.pay?' · ':''}${agoTxt(ageOf(j))} 게시 · ${esc(SRCN[j.src]||'')}</span></button>`).join('')}
@@ -1359,7 +1389,7 @@ function placeDetail(p){const js=jobsAt(p.id),hs=hire(p),st=openState(p),d=hav(H
     <div class="row">${I.pin}<div class="rv">${esc(p.addr)}<button class="mini" id="dCopy">복사</button><span class="sub">${esc(HOME.n)}에서 직선 ${kmTxt(d)} · <a href="${dirTo({place:p.id})}" target="_blank" rel="noopener" style="color:var(--info-text)">대중교통 경로</a></span></div></div>
     <div class="row">${I.clock}<div class="rv">${st?st.txt:esc(p.hn||'')}${p.h?weekHTML(p):''}<span class="sub">구글지도 영업시간 · 12/9 확인</span></div></div>
     ${p.tel?`<div class="row">${I.phone.replace('width="18" height="18"','width="20" height="20"')}<div class="rv"><a href="tel:${p.tel.replace(/[^+\d]/g,'')}">${esc(p.tel)}</a><span class="sub">가게 대표 번호</span></div></div>`:''}
-    ${p.web?`<div class="row">${I.web.replace('width="18" height="18"','width="20" height="20"')}<div class="rv"><a href="${esc(p.web)}" target="_blank" rel="noopener">${esc(p.web.replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,''))}</a></div></div>`:''}
+    ${p.web?`<div class="row">${I.web.replace('width="18" height="18"','width="20" height="20"')}<div class="rv"><a href="${U(p.web)}" target="_blank" rel="noopener">${esc(p.web.replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,''))}</a></div></div>`:''}
     ${p.mail?`<div class="row">${I.mail}<div class="rv"><a href="mailto:${esc(p.mail)}">${esc(p.mail)}</a><span class="sub">공식 가이드·웹사이트에 공개된 이메일</span></div></div>`:''}
     <div class="row">${I.g}<div class="rv"><a href="${gUrl(p)}" target="_blank" rel="noopener">구글지도에서 사진·리뷰 보기</a></div></div>
   </div>
@@ -1457,7 +1487,7 @@ function renderSrcLine(){const el=$('#srcline');if(!LOADED){el.innerHTML='';retu
 function homeSrc(h){const u=h.unit==='month'?'월 금액 × 12 ÷ 52':h.unit==='fortnight'?'2주 금액 ÷ 2':'주 금액 그대로';
   return `<section class="sec srcsec"><h3>${I.ext} 출처</h3><dl class="kv">
   <dt>게시판</dt><dd><a href="https://hojubada.com/housing" target="_blank" rel="noopener">호주바다 숙소</a> (멜번 한인 커뮤니티)</dd>
-  <dt>원문</dt><dd><a href="${esc(h.url)}" target="_blank" rel="noopener">${esc(h.url.replace(/^https?:\/\//,''))}</a></dd>
+  <dt>원문</dt><dd><a href="${U(h.url)}" target="_blank" rel="noopener">${esc(h.url.replace(/^https?:\/\//,''))}</a></dd>
   <dt>게시</dt><dd>${h.posted?esc(String(h.posted).slice(0,10)):'—'}${h.reposts?` · 같은 글 ${h.reposts}번 재게시`:''}</dd>
   <dt>수집</dt><dd>${srcAge(META.homes,'hojubada')||(META.homes?melFmt(META.homes.generatedAt):'—')} (멜버른 시간)</dd>
   <dt>금액</dt><dd>글의 금액 칸 "${esc(h.price||'없음')}" → ${h.pw?`주 $${h.pw} (${u})`:'환산 못 함'}</dd>
@@ -1665,7 +1695,7 @@ function renderTracker(){const items=Object.entries(saved);
   $('#tracker').innerHTML=[['job','공고',JSTAT],['place','가게',JSTAT],['home','집',HSTAT]].map(([k,l,st])=>{const xs=items.filter(([,v])=>v.kind===k);if(!xs.length)return'';
     const cnt=st.map(s=>[s,xs.filter(([,v])=>v.s===s).length]).filter(x=>x[1]).map(([s,n])=>`${s} ${n}`).join(' · ');
     return `<div class="card" style="margin-top:12px"><div style="padding:14px 18px 6px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${l} ${xs.length}</b><span style="font-size:13px;color:var(--text-2)">${cnt}</span></div><ul class="trk">${xs.map(([id,v])=>{const live=id.startsWith('p:')||IDX.has(id);
-      return `<li><div><a href="${esc(live?v.link:v.url||v.link)}"${live?'':' target="_blank" rel="noopener"'}>${esc(v.title)}</a><small>${esc(v.sub||'')}${v.t?' · '+esc(v.t):''}${live||!LOADED?'':' · 목록에서 내려감 (원문 링크)'}</small></div><div style="display:flex;gap:4px;align-items:center"><select data-id="${esc(id)}" aria-label="진행 상태">${st.map(s=>`<option${v.s===s?' selected':''}>${s}</option>`).join('')}</select><button class="iconbtn" type="button" data-del="${esc(id)}" aria-label="목록에서 지우기">${I.x}</button></div></li>`}).join('')}</ul></div>`}).join('')}
+      return `<li><div><a href="${U(live?v.link:v.url||v.link)}"${live?'':' target="_blank" rel="noopener"'}>${esc(v.title)}</a><small>${esc(v.sub||'')}${v.t?' · '+esc(v.t):''}${live||!LOADED?'':' · 목록에서 내려감 (원문 링크)'}</small></div><div style="display:flex;gap:4px;align-items:center"><select data-id="${esc(id)}" aria-label="진행 상태">${st.map(s=>`<option${v.s===s?' selected':''}>${s}</option>`).join('')}</select><button class="iconbtn" type="button" data-del="${esc(id)}" aria-label="목록에서 지우기">${I.x}</button></div></li>`}).join('')}</ul></div>`}).join('')}
 $('#tracker').addEventListener('change',e=>{const id=e.target.dataset.id;if(id&&saved[id]){saved[id].s=e.target.value;saved[id].t=new Date().toLocaleDateString('ko-KR');putSaved();renderTracker()}});
 $('#tracker').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(b){delete saved[b.dataset.del];putSaved();renderTracker();toast('지웠습니다')}});
 
@@ -1684,7 +1714,7 @@ function renderGuide(){
   $('#week1').innerHTML=WEEK1.map(([k,t,d,u,l])=>`<li><label><input type="checkbox" data-ck="${k}" ${CHECK[k]?'checked':''}><span>${t}<small>${esc(d)}${u?` <a href="${u}"${u.startsWith('#')?'':' target="_blank" rel="noopener"'}>${l}</a>`:''}</small></span></label></li>`).join('');
   $('#tpls').innerHTML=Object.entries(TPL).map(([k,[t,d,body]])=>`<div class="tpl card"><h4>${t}</h4><p>${d}</p><pre>${esc(body)}</pre><button class="btn sm" type="button" data-tpl="${k}">복사</button></div>`).join('');
   calc()}
-$('#week1').addEventListener('change',e=>{const k=e.target.dataset.ck;if(k){CHECK[k]=e.target.checked;LS.set('mwh.check',CHECK)}});
+$('#week1').addEventListener('change',e=>{const k=e.target.dataset.ck;if(k){CHECK[k]=e.target.checked;LS.set('mwh.check',CHECK);LS.set('mwh.checkU',Date.now());onLocalChange()}});
 $('#tpls').addEventListener('click',e=>{const b=e.target.closest('[data-tpl]');if(b)copy(TPL[b.dataset.tpl][2],'복사했습니다 — [ ] 부분을 채워 쓰세요')});
 function calc(){const r=+$('#cRate').value||0,cas=$('#cType').value==='casual',h=+$('#cHrs').value||0,reg=$('#cReg').value==='1';
   const min=cas?33.05:26.44,g=r*h,yr=g*52,tax=reg?(yr<=45000?g*.15:null):g*.30,ok=r>=min;
@@ -1714,7 +1744,7 @@ $('#kseg').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(
 /* ---------- role finder ---------- */
 /* lowest hourly figure written in the pay field; annual, daily, per-job and percentage figures are skipped */
 function hourly(p){if(!p||/연봉|year|annual|p\.?a\.?\b|,\d{3}|\dk\b|건당|일당|per day|daily|주급|월급|weekly|\/\s*(?:주|일|week|day)/i.test(p))return null;
-  const xs=[...p.matchAll(/(?<![\d.])\$?\s?(\d{2}(?:\.\d{1,2})?)(?![\d%]|\.[xX])/g)].map(m=>+m[1]).filter(v=>v>=20&&v<=90);return xs.length?Math.min(...xs):null}
+  const xs=[...p.matchAll(/(?:^|[^\d.])\$?\s?(\d{2}(?:\.\d{1,2})?)(?![\d%]|\.[xX])/g)].map(m=>+m[1]).filter(v=>v>=20&&v<=90);return xs.length?Math.min(...xs):null}
 function roleJobs(k){return JOBS.filter(j=>roleHit(j,k)).sort((a,b)=>b.when-a.when)}
 function payLine(js){const v=js.map(j=>hourly(j.pay)).filter(x=>x!=null).sort((a,b)=>a-b);if(v.length<3)return'';const low=v.filter(x=>x<26.44).length;
   return `<div class="paybox">공고 ${v.length}건의 시작 시급(범위면 낮은 쪽): 최저 <b>$${v[0].toFixed(2)}</b> · 중앙값 <b>$${median(v).toFixed(2)}</b> · 최고 <b>$${v[v.length-1].toFixed(2)}</b> <span style="color:var(--text-3)">(캐주얼·파트타임 구분 없이 공고에 적힌 숫자 그대로)</span>${low?`<br><span style="color:var(--t-yellow)">${low}건은 <a href="${FW_MIN}" target="_blank" rel="noopener">국가 최저시급 $26.44</a>보다 낮게 적혀 있어요. 21세 미만이 아니면 확인이 필요해요.</span>`:''}</div>`}
@@ -1781,6 +1811,91 @@ function showInst(force){const el=$('#inst');if(!PWA_OK||STANDALONE||(!force&&LS
 $('#instOpen').onclick=()=>{if(STANDALONE){toast('이미 앱으로 열려 있어요');return}if(!PWA_OK){window.open('https://hyuck9859-web.github.io/melbourne-whm-job-map/#guide','_blank','noopener');return}showInst(true)};
 if(STANDALONE)$('.instcard').hidden=true;
 setTimeout(()=>showInst(),3000);
+/* ---------- account: sign in with an emailed code, sync the tracker and checklist, backup file ----------
+   Synced: saved jobs/places/homes with their status (saved, DEL), the first-week checklist (CHECK).
+   Not synced: the resume profile. It stays on this device, as the resume page promises. */
+/* var, not const/let: putSaved() may call onLocalChange() while the page is still starting, before this file has run */
+var SB_ON=!!(SB.url&&SB.key);
+var SESS=LS.get('mwh.sb',null),SYNC={busy:false,at:LS.get('mwh.syncAt',0),err:'',step:'email',email:''};
+const localState=()=>({app:'mwh',v:1,saved,del:DEL,check:CHECK,checkU:LS.get('mwh.checkU',0)});
+
+/* only the fields the tracker shows, as plain strings/numbers: data from a file or the server is never trusted as markup */
+function cleanItem(v){if(!v||typeof v!=='object'||typeof v.title!=='string')return null;const o={};
+  for(const k of ['title','sub','kind','url','link','s','t'])if(typeof v[k]==='string')o[k]=v[k].slice(0,400);
+  if(!['job','place','home'].includes(o.kind))return null;o.u=+v.u||0;return o}
+
+/* item by item: the newer change wins, and a removal newer than the item removes it everywhere */
+function mergeState(r){if(!r||typeof r!=='object')return 0;let n=0;const rs=r.saved&&typeof r.saved==='object'?r.saved:{},rd=r.del&&typeof r.del==='object'?r.del:{};
+  for(const id of new Set([...Object.keys(saved),...Object.keys(rs),...Object.keys(DEL),...Object.keys(rd)])){
+    const L=saved[id],R=cleanItem(rs[id]),del=Math.max(+DEL[id]||0,+rd[id]||0);
+    const win=R&&(!L||R.u>(L.u||0))?R:L||null,wu=win?(win.u||0):-1;
+    if(del&&del>wu){if(L){delete saved[id];n++}DEL[id]=del}
+    else{if(win&&win!==L){saved[id]=win;n++}if(del)DEL[id]=del}}
+  const old=Date.now()-120*864e5;for(const k in DEL)if(DEL[k]<old)delete DEL[k];   // tombstones older than 4 months
+  if((+r.checkU||0)>LS.get('mwh.checkU',0)&&r.check&&typeof r.check==='object'){CHECK=Object.fromEntries(Object.entries(r.check).filter(([k,v])=>typeof v==='boolean'));LS.set('mwh.check',CHECK);LS.set('mwh.checkU',+r.checkU);n++}
+  LASTS=sigs();LS.set('mwh.saved',saved);LS.set('mwh.del',DEL);
+  if(n){renderTracker();renderSum();renderGuide()}
+  return n}
+
+/* ---- Supabase REST (no library): auth with an emailed 6-digit code, one row per person in user_state ---- */
+async function sbFetch(path,opt={},retry=true){
+  if(SESS&&Date.now()>SESS.exp-60e3)await sbRefresh();
+  const r=await fetch(SB.url+path,{method:opt.method||'GET',body:opt.body,headers:{apikey:SB.key,'Content-Type':'application/json',...(SESS?{Authorization:'Bearer '+SESS.at}:{}),...(opt.headers||{})}});
+  if(r.status===401&&SESS&&retry){await sbRefresh();return sbFetch(path,opt,false)}
+  const j=r.status===204?null:await r.json().catch(()=>null);
+  if(!r.ok)throw new Error((j&&(j.msg||j.message||j.error_description||j.error))||('HTTP '+r.status));
+  return j}
+function sbKeep(j){if(!j||!j.access_token)throw new Error('로그인 응답이 올바르지 않아요');
+  SESS={at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1e3,email:(j.user&&j.user.email)||SESS&&SESS.email||'',uid:(j.user&&j.user.id)||SESS&&SESS.uid||''};LS.set('mwh.sb',SESS)}
+async function sbRefresh(){const rt=SESS&&SESS.rt;if(!rt)return;
+  const r=await fetch(SB.url+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:SB.key,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:rt})});
+  if(r.ok)sbKeep(await r.json());else if(r.status===400||r.status===401){SESS=null;LS.set('mwh.sb',null);renderAcct()}}
+
+async function syncNow(manual){if(!SB_ON||!SESS||SYNC.busy)return;SYNC.busy=true;SYNC.err='';renderAcct();
+  try{const rows=await sbFetch('/rest/v1/user_state?select=data&user_id=eq.'+encodeURIComponent(SESS.uid));
+    const n=mergeState(rows&&rows[0]&&rows[0].data);
+    await sbFetch('/rest/v1/user_state?on_conflict=user_id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:SESS.uid,data:localState(),updated_at:new Date().toISOString()})});
+    SYNC.at=Date.now();LS.set('mwh.syncAt',SYNC.at);if(manual)toast(n?`다른 기기의 변경 ${n}건을 합쳤어요`:'동기화했어요')}
+  catch(e){SYNC.err=String(e.message||e);if(manual)toast('동기화 실패: '+SYNC.err)}
+  finally{SYNC.busy=false;renderAcct()}}
+var syncT=0;
+function onLocalChange(){if(SB_ON&&SESS){clearTimeout(syncT);syncT=setTimeout(()=>syncNow(),1500)}}
+
+/* ---- the account card on the resume page ---- */
+const agoMin=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'방금':m<60?m+'분 전':m<1440?Math.round(m/60)+'시간 전':Math.round(m/1440)+'일 전'};
+function renderAcct(){const el=$('#acct');if(!el)return;let h='';
+  if(SB_ON&&SESS)h=`<div class="arow"><span class="adot ok"></span><div><b>${esc(SESS.email)}</b><span>${SYNC.busy?'동기화 중…':SYNC.err?'동기화 실패 — '+esc(SYNC.err):SYNC.at?'마지막 동기화 '+agoMin(SYNC.at):'아직 동기화 전'} · 지원 현황·체크리스트가 로그인한 기기끼리 맞춰져요</span></div></div>
+    <div class="aacts"><button class="btn sm pri" type="button" data-a="sync"${SYNC.busy?' disabled':''}>지금 동기화</button><button class="btn sm" type="button" data-a="out">로그아웃</button><button class="btn sm" type="button" data-a="wipe">계정과 서버 기록 삭제</button></div>`;
+  else if(SB_ON)h=SYNC.step==='code'?`<div class="arow"><div><b>${esc(SYNC.email)}로 보낸 6자리 코드를 넣으세요</b><span>메일이 안 보이면 스팸함을 확인하세요. 코드는 한 시간 안에 써야 해요.</span></div></div>
+    <form class="aform" data-a="verify"><input id="aCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,8}" maxlength="8" placeholder="123456" aria-label="인증 코드" required><button class="btn sm pri" type="submit"${SYNC.busy?' disabled':''}>로그인</button><button class="btn sm" type="button" data-a="back">이메일 다시 입력</button></form>`
+    :`<div class="arow"><div><b>로그인하고 기기끼리 맞추기</b><span>휴대폰과 컴퓨터에서 같은 지원 현황을 봐요. 비밀번호 없이 이메일로 받은 코드로 로그인합니다.</span></div></div>
+    <form class="aform" data-a="send"><input id="aEmail" type="email" autocomplete="email" placeholder="이메일 주소" aria-label="이메일" required value="${esc(SYNC.email)}"><button class="btn sm pri" type="submit"${SYNC.busy?' disabled':''}>코드 받기</button></form>`;
+  else h=`<div class="arow"><div><b>이 기기에만 저장 중</b><span>로그인 동기화는 아직 켜지지 않았어요. 다른 기기로 옮길 때는 아래 백업 파일을 쓰세요.</span></div></div>`;
+  h+=`<div class="abk"><button class="btn sm" type="button" data-a="export">백업 파일 내려받기</button><label class="btn sm">백업 파일 불러오기<input type="file" id="aImport" accept="application/json,.json" hidden></label><small>백업에는 저장한 공고·매물과 진행 상태, 첫 주 체크리스트가 들어가요. 이력서 분석 결과는 들어가지 않아요.</small></div>`;
+  el.innerHTML=h}
+
+$('#acct').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,a=f.dataset.a;if(SYNC.busy)return;SYNC.busy=true;renderAcct();
+  try{if(a==='send'){const em=(f.querySelector('#aEmail').value||'').trim().toLowerCase();SYNC.email=em;
+      await sbFetch('/auth/v1/otp',{method:'POST',body:JSON.stringify({email:em,create_user:!!SB.signup})});SYNC.step='code';toast('코드를 보냈어요')}
+    else{const code=(f.querySelector('#aCode').value||'').replace(/\D/g,'');
+      sbKeep(await sbFetch('/auth/v1/verify',{method:'POST',body:JSON.stringify({type:'email',email:SYNC.email,token:code})}));SYNC.step='email';toast('로그인했어요');SYNC.busy=false;syncNow(true);return}}
+  catch(err){const m=String(err.message||err);toast(/signups? not allowed|not found|otp_disabled/i.test(m)?'등록된 이메일이 아니에요. 관리자에게 추가해 달라고 하세요':/expired|invalid/i.test(m)?'코드가 맞지 않거나 만료됐어요':/rate|seconds/i.test(m)?'잠시 뒤에 다시 시도하세요':'실패: '+m)}
+  SYNC.busy=false;renderAcct()});
+$('#acct').addEventListener('click',async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const a=b.dataset.a;
+  if(a==='sync')syncNow(true);
+  else if(a==='back'){SYNC.step='email';renderAcct()}
+  else if(a==='out'){try{await sbFetch('/auth/v1/logout',{method:'POST'})}catch(_){}SESS=null;LS.set('mwh.sb',null);renderAcct();toast('로그아웃했어요. 이 기기의 기록은 그대로 있어요')}
+  else if(a==='wipe'){if(!confirm('서버에 저장된 지원 기록과 로그인 계정을 지웁니다. 이 기기의 기록은 남아요. 되돌릴 수 없어요. 계속할까요?'))return;
+    try{await sbFetch('/rest/v1/rpc/delete_me',{method:'POST',body:'{}'});SESS=null;LS.set('mwh.sb',null);toast('계정과 서버 기록을 지웠어요')}catch(err){toast('삭제 실패: '+(err.message||err))}renderAcct()}
+  else if(a==='export'){const blob=new Blob([JSON.stringify({...localState(),exported:new Date().toISOString()},null,1)],{type:'application/json'});
+    const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download='melbourne-whm-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2e3);toast('백업 파일을 내려받았어요')}});
+$('#acct').addEventListener('change',async e=>{if(e.target.id!=='aImport')return;const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{if(f.size>2e6)throw new Error('파일이 너무 커요');const o=JSON.parse(await f.text());if(!o||o.app!=='mwh')throw new Error('이 앱의 백업 파일이 아니에요');
+    const n=mergeState(o);toast(n?`백업에서 ${n}건을 합쳤어요`:'이미 같은 내용이에요');onLocalChange()}catch(err){toast('불러오지 못했어요: '+(err.message||err))}});
+
+renderAcct();
+if(SB_ON&&SESS)syncNow();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&SB_ON&&SESS&&Date.now()-SYNC.at>30e3)syncNow()});
 })();
 </script>
 </body>

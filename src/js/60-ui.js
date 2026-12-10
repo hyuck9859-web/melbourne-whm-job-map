@@ -81,7 +81,7 @@ function renderTracker(){const items=Object.entries(saved);
   $('#tracker').innerHTML=[['job','공고',JSTAT],['place','가게',JSTAT],['home','집',HSTAT]].map(([k,l,st])=>{const xs=items.filter(([,v])=>v.kind===k);if(!xs.length)return'';
     const cnt=st.map(s=>[s,xs.filter(([,v])=>v.s===s).length]).filter(x=>x[1]).map(([s,n])=>`${s} ${n}`).join(' · ');
     return `<div class="card" style="margin-top:12px"><div style="padding:14px 18px 6px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${l} ${xs.length}</b><span style="font-size:13px;color:var(--text-2)">${cnt}</span></div><ul class="trk">${xs.map(([id,v])=>{const live=id.startsWith('p:')||IDX.has(id);
-      return `<li><div><a href="${esc(live?v.link:v.url||v.link)}"${live?'':' target="_blank" rel="noopener"'}>${esc(v.title)}</a><small>${esc(v.sub||'')}${v.t?' · '+esc(v.t):''}${live||!LOADED?'':' · 목록에서 내려감 (원문 링크)'}</small></div><div style="display:flex;gap:4px;align-items:center"><select data-id="${esc(id)}" aria-label="진행 상태">${st.map(s=>`<option${v.s===s?' selected':''}>${s}</option>`).join('')}</select><button class="iconbtn" type="button" data-del="${esc(id)}" aria-label="목록에서 지우기">${I.x}</button></div></li>`}).join('')}</ul></div>`}).join('')}
+      return `<li><div><a href="${U(live?v.link:v.url||v.link)}"${live?'':' target="_blank" rel="noopener"'}>${esc(v.title)}</a><small>${esc(v.sub||'')}${v.t?' · '+esc(v.t):''}${live||!LOADED?'':' · 목록에서 내려감 (원문 링크)'}</small></div><div style="display:flex;gap:4px;align-items:center"><select data-id="${esc(id)}" aria-label="진행 상태">${st.map(s=>`<option${v.s===s?' selected':''}>${s}</option>`).join('')}</select><button class="iconbtn" type="button" data-del="${esc(id)}" aria-label="목록에서 지우기">${I.x}</button></div></li>`}).join('')}</ul></div>`}).join('')}
 $('#tracker').addEventListener('change',e=>{const id=e.target.dataset.id;if(id&&saved[id]){saved[id].s=e.target.value;saved[id].t=new Date().toLocaleDateString('ko-KR');putSaved();renderTracker()}});
 $('#tracker').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(b){delete saved[b.dataset.del];putSaved();renderTracker();toast('지웠습니다')}});
 
@@ -100,7 +100,7 @@ function renderGuide(){
   $('#week1').innerHTML=WEEK1.map(([k,t,d,u,l])=>`<li><label><input type="checkbox" data-ck="${k}" ${CHECK[k]?'checked':''}><span>${t}<small>${esc(d)}${u?` <a href="${u}"${u.startsWith('#')?'':' target="_blank" rel="noopener"'}>${l}</a>`:''}</small></span></label></li>`).join('');
   $('#tpls').innerHTML=Object.entries(TPL).map(([k,[t,d,body]])=>`<div class="tpl card"><h4>${t}</h4><p>${d}</p><pre>${esc(body)}</pre><button class="btn sm" type="button" data-tpl="${k}">복사</button></div>`).join('');
   calc()}
-$('#week1').addEventListener('change',e=>{const k=e.target.dataset.ck;if(k){CHECK[k]=e.target.checked;LS.set('mwh.check',CHECK)}});
+$('#week1').addEventListener('change',e=>{const k=e.target.dataset.ck;if(k){CHECK[k]=e.target.checked;LS.set('mwh.check',CHECK);LS.set('mwh.checkU',Date.now());onLocalChange()}});
 $('#tpls').addEventListener('click',e=>{const b=e.target.closest('[data-tpl]');if(b)copy(TPL[b.dataset.tpl][2],'복사했습니다 — [ ] 부분을 채워 쓰세요')});
 function calc(){const r=+$('#cRate').value||0,cas=$('#cType').value==='casual',h=+$('#cHrs').value||0,reg=$('#cReg').value==='1';
   const min=cas?33.05:26.44,g=r*h,yr=g*52,tax=reg?(yr<=45000?g*.15:null):g*.30,ok=r>=min;
@@ -130,7 +130,7 @@ $('#kseg').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(
 /* ---------- role finder ---------- */
 /* lowest hourly figure written in the pay field; annual, daily, per-job and percentage figures are skipped */
 function hourly(p){if(!p||/연봉|year|annual|p\.?a\.?\b|,\d{3}|\dk\b|건당|일당|per day|daily|주급|월급|weekly|\/\s*(?:주|일|week|day)/i.test(p))return null;
-  const xs=[...p.matchAll(/(?<![\d.])\$?\s?(\d{2}(?:\.\d{1,2})?)(?![\d%]|\.[xX])/g)].map(m=>+m[1]).filter(v=>v>=20&&v<=90);return xs.length?Math.min(...xs):null}
+  const xs=[...p.matchAll(/(?:^|[^\d.])\$?\s?(\d{2}(?:\.\d{1,2})?)(?![\d%]|\.[xX])/g)].map(m=>+m[1]).filter(v=>v>=20&&v<=90);return xs.length?Math.min(...xs):null}
 function roleJobs(k){return JOBS.filter(j=>roleHit(j,k)).sort((a,b)=>b.when-a.when)}
 function payLine(js){const v=js.map(j=>hourly(j.pay)).filter(x=>x!=null).sort((a,b)=>a-b);if(v.length<3)return'';const low=v.filter(x=>x<26.44).length;
   return `<div class="paybox">공고 ${v.length}건의 시작 시급(범위면 낮은 쪽): 최저 <b>$${v[0].toFixed(2)}</b> · 중앙값 <b>$${median(v).toFixed(2)}</b> · 최고 <b>$${v[v.length-1].toFixed(2)}</b> <span style="color:var(--text-3)">(캐주얼·파트타임 구분 없이 공고에 적힌 숫자 그대로)</span>${low?`<br><span style="color:var(--t-yellow)">${low}건은 <a href="${FW_MIN}" target="_blank" rel="noopener">국가 최저시급 $26.44</a>보다 낮게 적혀 있어요. 21세 미만이 아니면 확인이 필요해요.</span>`:''}</div>`}
@@ -197,4 +197,3 @@ function showInst(force){const el=$('#inst');if(!PWA_OK||STANDALONE||(!force&&LS
 $('#instOpen').onclick=()=>{if(STANDALONE){toast('이미 앱으로 열려 있어요');return}if(!PWA_OK){window.open('https://hyuck9859-web.github.io/melbourne-whm-job-map/#guide','_blank','noopener');return}showInst(true)};
 if(STANDALONE)$('.instcard').hidden=true;
 setTimeout(()=>showInst(),3000);
-})();
