@@ -207,8 +207,13 @@
 <div class="isbg" id="instSheet" hidden></div>
 
 <dialog id="jobAlerts" class="job-alert-dialog" aria-labelledby="jobAlertsTitle">
-  <header><h2 id="jobAlertsTitle">채용 알림</h2><button id="jobAlertsClose" class="btn sm" type="button" autofocus>닫기</button></header>
-  <p>앱을 열면 마지막 확인 이후 새로 수집된 공고와 추천 공고를 볼 수 있어요. 읽음은 이 기기에 저장돼요.</p>
-  <button id="jobAlertsRead" class="btn sm" type="button">모두 읽음</button>
-  <div id="jobAlertsList"></div>
+  <div class="ja-shell">
+    <header class="ja-header"><div><h2 id="jobAlertsTitle">채용 알림</h2><p id="jaUnread" aria-live="polite">새 공고와 추천 공고를 한곳에서</p></div><button id="jobAlertsClose" class="ja-close" type="button" aria-label="알림 닫기" autofocus><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header>
+    <div class="ja-controls">
+      <div class="ja-filterbar"><div class="ja-tabs" id="jobAlertsTabs" role="group" aria-label="알림 필터"></div><button id="jobAlertsRead" class="ja-text-btn" type="button">모두 읽음</button></div>
+      <label class="ja-search"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input id="jobAlertsSearch" type="search" aria-label="알림 검색" placeholder="공고명, 업체 또는 지역 검색" autocomplete="off"></label>
+    </div>
+    <div id="jobAlertsList" class="ja-list" role="region" aria-label="알림 목록" tabindex="0"></div>
+    <details id="jobAlertsMeta" class="ja-meta"><summary>데이터 수집 상태</summary><div class="ja-meta-body"><button class="btn sm" type="button" id="jobAlertsRefresh">새 데이터 확인</button><span id="jobAlertsRefreshStatus" role="status"></span><div id="jobAlertsSources"></div></div></details>
+  </div>
 </dialog>

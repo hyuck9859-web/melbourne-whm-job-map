@@ -33,12 +33,12 @@ test('bell shows curated and new public jobs; reading and opening preserves othe
   const html=f.element('#jobAlertsList').innerHTML;
   assert.match(html,/A\$34\.45/);assert.match(html,/지원 양식/);assert.match(html,/#jobs\/job%3A42/);
   assert.equal(f.ctx.location.hash,'#homes/hbh:test');
-  f.element('#jobAlertsList').handlers.click({target:{closest:s=>s==='[data-alert-refresh]'?null:({dataset:{alertJob:'job:42'},getAttribute:()=> '#jobs/job%3A42'})},preventDefault(){}});
+  f.element('#jobAlertsList').handlers.click({target:{closest:s=>s==='[data-alert-more]'?null:({dataset:{alertJob:'job:42'},getAttribute:()=> '#jobs/job%3A42'})},preventDefault(){}});
   assert.equal(f.ctx.location.hash,'#jobs/job%3A42');assert.equal(f.element('#jobAlerts').open,false);
   f.element('#jobAlertsBtn').click();f.element('#jobAlertsRead').click();
   assert.equal(f.element('#jobAlertsCount').hidden,true);assert.equal(f.state().unread.length,0);
   const g=fixture(f.state());g.feed(t0+1000,['job:42']);g.element('#jobAlertsBtn').click();assert.equal(g.element('#jobAlertsCount').hidden,true);
-  assert.match(g.element('#jobAlertsList').innerHTML,/직접 확인한 추천/);
+  assert.match(g.element('#jobAlertsList').innerHTML,/추천/);
 });
 test('rejects expired timestamps and stale jobs; splits risky or incomplete evidence',()=>{
   const f=fixture();
@@ -52,7 +52,7 @@ test('rejects expired timestamps and stale jobs; splits risky or incomplete evid
   assert.equal(g.review.map(j=>j.id).join(),'closing,unknown,cash');
   assert.equal(g.cached.map(j=>j.id).join(),'cached');
   f.element('#jobAlertsBtn').click();
-  assert.match(f.element('#jobAlertsList').innerHTML,/출처별 수집 상태/);
+  assert.match(f.element('#jobAlertsSources').innerHTML,/정기 수집 대기/);
   assert.match(f.element('#jobAlertsList').innerHTML,/급여 미기재/);
   assert.equal(f.element('#jobAlertsCount').textContent,2);
 });
@@ -61,4 +61,21 @@ test('deduplicates same employer, title and area under a new ID and keeps distin
   f.feed(t0,[sample('a',j)]);
   f.feed(t0+1000,[sample('b',j),sample('c',{...j,area:'Carlton'})]);
   assert.equal(f.state().unread.join(),'c');
+});
+test('large list paginates without losing results, and search can find an item beyond the first page',()=>{
+  const f=fixture();
+  f.feed(t0,['seed']);f.feed(t0+1000,Array.from({length:64},(_,i)=>sample('role-'+i,{title:i===63?'Sole gallery job':'Cafe role '+i,when:t0-i})));
+  const list=f.element('#jobAlertsList'), rows=()=>list.innerHTML.match(/<li class="job-alert"/g)?.length||0;
+  f.element('#jobAlertsBtn').click();assert.equal(rows(),12);assert.match(list.innerHTML,/53건 남음/);
+  list.handlers.click({target:{closest:s=>s==='[data-alert-more]'?{}:null}});
+  assert.equal(rows(),24);assert.match(list.innerHTML,/41건 남음/);
+  const search=f.element('#jobAlertsSearch');search.value='gallery';search.handlers.input();
+  assert.equal(rows(),1);assert.match(list.innerHTML,/Sole gallery job/);
+  search.value='';search.handlers.input();assert.equal(rows(),12);
+  f.element('#jobAlertsRead').click();
+  assert.equal(f.state().unread.length,0);assert.equal(f.state().history.length,64);
+  f.element('#jobAlertsTabs').handlers.click({target:{closest:()=>({dataset:{jaFilter:'unread'}})}});
+  assert.match(list.innerHTML,/새 알림을 모두 확인했어요/);
+  f.element('#jobAlertsTabs').handlers.click({target:{closest:()=>({dataset:{jaFilter:'all'}})}});
+  assert.match(list.innerHTML,/알림 65건/);assert.equal(rows(),12);
 });
