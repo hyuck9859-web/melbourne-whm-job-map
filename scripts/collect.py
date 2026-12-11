@@ -34,7 +34,7 @@ HB_JOB_DAYS, HB_HOME_DAYS = 62, 45
 # once a day, only posts that are new or changed since the last run, and stop at once if the site refuses us.
 # HOJUBADA=1 turns it on (the daily workflow sets it). Off, posts collected before stay until they age out.
 HOJUBADA = os.environ.get('HOJUBADA') == '1'
-HB_PAUSE = '호주바다 수집을 꺼 둠 (HOJUBADA=1이 아님) — 이전에 모은 글만 표시'
+HB_PAUSE = '이번 실행은 호주바다를 건너뜀 (하루 한 번 정기 실행에서만 받음) — 이전에 모은 글 표시'
 HB_MAX_FETCH = int(os.environ.get('HB_MAX_FETCH', '900'))
 # hojubada posts we read that are not in the published data (people looking for work or a room, posts that later
 # drop out, deleted posts): {kind: {url: [lastmod, record or null]}}. Without it they would be downloaded again
@@ -801,6 +801,86 @@ def arts_careers(base, src, pre, org, area):
     return out
 
 
+# ------------------------------------------------------------------ Adzuna (official API, free key)
+# Adzuna's API terms allow "Personal job search" and "Publishing Adzuna ad listings". Each shown ad carries the word
+# "Adzuna" (at least 116 x 23 px) linked to adzuna.com.au, and the job link is Adzuna's own redirect_url, so every
+# click goes through Adzuna; we never open the advertisers' pages. Keys come from GitHub Secrets; without them the
+# source is off and no Adzuna data is kept (the terms ask for the data to be removed when use ends).
+ADZ_ID = os.environ.get('ADZUNA_APP_ID', '').strip()
+ADZ_KEY = os.environ.get('ADZUNA_APP_KEY', '').strip()
+ADZ_OFF = 'Adzuna 키가 없어 꺼 둠 — GitHub Secrets에 ADZUNA_APP_ID·ADZUNA_APP_KEY를 넣으면 다음 실행부터 받음'
+ADZ_QUERIES = [   # first-job roles for a working holiday; at most 3 pages each = 9 requests a day
+    'barista waiter waitress waitstaff bartender kitchenhand cook chef cafe hospitality',
+    'retail cashier housekeeping housekeeper cleaner warehouse picker packer labourer',
+    'receptionist usher events promotions ambassador',
+]
+ADZ_PAGES = 3
+
+
+def adz_pay(r):
+    """The pay written in the ad; Adzuna's own estimate (salary_is_predicted = 1) is not shown."""
+    if str(r.get('salary_is_predicted', '1')) != '0':
+        return ''
+    v = [x for x in (r.get('salary_min'), r.get('salary_max')) if isinstance(x, (int, float)) and x > 0]
+    if not v:
+        return ''
+    hourly = max(v) < 300
+    f = (lambda x: ('$%.2f' % x).replace('.00', '')) if hourly else (lambda x: f'${x:,.0f}')
+    s = f(v[0]) if len(v) == 1 or v[0] == v[-1] else f'{f(v[0])} - {f(v[-1])}'
+    return s + (' / 시간' if hourly else ' / 연' if max(v) >= 15000 else '')
+
+
+def adz_get(page, what):
+    q = {'app_id': ADZ_ID, 'app_key': ADZ_KEY, 'results_per_page': 50, 'what_or': what, 'where': 'Melbourne',
+         'distance': 40, 'max_days_old': 30, 'sort_by': 'date', 'content-type': 'application/json'}
+    try:
+        return json.loads(get(f'https://api.adzuna.com/v1/api/jobs/au/search/{page}?' + urllib.parse.urlencode(q), tries=1))
+    except Exception as e:  # noqa: BLE001
+        # the request URL carries the key: report only the error type and status, never the URL
+        raise RuntimeError(f'Adzuna API request failed: {type(e).__name__} {str(e)[:60]}') from None
+
+
+def adz_job(r):
+    rid, url = str(r.get('id') or ''), r.get('redirect_url') or ''
+    if not rid or not url.startswith('https://'):
+        return None
+    area_l = [a for a in ((r.get('location') or {}).get('area') or []) if a]
+    if len(area_l) >= 2 and area_l[1] != 'Victoria':
+        return None
+    title = re.sub(r'\s+', ' ', text_of(r.get('title') or '')).strip()
+    body = text_of(r.get('description') or '')
+    ct, ctype = r.get('contract_time') or '', r.get('contract_type') or ''
+    t0 = {'full_time': 'FULL_TIME', 'part_time': 'PART_TIME'}.get(ct) or ('CONTRACTOR' if ctype == 'contract' else '')
+    rec = {'src': 'adzuna', 'id': 'adz:' + rid, 'url': url, 'title': title,
+           'org': ((r.get('company') or {}).get('display_name') or '').strip(),
+           'area': area_l[-1] if len(area_l) >= 4 else 'Melbourne', 'posted': r.get('created'),
+           'type': norm_type(t0, f'{title}\n{body[:400]}'), 'pay': adz_pay(r), 'lang': 'en'}
+    return finish_job(rec, body)
+
+
+def src_adzuna():
+    out, seen = [], set()
+    for what in ADZ_QUERIES:
+        for page in range(1, ADZ_PAGES + 1):
+            time.sleep(2)
+            rs = adz_get(page, what).get('results') or []
+            for r in rs:
+                j = adz_job(r)
+                if j and j['id'] not in seen:
+                    seen.add(j['id'])
+                    out.append(j)
+            if len(rs) < 50:
+                break
+    log(f'adzuna: {len(out)} jobs')
+    return out
+
+
+def adz_off(meta):
+    meta['adzuna'] = {'ok': False, 'off': True, 'error': ADZ_OFF, 'count': 0}
+    log('adzuna: off (no key)')
+    return []
+
+
 # ------------------------------------------------------------------ main
 def hb_paused(prev_items, prev_meta, days, meta):
     cutoff = (NOW - timedelta(days=days)).strftime('%Y-%m-%d')
@@ -870,6 +950,7 @@ def main():
         raw += run_source('crown', lambda: src_crown(pjobs), pjobs, meta)
         raw += run_source('artscentre', src_artscentre, pjobs, meta)
         raw += run_source('ngv', src_ngv, pjobs, meta)
+        raw += run_source('adzuna', src_adzuna, pjobs, meta) if ADZ_ID and ADZ_KEY else adz_off(meta)
         jobs, seen = [], set()
         for j in raw:
             u = parse_dt(j.get('until'))
@@ -881,6 +962,11 @@ def main():
             elif not place_job(j):
                 continue
             jobs.append(j)
+        # an Adzuna ad that we already have straight from the employer's board (same title and employer) is dropped
+        direct = {(_norm(j['title']), _norm(j.get('org'))) for j in jobs if j.get('src') != 'adzuna'}
+        n0 = len(jobs)
+        jobs = [j for j in jobs if j.get('src') != 'adzuna' or (_norm(j['title']), _norm(j.get('org'))) not in direct]
+        log(f'jobs: {n0 - len(jobs)} Adzuna copies of ads we read directly')
         jobs.sort(key=lambda j: j.get('posted') or '', reverse=True)
         n0 = len(jobs)
         jobs = collapse_reposts(jobs, 'org')

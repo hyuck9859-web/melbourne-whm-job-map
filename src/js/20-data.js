@@ -9,7 +9,8 @@ const BOARDG=[
  ['https://employmenthero.com/jobs/melbourne-vic/','Employment Hero · 멜버른','호주 기업 공고 · 영어'],
  ['https://crownresorts.wd3.myworkdayjobs.com/crown_careers','Crown Melbourne 채용','카지노·호텔·F&B'],
  ['https://careers.artscentremelbourne.com.au/','Arts Centre Melbourne 채용','공연장 관람객 안내·바·매표·무대'],
- ['https://careers.ngv.vic.gov.au/jobs/search','NGV 채용','빅토리아 국립미술관']]],
+ ['https://careers.ngv.vic.gov.au/jobs/search','NGV 채용','빅토리아 국립미술관'],
+ ['https://www.adzuna.com.au/','Adzuna (공식 API)','여러 구인 사이트 공고를 모은 곳 · 영어 · 무료 키를 넣으면 켜짐']]],
 ['워홀·백패커 전용','워홀러를 뽑는 공고가 모이는 곳',[
  ['https://www.backpackerjobboard.com.au/jobs-in/melbourne/','Backpacker Job Board · 멜버른','워홀 전용 구인 사이트. 이용약관이 자동 수집을 금지해 링크만 제공'],
  [BJB('events-promotions'),'Backpacker Job Board · 이벤트·프로모션','멜버른 카테고리'],
@@ -69,6 +70,7 @@ const SRC=[
 ['https://crownresorts.wd3.myworkdayjobs.com/crown_careers','Crown 채용 Workday (매일)'],
 ['https://careers.artscentremelbourne.com.au/sitemap.xml','Arts Centre Melbourne 채용 사이트맵 → 공고 (매일, robots.txt 5초 간격)'],
 ['https://careers.ngv.vic.gov.au/sitemap.xml','NGV 채용 사이트맵 → 공고 (매일, robots.txt 5초 간격)'],
+['https://developer.adzuna.com/docs/terms_of_service','Adzuna 공식 API (매일 최대 9번 요청, 무료 키): 약관이 개인 구직과 공고 게시를 허용 · 공고마다 Adzuna 표시와 링크 · 지원은 Adzuna를 거쳐 원문으로'],
 ['https://www.backpackerjobboard.com.au/terms/','Backpacker Job Board 이용약관: 스크래핑 금지 → 링크만 (12/10 확인)'],
 ['https://www.octagon.com/jobs','Octagon 채용: 호주 공고는 시드니 1건 (12/10 확인)'],
 ['https://www.fairwork.gov.au/employment-conditions/awards/awards-summary/ma000080-summary','Fair Work 어워드 요약: Amusement·Live Performance·Hospitality·Restaurant·Retail·Clerks (12/10 확인)'],

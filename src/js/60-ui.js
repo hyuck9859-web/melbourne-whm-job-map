@@ -138,7 +138,7 @@ function calc(){const r=+$('#cRate').value||0,cas=$('#cType').value==='casual',h
 
 /* ---------- sources ---------- */
 function renderSources(){
-  const rows=[];for(const[kind,m]of[['공고',META.jobs],['매물',META.homes]]){if(!m||!m.sources)continue;for(const[k,s]of Object.entries(m.sources))rows.push(`<div class="card"><b>${esc(SRCN[k]||k)} · ${kind}</b><span class="${s.ok?'ok':'bad'}">${s.paused?'수집 멈춤':s.ok?'정상':'실패 — 이전 데이터 유지'} · ${(s.count||0).toLocaleString()}건</span><span>${s.paused?esc(s.error||'')+(s.lastAt?` · 마지막 수집 ${melFmt(s.lastAt)}`:''):s.checkedAt?melFmt(s.checkedAt)+' 확인 (멜버른)':''}</span></div>`)}
+  const rows=[];for(const[kind,m]of[['공고',META.jobs],['매물',META.homes]]){if(!m||!m.sources)continue;for(const[k,s]of Object.entries(m.sources))rows.push(`<div class="card"><b>${esc(SRCN[k]||k)} · ${kind}</b><span class="${s.ok?'ok':s.off?'':'bad'}">${s.off?'꺼짐':s.paused?'수집 멈춤':s.ok?'정상':'실패 — 이전 데이터 유지'} · ${(s.count||0).toLocaleString()}건</span><span>${s.paused||s.off?esc(s.error||'')+(s.lastAt?` · 마지막 수집 ${melFmt(s.lastAt)}`:''):s.checkedAt?melFmt(s.checkedAt)+' 확인 (멜버른)':''}</span></div>`)}
   $('#srcStat').innerHTML=rows.length?rows.join(''):`<div class="card"><b>자동 데이터 없음</b><span>${LOADED?'이 화면에서는 데이터 파일을 읽지 못해 12/9에 직접 확인한 공고만 보여줍니다.':'불러오는 중…'}</span></div>`;
   $('#noRows').innerHTML=NOCOLLECT.map(([a,b])=>`<tr><td><b>${esc(a)}</b></td><td>${esc(b)}</td></tr>`).join('');
   $('#boardList').innerHTML=BOARDG.map(([g,gd,xs])=>`<div class="bgrp"><h4>${esc(g)}<span>${esc(gd)}</span></h4><div class="boards">${xs.map(([u,n,d])=>`<a class="card" href="${u}" target="_blank" rel="noopener"><b>${esc(n)} ${I.ext}</b><span>${esc(d)}</span></a>`).join('')}</div></div>`).join('');
@@ -164,7 +164,7 @@ function roleCard(r){const js=roleJobs(r.k);
   return `<article class="role card" id="role-${r.k}"><h4>${esc(r.n)} <span class="badge ${js.length?'g dot':'n'}">지금 공고 ${js.length}건</span></h4><p>${esc(r.d)}</p>
   <div class="subs">${r.subs.map((x,i)=>{const n=JOBS.filter(j=>j._roles.includes(r.k+':'+i)).length;return `<button type="button" data-role="${r.k}:${i}"${n?'':' disabled'} title="${esc(x[0])}">${esc(x[1])}${n?`<b>${n}</b>`:''}</button>`}).join('')}</div>
   ${payLine(js)}
-  ${js.length?`<div class="live">${js.slice(0,3).map(j=>`<button class="jlink" type="button" data-open="${esc(j.id)}"><b>${esc(j.title)}</b><span>${esc(j.org||'')}${j.org?' · ':''}${esc(areaName(j))} · ${j.pay?esc(j.pay)+' · ':''}${agoTxt(ageOf(j))} · ${esc(SRCN[j.src]||'')}</span></button>`).join('')}</div>`:''}
+  ${js.some(j=>j.src!=='adzuna')?`<div class="live">${js.filter(j=>j.src!=='adzuna').slice(0,3).map(j=>`<button class="jlink" type="button" data-open="${esc(j.id)}"><b>${esc(j.title)}</b><span>${esc(j.org||'')}${j.org?' · ':''}${esc(areaName(j))} · ${j.pay?esc(j.pay)+' · ':''}${agoTxt(ageOf(j))} · ${esc(SRCN[j.src]||'')}</span></button>`).join('')}</div>`:''}
   <div class="rg"><div><h5>채용하는 곳</h5><ul>${r.where.map(([u,n,d])=>`<li><a href="${u}" target="_blank" rel="noopener">${esc(n)}</a><small>${esc(d)}</small></li>`).join('')}</ul></div>
   <div><h5>관련 어워드 (최저임금 기준)</h5><ul>${r.awards.map(([c,n,d])=>`<li><a href="${FWA(c)}" target="_blank" rel="noopener">${esc(n)} [${c}]</a><small>${esc(d)}</small></li>`).join('')}</ul></div></div>
   <div class="acts2">${js.length?`<button class="btn sm pri" type="button" data-role="${r.k}">지도에서 공고 ${js.length}건 보기</button>`:''}<a class="btn sm" href="${SEEK(r.subs[0][0].split(' /')[0].toLowerCase())}" target="_blank" rel="noopener">SEEK에서 더 찾기 ${I.ext}</a></div></article>`}

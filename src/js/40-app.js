@@ -2,8 +2,10 @@
 /* ---------- labels ---------- */
 const JC={cafe:['카페','#7b4a26'],hall:['홀·서빙','#c9303a'],kitchen:['주방','#e8710a'],retail:['리테일·캐셔','#df843f'],hotel:['호텔','#0074e2'],cleaning:['청소','#00897b'],beauty:['뷰티·피트니스','#d81b60'],events:['이벤트·공연·전시','#5e35b1'],office:['사무·고객응대','#455a64'],creative:['디자인·콘텐츠','#8e24aa'],logistics:['물류·배달','#8d6e63'],pro:['관리·전문직','#37474f'],care:['케어·교육','#2e7d32'],trades:['기술·현장','#6d4c41'],other:['기타','#757575']};
 const RM={single:'독방',master:'마스터룸',shared:'2인실·쉐어룸',living:'거실',whole:'집 전체',takeover:'테이크오버',other:'방 종류 미기재'};
-const SRCN={hojubada:'호주바다',employmenthero:'Employment Hero',crown:'Crown 채용',artscentre:'Arts Centre Melbourne',ngv:'NGV'};
-const SRC_EN=['employmenthero','crown','artscentre','ngv'];
+const SRCN={hojubada:'호주바다',employmenthero:'Employment Hero',crown:'Crown 채용',artscentre:'Arts Centre Melbourne',ngv:'NGV',adzuna:'Adzuna'};
+const SRC_EN=['employmenthero','crown','artscentre','ngv','adzuna'];
+/* Adzuna API terms: every shown ad is labelled "Adzuna" (at least 116 x 23 px) with a link to the local Adzuna site */
+const ADZL=`<a class="adzl" href="https://www.adzuna.com.au" target="_blank" rel="noopener" title="Jobs by Adzuna">Adzuna</a>`;
 const TAGL={rsa:'RSA',english:'영어',korean:'한국어',japanese:'일본어',chinese:'중국어',barista_exp:'바리스타 경력',no_exp:'초보 가능',whv:'워홀 언급',weekend:'주말',night:'야간',design:'디자인·SNS',license:'운전·차량',senior:'경력·관리직',visa:'시민권·영주권 요건',rights:'근로 자격 요건'};
 const KEYT=['no_exp','whv','rsa','korean','barista_exp','design','senior','visa','rights','english'];
 const FLAGL={
@@ -211,7 +213,8 @@ function corePts(){const v=vis();const pts=MODE==='jobs'&&FJ.places?v.map(p=>({l
 /* ---------- list items ---------- */
 const flagBadges=j=>j.flags.filter(f=>FLAGL[f]&&f!=='trial').map(f=>`<span class="badge w">${FLAGL[f][0]}</span>`).join('');
 const payTxt=p=>p&&/^\s*\d{2}(?:\.\d{1,2})?(?![\d,])/.test(p)&&!/\$/.test(p)?'$'+p.trim():p||'';
-function jobItem(j){const c=JC[j.cat]||JC.other,s=j._s,d=distOf(j),sv_=saved[j.id];
+function jobItem(j){const b=jobItem0(j);return j.src==='adzuna'?`<div class="itemw" role="listitem">${b.replace(' role="listitem"','')}<div class="adzrow">${ADZL}</div></div>`:b}
+function jobItem0(j){const c=JC[j.cat]||JC.other,s=j._s,d=distOf(j),sv_=saved[j.id];
   return `<button class="item${j.id===SEL?' on':''}${ageOf(j)>OLD_D?' old':''}" data-id="${esc(j.id)}" role="listitem">
   <div class="it1"><span class="ttl"><i class="cd" style="background:${c[1]}"></i>${esc(j.title)}</span>${s?`<span class="badge ${s.b}">${s.label} ${s.score}</span>`:''}</div>
   <div class="meta">${esc(j.org||'업체명 미기재')} · ${esc(areaName(j))}${d!=null?` · ${esc(HOME.n)} ${kmTxt(d)}`:''}</div>
@@ -311,7 +314,7 @@ function jobDetail(j){const c=JC[j.cat]||JC.other,s=j._s,sv_=saved[j.id],p=j.pla
   const geo=!j.ll?'위치 정보 없음':j.ll[2]==='place'?'구글지도로 대조한 가게 위치':j.ll[2]==='city'?'멜버른 (동네 미기재 · 지도에는 표시하지 않음)':'동네 중심 좌표 (정확한 주소는 원문)';
   return `<div class="dtop"><button class="iconbtn" id="dBack" aria-label="목록으로">${I.back}</button><span class="crumb">${c[0]} · ${esc(SRCN[j.src]||'')}</span><button class="iconbtn" id="dClose" aria-label="상세 닫기">${I.x}</button></div>
   <div class="dhead"><h2>${esc(j.title)}</h2><div class="gc">${esc(j.org||'업체명 미기재')} · ${esc(areaName(j))}</div>
-    <div class="tags">${j.type?`<span class="badge n">${esc(j.type)}</span>`:''}${j.level?`<span class="badge n">${esc(j.level)}</span>`:''}<span class="badge s">${agoTxt(ageOf(j))} 게시</span>${j.lang==='en'?'<span class="badge s">영어 공고</span>':''}</div></div>
+    <div class="tags">${j.type?`<span class="badge n">${esc(j.type)}</span>`:''}${j.level?`<span class="badge n">${esc(j.level)}</span>`:''}<span class="badge s">${agoTxt(ageOf(j))} 게시</span>${j.lang==='en'?'<span class="badge s">영어 공고</span>':''}</div>${j.src==='adzuna'?`<p class="adzp">${ADZL}<span>Adzuna에서 가져온 공고예요. 지원 버튼은 Adzuna를 거쳐 원문으로 가요.</span></p>`:''}</div>
   <div class="acts">
     <a class="act pri" href="${U(j.url)}" target="_blank" rel="noopener"><i>${I.ext.replace(/"14"/g,'"18"')}</i>원문·지원</a>
     <button class="act" id="dSave" aria-pressed="${!!sv_}"><i>${I.save}</i>${sv_?'저장됨':'저장'}</button>
@@ -486,8 +489,7 @@ function renderSrcLine(){const el=$('#srcline');if(!LOADED){el.innerHTML='';retu
     const s=META.homes&&META.homes.sources&&META.homes.sources.hojubada;
     el.innerHTML=s&&s.paused?`출처 <a href="https://hojubada.com/housing" target="_blank" rel="noopener">호주바다 숙소 게시판</a> · ${s.lastAt?melFmt(s.lastAt)+' 이후 ':''}새 글 수집을 멈춤 · 새 매물은 게시판에서 직접 · <a href="#sources">자세히</a>`
       :`출처 <a href="https://hojubada.com/housing" target="_blank" rel="noopener">호주바다 숙소 게시판</a> 최근 45일 글 · 매일 자동 수집${t?` · ${t} 확인`:''} · <a href="#sources">자세히</a>`;return}
-  const ks=Object.keys((META.jobs&&META.jobs.sources)||{});
-  const sm=(META.jobs&&META.jobs.sources)||{};
+  const sm=(META.jobs&&META.jobs.sources)||{},ks=Object.keys(sm).filter(k=>!sm[k].off);
   el.innerHTML=`출처 ${ks.map(k=>`<span>${esc(SRCN[k]||k)}</span>${sm[k].paused?` <small title="${esc(sm[k].error||'')}">(${sm[k].lastAt?melFmt(sm[k].lastAt).split(' ')[0]+'까지 · ':''}수집 멈춤)</small>`:''}`).join(' · ')||'—'} · 매일 자동 수집 · <a href="#sources">자세히</a>`}
 function homeSrc(h){const u=h.unit==='month'?'월 금액 × 12 ÷ 52':h.unit==='fortnight'?'2주 금액 ÷ 2':'주 금액 그대로';
   return `<section class="sec srcsec"><h3>${I.ext} 출처</h3><dl class="kv">

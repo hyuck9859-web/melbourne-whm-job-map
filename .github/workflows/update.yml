@@ -24,9 +24,14 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Collect posts (hojubada new posts only, Employment Hero, Crown, Arts Centre, NGV)
+      - name: Collect posts (hojubada new posts only, Employment Hero, Crown, Arts Centre, NGV, Adzuna API)
         env:
-          HOJUBADA: '1'   # personal use, owner's decision 2026-12-11; see the note in scripts/collect.py
+          # hojubada: personal use, owner's decision 2026-12-11 (see scripts/collect.py). Once a day only: a manual run
+          # (Run workflow) skips it and keeps the posts from the daily run.
+          HOJUBADA: ${{ github.event_name == 'schedule' && '1' || '0' }}
+          # Adzuna official API, free key (docs/ADZUNA_SETUP.md). Empty = off.
+          ADZUNA_APP_ID: ${{ secrets.ADZUNA_APP_ID }}
+          ADZUNA_APP_KEY: ${{ secrets.ADZUNA_APP_KEY }}
         run: python -X utf8 scripts/collect.py
 
       - name: Commit data
