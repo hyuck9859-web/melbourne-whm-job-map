@@ -24,7 +24,9 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Collect posts (Employment Hero, Crown, Arts Centre, NGV; hojubada only with HOJUBADA=1)
+      - name: Collect posts (hojubada new posts only, Employment Hero, Crown, Arts Centre, NGV)
+        env:
+          HOJUBADA: '1'   # personal use, owner's decision 2026-12-11; see the note in scripts/collect.py
         run: python -X utf8 scripts/collect.py
 
       - name: Commit data

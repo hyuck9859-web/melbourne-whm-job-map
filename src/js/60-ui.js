@@ -112,7 +112,7 @@ function calc(){const r=+$('#cRate').value||0,cas=$('#cType').value==='casual',h
 
 /* ---------- sources ---------- */
 function renderSources(){
-  const rows=[];for(const[kind,m]of[['공고',META.jobs],['매물',META.homes]]){if(!m||!m.sources)continue;for(const[k,s]of Object.entries(m.sources))rows.push(`<div class="card"><b>${esc(SRCN[k]||k)} · ${kind}</b><span class="${s.ok?'ok':'bad'}">${s.paused?'수집 멈춤 — 이용약관':s.ok?'정상':'실패 — 이전 데이터 유지'} · ${(s.count||0).toLocaleString()}건</span><span>${s.paused?esc(s.error||'')+(s.lastAt?` · 마지막 수집 ${melFmt(s.lastAt)}`:''):s.checkedAt?melFmt(s.checkedAt)+' 확인 (멜버른)':''}</span></div>`)}
+  const rows=[];for(const[kind,m]of[['공고',META.jobs],['매물',META.homes]]){if(!m||!m.sources)continue;for(const[k,s]of Object.entries(m.sources))rows.push(`<div class="card"><b>${esc(SRCN[k]||k)} · ${kind}</b><span class="${s.ok?'ok':'bad'}">${s.paused?'수집 멈춤':s.ok?'정상':'실패 — 이전 데이터 유지'} · ${(s.count||0).toLocaleString()}건</span><span>${s.paused?esc(s.error||'')+(s.lastAt?` · 마지막 수집 ${melFmt(s.lastAt)}`:''):s.checkedAt?melFmt(s.checkedAt)+' 확인 (멜버른)':''}</span></div>`)}
   $('#srcStat').innerHTML=rows.length?rows.join(''):`<div class="card"><b>자동 데이터 없음</b><span>${LOADED?'이 화면에서는 데이터 파일을 읽지 못해 12/9에 직접 확인한 공고만 보여줍니다.':'불러오는 중…'}</span></div>`;
   $('#noRows').innerHTML=NOCOLLECT.map(([a,b])=>`<tr><td><b>${esc(a)}</b></td><td>${esc(b)}</td></tr>`).join('');
   $('#boardList').innerHTML=BOARDG.map(([g,gd,xs])=>`<div class="bgrp"><h4>${esc(g)}<span>${esc(gd)}</span></h4><div class="boards">${xs.map(([u,n,d])=>`<a class="card" href="${u}" target="_blank" rel="noopener"><b>${esc(n)} ${I.ext}</b><span>${esc(d)}</span></a>`).join('')}</div></div>`).join('');
@@ -164,7 +164,8 @@ function route(){let h=decodeURIComponent(location.hash.replace(/^#/,''))||MODE;
 addEventListener('hashchange',route);
 
 /* ---------- init ---------- */
-async function load(){const[j,h,g]=await Promise.all(['jobs','homes','geo'].map(n=>getJSON(`data/${n}.json`)));
+/* pre: jobs.json already fetched by refreshData(); then the map and any open detail stay as they are */
+async function load(pre){const[j,h,g]=await Promise.all(['jobs','homes','geo'].map(n=>pre&&n==='jobs'?pre:getJSON(`data/${n}.json`)));
   GEO=g||{};META.jobs=j&&Array.isArray(j.jobs)?j:null;META.homes=h&&Array.isArray(h.homes)?h:null;
   JOBS=(META.jobs?j.jobs:fallbackJobs()).map(normJob);HOMES=(META.homes?h.homes:[]).map(normHome);
   IDX=new Map([...JOBS,...HOMES].map(x=>[x.id,x]));LOADED=true;
@@ -173,7 +174,16 @@ async function load(){const[j,h,g]=await Promise.all(['jobs','homes','geo'].map(
   $('#upd').textContent=META.jobs?`${melFmt(META.jobs.generatedAt)} 업데이트 · 매일 자동`:'2026.12.9 스냅샷';
   renderChips();renderList();renderRoles();
   if(!$('#v-sources').hidden)renderSources();if(!$('#v-me').hidden)renderMe();
+  if(pre)return;
   if(PENDING){const id=PENDING;PENDING=null;openItem(id)}else if(!DETAIL)MAP.fit(corePts(),false)}
+/* an installed app is often resumed from memory instead of reloaded: when it comes back to the screen,
+   check (at most every 30 minutes) whether the daily data changed and swap it in */
+let LCHK=Date.now();
+async function refreshData(){if(!LOADED||!META.jobs||Date.now()-LCHK<30*60e3)return;LCHK=Date.now();
+  const j=await getJSON('data/jobs.json');if(!j||!Array.isArray(j.jobs)||j.generatedAt===META.jobs.generatedAt)return;
+  await load(j);toast('새 공고·매물로 업데이트했어요')}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshData()});
+addEventListener('pageshow',e=>{if(e.persisted)refreshData()});
 applyMode();renderChips();renderList();renderGuide();route();load();
 setInterval(()=>{if(LOADED&&!$('#v-map').hidden&&!DETAIL&&!FJ.places){}else if(LOADED&&FJ.places&&!DETAIL&&!$('#v-map').hidden)renderList()},60000);
 const hint=$('#maphint');try{if(!localStorage.getItem('mwh.hint')){setTimeout(()=>hint.classList.add('show'),900);setTimeout(()=>hint.classList.remove('show'),4200);localStorage.setItem('mwh.hint','1')}}catch(e){}

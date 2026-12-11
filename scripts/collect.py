@@ -29,11 +29,12 @@ MAX_KM = 80
 RULES = 6                     # bump when job tagging rules change: cached job posts are re-read
 HOME_RULES = 4                # same for housing posts
 HB_JOB_DAYS, HB_HOME_DAYS = 62, 45
-# hojubada's terms (https://hojubada.com/terms, read 2026-12-10) forbid collecting or distributing its posts with crawlers or
-# scripts the company has not allowed. So we do not fetch it unless HOJUBADA=1 is set, which is only for after the company
-# agrees in writing. While off, posts collected before stay until they pass the same age window, then drop out.
+# hojubada's terms (https://hojubada.com/terms, read 2026-12-10) forbid collecting its posts with crawlers or scripts the
+# company has not allowed. The owner decided (2026-12-11) to collect anyway for personal use, as lightly as possible:
+# once a day, only posts that are new or changed since the last run, and stop at once if the site refuses us.
+# HOJUBADA=1 turns it on (the daily workflow sets it). Off, posts collected before stay until they age out.
 HOJUBADA = os.environ.get('HOJUBADA') == '1'
-HB_PAUSE = '호주바다 이용약관이 허락 없는 자동 수집·배포를 금지해 12/11부터 새로 수집하지 않음'
+HB_PAUSE = '호주바다 수집을 꺼 둠 (HOJUBADA=1이 아님) — 이전에 모은 글만 표시'
 HB_MAX_FETCH = int(os.environ.get('HB_MAX_FETCH', '900'))
 MIN_PT, MIN_CASUAL = 26.44, 33.05   # Fair Work National Minimum Wage from 1 July 2026
 
@@ -345,7 +346,11 @@ def hb_collect(kind, days, prev, parse):
     out, fetched = [], 0
     for url, lm in entries:
         o = old.get(url)
-        if o and o.get('lastmod', '') >= lm and o.get('rules') == (RULES if kind == 'jobs' else HOME_RULES):
+        if o and o.get('lastmod', '') >= lm:
+            # unchanged post: never fetched again. When the category rules change, re-read the category from the
+            # stored title and opening lines instead of downloading every post again.
+            if kind == 'jobs' and o.get('rules') != RULES:
+                o = dict(o, cat=classify(o['title'], o.get('excerpt') or ''), rules=RULES)
             out.append(o)
             continue
         if fetched >= HB_MAX_FETCH:
@@ -353,10 +358,13 @@ def hb_collect(kind, days, prev, parse):
                 out.append(o)
             continue
         try:
-            time.sleep(1.0)
-            page = get(url)
+            time.sleep(2.0)
+            page = get(url, tries=1)
             fetched += 1
         except Exception as e:  # noqa: BLE001
+            if re.search(r'HTTP Error (?:403|429)', str(e)):
+                # the site is refusing us: stop here (no retries, no workarounds); run_source keeps the last posts
+                raise RuntimeError(f'hojubada refused the request ({e}); stopped') from e
             log('  fail', url, e)
             if o:
                 out.append(o)

@@ -121,8 +121,8 @@ components:
 ## 데이터
 
 - `scripts/collect.py`(표준 라이브러리만)가 매일 GitHub Actions에서 돌아 `data/jobs.json`, `data/homes.json`, `data/geo.json`을 갱신한다.
-- 호주바다는 이용약관(허락 없는 크롤러·스크립트 수집·배포 금지) 때문에 2026-12-11(멜버른 시간)부터 `HOJUBADA=1`일 때만 수집한다. 꺼져 있으면 `hb_paused()`가 이전 글 중 기간 안의 것만 남기고(직종은 오늘 규칙으로 제목·발췌에서 다시 분류, 위치는 매번 다시 계산) `sources.hojubada`에 `paused`, `lastAt`을 기록한다. 화면은 출처 줄·출처 페이지에 '수집 멈춤 — 이용약관'을 표시한다.
-- 공고: 호주바다 구인(사이트맵 → 글의 JobPosting 구조화 데이터, 12/10까지), Employment Hero 멜버른 목록(robots.txt Crawl-delay 10초 준수), Crown 채용 Workday 검색(API가 거절하면 robots.txt가 허용하는 채용 사이트맵을 한 번 읽고, 그것도 429면 차단을 우회하지 않고 이전 데이터를 유지), Arts Centre Melbourne·NGV 채용(같은 채용 플랫폼: 사이트맵 → 공고의 JobPosting, Crawl-delay 5초 준수). 매물: 호주바다 숙소.
+- 호주바다: 이용약관은 허락 없는 자동 수집을 금지한다. 개인용이라 운영자 판단(2026-12-11)으로 `HOJUBADA=1`(매일 워크플로가 설정)일 때 수집한다. 사이트맵의 lastmod가 바뀐 글만 받고(요청 사이 2초, 재시도 없음), 이미 받은 글은 분류 규칙이 바뀌어도 다시 받지 않고 저장된 제목·발췌로 다시 분류한다. 403·429를 받으면 그 자리에서 멈추고 이전 데이터를 유지한다. 꺼져 있으면 `hb_paused()`가 이전 글 중 기간 안의 것만 남기고 `sources.hojubada.paused`를 기록하며, 화면은 '수집 멈춤'을 표시한다.
+- 공고: 호주바다 구인(사이트맵 → 글의 JobPosting 구조화 데이터, 새 글·수정된 글만), Employment Hero 멜버른 목록(robots.txt Crawl-delay 10초 준수), Crown 채용 Workday 검색(API가 거절하면 robots.txt가 허용하는 채용 사이트맵을 한 번 읽고, 그것도 429면 차단을 우회하지 않고 이전 데이터를 유지), Arts Centre Melbourne·NGV 채용(같은 채용 플랫폼: 사이트맵 → 공고의 JobPosting, Crawl-delay 5초 준수). 매물: 호주바다 숙소.
 - SEEK·Indeed·Workforce Australia·부동산 포털은 자동 수집하지 않고 링크만 둔다(자동 접속 차단 또는 robots.txt 금지).
 - 위치는 글의 동네 이름을 OpenStreetMap Nominatim으로 동네 중심 좌표로 바꾼다(초당 1회, 캐시). 구글지도로 대조한 가게 35곳과 연결된 공고만 가게 좌표를 쓴다. "Melbourne"·"멜번"처럼 시 단위 위치는 품질 `city`로 두고 지도 핀에서 뺀다(목록과 '동네 미기재만' 토글에만). 호주바다 지역 칸 '멜번 CBD'(160건 중 다른 동네를 적은 글 5건)나 제목·본문 앞부분의 CBD·시티("시티까지", "시티 근처" 같은 표현은 제외)는 CBD(`suburb`)로 올리고 `area`를 `Melbourne CBD`로 바꾼다.
 - 글 속 개인 이메일·전화·카톡 ID는 지운다. 사진은 가져오지 않는다. 같은 게시자의 재게시 글은 최신 글 하나로 합치고 횟수만 표시한다.

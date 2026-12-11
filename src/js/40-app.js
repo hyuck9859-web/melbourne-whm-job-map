@@ -436,11 +436,11 @@ function srcAge(m,k){const s=m&&m.sources&&m.sources[k];return s&&s.checkedAt?me
 function renderSrcLine(){const el=$('#srcline');if(!LOADED){el.innerHTML='';return}
   if(MODE==='homes'){const t=srcAge(META.homes,'hojubada');
     const s=META.homes&&META.homes.sources&&META.homes.sources.hojubada;
-    el.innerHTML=s&&s.paused?`출처 <a href="https://hojubada.com/housing" target="_blank" rel="noopener">호주바다 숙소 게시판</a> · 이용약관 때문에 ${s.lastAt?melFmt(s.lastAt)+' 이후 ':''}새 글은 모으지 않음 · 새 매물은 게시판에서 직접 · <a href="#sources">자세히</a>`
+    el.innerHTML=s&&s.paused?`출처 <a href="https://hojubada.com/housing" target="_blank" rel="noopener">호주바다 숙소 게시판</a> · ${s.lastAt?melFmt(s.lastAt)+' 이후 ':''}새 글 수집을 멈춤 · 새 매물은 게시판에서 직접 · <a href="#sources">자세히</a>`
       :`출처 <a href="https://hojubada.com/housing" target="_blank" rel="noopener">호주바다 숙소 게시판</a> 최근 45일 글 · 매일 자동 수집${t?` · ${t} 확인`:''} · <a href="#sources">자세히</a>`;return}
   const ks=Object.keys((META.jobs&&META.jobs.sources)||{});
   const sm=(META.jobs&&META.jobs.sources)||{};
-  el.innerHTML=`출처 ${ks.map(k=>`<span>${esc(SRCN[k]||k)}</span>${sm[k].paused?` <small title="${esc(sm[k].error||'')}">(${sm[k].lastAt?melFmt(sm[k].lastAt).split(' ')[0]+'까지 · ':''}이용약관으로 수집 멈춤)</small>`:''}`).join(' · ')||'—'} · 매일 자동 수집 · <a href="#sources">자세히</a>`}
+  el.innerHTML=`출처 ${ks.map(k=>`<span>${esc(SRCN[k]||k)}</span>${sm[k].paused?` <small title="${esc(sm[k].error||'')}">(${sm[k].lastAt?melFmt(sm[k].lastAt).split(' ')[0]+'까지 · ':''}수집 멈춤)</small>`:''}`).join(' · ')||'—'} · 매일 자동 수집 · <a href="#sources">자세히</a>`}
 function homeSrc(h){const u=h.unit==='month'?'월 금액 × 12 ÷ 52':h.unit==='fortnight'?'2주 금액 ÷ 2':'주 금액 그대로';
   return `<section class="sec srcsec"><h3>${I.ext} 출처</h3><dl class="kv">
   <dt>게시판</dt><dd><a href="https://hojubada.com/housing" target="_blank" rel="noopener">호주바다 숙소</a> (멜번 한인 커뮤니티)</dd>
