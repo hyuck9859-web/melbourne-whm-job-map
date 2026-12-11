@@ -8,7 +8,7 @@ const ACT={pick(id){
   openItem(id)}};
 $('#list').addEventListener('click',e=>{const b=e.target.closest('.item');if(b){openItem(b.dataset.id);return}
   if(e.target.id==='moreBtn'){SHOWN+=100;const st=$('#list').scrollTop;renderList();$('#list').scrollTop=st;return}
-  if(e.target.id==='resetF'){Object.assign(MODE==='jobs'?FJ:FH,MODE==='jobs'?{cat:null,src:'all',area:null,q:'',new:false,fit:false,saved:false,places:false,role:null}:{room:null,area:null,q:'',max:0,gender:'all',recent:false,bills:false,saved:false,short:false});$('#q').value='';$('#qx').hidden=true;renderChips();renderList();MAP.fit(corePts())}});
+  if(e.target.id==='resetF'){Object.assign(MODE==='jobs'?FJ:FH,MODE==='jobs'?{cat:null,src:'all',area:null,q:'',new:false,fit:false,saved:false,places:false,role:null}:{src:'all',room:null,area:null,q:'',max:0,gender:'all',recent:false,bills:false,saved:false,short:false});$('#q').value='';$('#qx').hidden=true;renderChips();renderList();MAP.fit(corePts())}});
 $('#list').addEventListener('pointerover',e=>{const b=e.target.closest('.item');if(b){const m=markerOf(b.dataset.id);m&&MAP.hl(m,true)}});
 $('#list').addEventListener('pointerout',e=>{const b=e.target.closest('.item');if(b){const m=markerOf(b.dataset.id);m&&MAP.hl(m,false)}});
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const c=b.dataset.c;
@@ -123,7 +123,7 @@ function rcalc(){const r=+$('#rRate').value||0,h=+$('#rHrs').value||0,rent=+$('#
 /* suburb table from the loaded listings (last 30 days): count, median rent, distance to the city, jobs within 3 km */
 function renderAreas(){const el=$('#areaRent');if(!el)return;const P_='<p style="padding:14px 18px;margin:0;color:var(--text-2);font-size:14px">';
   if(!LOADED){el.innerHTML=P_+'매물을 불러오면 계산해요.</p>';return}
-  const g={};for(const h of HOMES){if(!h.ll||isCity(h)||ageOf(h)>OLD_D)continue;const k=ckey(h),x=g[k]=g[k]||{k,name:areaName(h),ll:h.ll,a:[],s:[]};if(h.pw>=80&&h.pw<=3000){x.a.push(h.pw);if(h.room==='single'||h.room==='master')x.s.push(h.pw)}}
+  const g={};for(const h of HOMES){if(!h.ll||isCity(h)||(!h.cur&&ageOf(h)>OLD_D))continue;const k=ckey(h),x=g[k]=g[k]||{k,name:areaName(h),ll:h.ll,a:[],s:[]};if(h.pw>=80&&h.pw<=3000){x.a.push(h.pw);if(h.room==='single'||h.room==='master')x.s.push(h.pw)}}
   const rows=Object.values(g).filter(x=>x.a.length>=4).sort((x,y)=>y.a.length-x.a.length).slice(0,16),jl=JOBS.filter(j=>jobBase(j)&&j.ll&&!isCity(j));
   el.innerHTML=rows.length?`<table class="stack"><thead><tr><th>동네</th><th>매물</th><th>독방 중간값</th><th>전체 중간값</th><th>시티까지</th><th>3km 안 공고</th></tr></thead><tbody>${rows.map(x=>{const p={lat:x.ll[0],lon:x.ll[1]},nj=jl.filter(j=>hav(p,{lat:j.ll[0],lon:j.ll[1]})<=3).length;
     return `<tr><td data-l="동네"><button type="button" class="linkbtn" data-area="${esc(x.k)}" data-n="${esc(x.name)}" data-ll="${x.ll[0]},${x.ll[1]}">${esc(x.name)}</button></td><td data-l="매물">${x.a.length}</td><td data-l="독방 중간값">${x.s.length>=3?'$'+median(x.s)+'/주':'—'}</td><td data-l="전체 중간값">$${median(x.a)}/주</td><td data-l="시티까지">직선 ${kmTxt(hav(CITY,p))}</td><td data-l="3km 안 공고">${nj}</td></tr>`}).join('')}</tbody></table>`:P_+'계산할 만큼 매물이 모이지 않았어요.</p>'}
@@ -148,7 +148,7 @@ function renderSources(){
   $$('table.stack').forEach(t=>{const hs=[...t.tHead.rows[0].cells].map(c=>c.textContent);t.querySelectorAll('tbody tr').forEach(r=>[...r.cells].forEach((c,i)=>c.dataset.l=hs[i]||''))})}
 
 /* ---------- 한인/현지 toggle, chip bar ---------- */
-$('#kseg').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;FJ.src=b.dataset.s;LS.set('mwh.src',FJ.src);SHOWN=60;if(DETAIL)closeDetail(true);renderList();$('#list').scrollTop=0;MAP.fit(corePts())});
+$('#kseg').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;if(MODE==='homes'){FH.src=b.dataset.s;LS.set('mwh.hsrc',FH.src)}else{FJ.src=b.dataset.s;LS.set('mwh.src',FJ.src)}SHOWN=60;if(DETAIL)closeDetail(true);renderList();$('#list').scrollTop=0;MAP.fit(corePts())});
 {const c=$('#chips');c.addEventListener('scroll',()=>chipEdges(),{passive:true});new ResizeObserver(()=>chipEdges()).observe(c);
   $('#cPrev').onclick=()=>c.scrollBy({left:-c.clientWidth*.7,behavior:'smooth'});$('#cNext').onclick=()=>c.scrollBy({left:c.clientWidth*.7,behavior:'smooth'});
   c.addEventListener('wheel',e=>{if(c.scrollWidth<=c.clientWidth)return;const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;c.scrollLeft+=d*(e.deltaMode===1?33:1);e.preventDefault();e.stopPropagation()},{passive:false})}

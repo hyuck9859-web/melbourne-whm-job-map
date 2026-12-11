@@ -14,7 +14,7 @@ Each record keeps the source URL, the dates, and for every tag or warning the ex
 phrase from the post that triggered it ("ev"). Emails and phone numbers are removed
 from excerpts; the app links to the original post for contact details.
 """
-import html, json, math, os, re, sys, time, urllib.parse, urllib.request
+import hashlib, html, json, math, os, re, sys, time, urllib.parse, urllib.request
 from datetime import datetime, timedelta, timezone
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -77,7 +77,9 @@ def page_lines(page):
 
 EMAIL = re.compile(r'[\w.+-]+@[\w-]+(?:\.[\w-]+)+')
 PHONE = re.compile(r'(?:\+?61[\s.-]?|0)4\d{2}[\s.-]?\d{3}[\s.-]?\d{3}|(?:\+?61[\s.-]?|0)[2378][\s.-]?\d{4}[\s.-]?\d{4}|\b04\d{8}\b')
-KAKAO = re.compile(r'(?i)(카톡|카카오톡?|kakao(?:talk)?|오픈채팅|위챗|wechat|라인|line)\s*(?:id|아이디)?\s*[:：]?\s*[A-Za-z0-9_.-]{3,}')
+# English names only as whole words, and "line" only when an id follows ("Caroline Springs", "tram line 86" stay)
+KAKAO = re.compile(r'(?i)(카톡|카카오톡?|(?<![a-z])kakao(?:talk)?(?![a-z])|오픈채팅|위챗|(?<![a-z])wechat(?![a-z])|라인|(?<![a-z])line(?=\s*(?:id\b|아이디|[:：])))'
+                   r'\s*(?:id|아이디)?\s*[:：]?\s*[A-Za-z0-9_.-]{3,}')
 
 
 def scrub(s):
@@ -679,6 +681,258 @@ def hb_home(url, page):
             'excerpt': excerpt(body), 'rules': HOME_RULES, **({'img': imgs} if imgs else {})}
 
 
+# ------------------------------------------------------------------ Flatmate Finders (rooms in share houses, English)
+# robots.txt allows the room pages (checked 2026-12-11). Each run reads the first FF_PAGES list pages, then opens only
+# listings that are new or whose list card changed, 3 s apart, one try each; a 403/429 stops the run and the
+# previous listings are kept. Never stored: the occupants' age, gender, sexuality, names or "About occupants" text,
+# or the age a listing asks for. The pages show no posting date, so a listing carries the date this app first saw it.
+FF = 'https://www.flatmatefinders.com.au'
+FF_PAGES = int(os.environ.get('FF_PAGES', '25'))
+FF_MAX_FETCH = int(os.environ.get('FF_MAX_FETCH', '120'))
+FF_GAP = 3.0
+FF_RULES = 1        # raise when the parser changes: stored listings are read again (within FF_MAX_FETCH a day)
+FF_IMG = 'https://assets.flatmatefinders.com.au/images/'
+FF_LABELS = {'Home type', 'Home size', 'Parking', 'Rent amount', 'Date available', 'Bedroom size', 'Furniture',
+             'Features', 'Security bond', 'Details'}
+FF_SKIP = re.compile(r'^(?::|Disabled bedroom \(hidden\)|Enable This Bedroom|(?:View )?\d+ photos?|No photos?)$')
+# sentences about who lives there (orientation, pronouns, ages) are left out of anything stored from the text;
+# this drops some harmless sentences too ("straight to the city"), which is the safe side
+FF_PERSONAL = re.compile(r'(?i)\b(?:gay|lesbian|queer|lgbt\w*|lgbtiq\w*|bi|bisexual|straight|trans|transgender|non[- ]?binary|'
+                         r'pan(?:sexual)?|asexual|sexuality|orientation|pronouns?|she/her|he/him|they/them|'
+                         r'\d{2}\s*(?:yo|y/o|years?[\s-]old|yrs?)|(?:early|mid|late)[\s-]?\d0s|in (?:my|our|their) \d0s|aged?\s*\d{2})\b')
+
+
+def ff_clean(text):
+    parts = re.split(r'(?<=[.!?])\s+|\n+', text or '')
+    return '\n'.join(x for x in parts if x.strip() and not FF_PERSONAL.search(x))
+FF_TAGS = {'tram': r'\btrams?\b', 'train': r'\btrain(?:s|\s+station|\s+line)?\b|\bstation\b', 'gym': r'\bgym\b|\bswimming pool\b'}
+FF_TAG_RE = {k: re.compile(p, re.I) for k, p in FF_TAGS.items()}
+
+
+def mel_today():
+    return (NOW + timedelta(hours=10)).strftime('%Y-%m-%d')   # the run is at 05:17-06:17 Melbourne time
+
+
+def ff_get(url):
+    try:
+        return get(url, tries=1)
+    except Exception as e:  # noqa: BLE001
+        if re.search(r'HTTP Error (?:403|429)', str(e)):
+            raise RuntimeError(f'Flatmate Finders refused the request ({e}); stopped') from e
+        raise
+
+
+def ff_list():
+    """Cards on the first FF_PAGES list pages: id, path, suburb and a short hash of the card's price, home type
+    and date (the occupants line is not part of it), used to see whether a stored listing changed."""
+    cards, ids = [], set()
+    for n in range(1, FF_PAGES + 1):
+        if n > 1:
+            time.sleep(FF_GAP)
+        page = ff_get(f'{FF}/rooms/melbourne' + (f'?page={n}' if n > 1 else ''))
+        got = 0
+        for m in re.finditer(r'<a\s([^>]*\bclass="profitem"[^>]*)>(.*?)</a>', page, re.S):
+            attrs = m.group(1)
+            h = re.search(r'href="(/share-house-melbourne-[a-z0-9-]+-\d{4}-(\d+))"', attrs)
+            sub = re.search(r'data-suburb="([^"]+)"', attrs)
+            if not h or not sub or 'data-proftype="SharedHome"' not in attrs or h.group(2) in ids:
+                continue
+            ids.add(h.group(2))
+            got += 1
+            lines = page_lines(m.group(2))
+            lines = lines[:lines.index('Occupants')] if 'Occupants' in lines else lines[:8]
+            sig = '|'.join(l for l in lines if l != 'Free to message')
+            cards.append({'id': h.group(2), 'path': h.group(1), 'suburb': html.unescape(sub.group(1)).strip(),
+                          'sig': hashlib.sha1(sig.encode()).hexdigest()[:12]})
+        if not got:
+            break
+    return cards
+
+
+def ff_images(page):
+    """Photos of this listing only: the hero gallery above "Similar listings", kept only when its count equals the
+    page's own "View N photos" and its first photo is the page's og:image; otherwise none."""
+    cut = page.find('class="similar-prof"')
+    page = page[:cut] if cut > 0 else page
+    a = page.find('owl-carousel owl-theme hero')
+    if a < 0:
+        return []
+    hs = list(dict.fromkeys(re.findall(r'<div class="item"[^>]*\bdata-order="\d+"[^>]*>\s*<img\s[^>]*?io-path="images/([0-9a-f]{32})"', page[a:])))
+    n = re.search(r'>\s*View\s+(\d+)\s+photos?\s*<', page)
+    og = re.search(r'<meta property="og:image" content="https://assets\.flatmatefinders\.com\.au/images/([0-9a-f]{32})[?"]', page)
+    if not hs or not og or og.group(1) != hs[0] or (int(n.group(1)) if n else 1) != len(hs):
+        return []
+    return [FF_IMG + h for h in hs]
+
+
+def ff_fields(lines):
+    """The listing's labelled fields: home-level ones, then one dict per "Bedroom N"."""
+    head, rooms, cur, lab = {}, [], None, None
+    i = lines.index('Home type') if 'Home type' in lines else len(lines)
+    for l in lines[i:]:
+        if l == 'Home Description':
+            break
+        if re.fullmatch(r'Bedroom \d+', l):
+            cur, lab = {}, 'Bedroom'
+            rooms.append(cur)
+        elif l in FF_LABELS:
+            lab = l
+        elif lab and not FF_SKIP.match(l):
+            (head if cur is None else cur).setdefault(lab, []).append(l)
+    return head, rooms
+
+
+def ff_between(lines, start, stops):
+    if start not in lines:
+        return ''
+    out = []
+    for l in lines[lines.index(start) + 1:]:
+        if l in stops:
+            break
+        out.append(l)
+    return '\n'.join(out)
+
+
+def ff_rent(vals):
+    s = re.sub(r'\s+', ' ', ' '.join(vals)).strip()
+    one = re.search(r'Singles\s*(.+?)(?=\s*Couples\b|$)', s)
+    two = re.search(r'Couples\s*(.+)$', s)
+    return (one.group(1).strip() if one else ''), (two.group(1).strip() if two else ''), s
+
+
+def ff_home(url, page, card):
+    lines = page_lines(page[:page.find('class="similar-prof"')] if 'class="similar-prof"' in page else page)
+    head, rooms = ff_fields(lines)
+    if not rooms or 'Rent amount' not in rooms[0]:
+        return None
+    r0 = rooms[0]
+    v = lambda d, k: ' '.join(d.get(k, []))
+    single, couple, rent_s = ff_rent(r0['Rent amount'])
+    price_raw = single or couple
+    pw, unit = weekly_price(price_raw)
+    desc = ff_clean(ff_between(lines, 'Description of the home', {'Home features', 'Bills and expenses', 'Occupants Description'}))
+    bills_txt = ff_clean(ff_between(lines, 'Bills and expenses', {'Occupants Description', 'Flatmate Preferences'}))
+    details = ff_clean(v(r0, 'Details'))
+    pref = lines[lines.index('Flatmate Preferences'):] if 'Flatmate Preferences' in lines else []
+    gender = pref[pref.index('Gender') + 1:][:3] if 'Gender' in pref else []
+    gender = next((g for g in gender if g != ':'), '')
+    feats = r0.get('Features', [])
+    ev, tags = {}, []
+
+    def tag(k, label, value):
+        tags.append(k)
+        ev[k] = f'{label}: {value}'
+    if re.search(r'\(incl\.?\s*bills\)', price_raw, re.I):
+        tag('bills', 'Rent amount', price_raw)
+    elif re.search(r'\(excl\.?\s*bills\)', price_raw, re.I):
+        tag('nobills', 'Rent amount', price_raw)
+    if re.fullmatch(r'Any gender', gender, re.I):
+        tag('any', 'Flatmate Preferences · Gender', gender)
+    elif re.search(r'\b(?:female|wom[ae]n)\b', gender, re.I):
+        tag('female', 'Flatmate Preferences · Gender', gender)
+    elif re.search(r'\b(?:male|m[ae]n)\b', gender, re.I):
+        tag('male', 'Flatmate Preferences · Gender', gender)
+    if couple:
+        tag('couple', 'Rent amount · Couples', couple)
+    if re.match(r'(?i)furnished', v(r0, 'Furniture')):
+        tag('furnished', 'Furniture', v(r0, 'Furniture'))
+    ens = next((f for f in feats if re.search(r'(?i)ensuite|en-suite|own bathroom|private bathroom', f)), '')
+    if ens:
+        tag('ensuite', 'Features', ens)
+    park = v(head, 'Parking')
+    if park and not re.match(r'(?i)no\b', park):
+        tag('parking', 'Parking', park)
+    text = f'{details}\n{desc}'.strip()
+    for k, rx in FF_TAG_RE.items():
+        m = rx.search(text)
+        if m:
+            tags.append(k)
+            ev[k] = snippet(text, m)
+    bed = v(r0, 'Bedroom')
+    room = 'master' if ens else 'shared' if re.match(r'(?i)shared', bed) else 'single' if re.match(r'(?i)private', bed) else 'other'
+    ev['room'] = f'Bedroom: {bed}' + (f' · {ens}' if ens else '')
+    # terms: the listing's own fields win; the rest (notice, warning phrases) from its text
+    terms, flags, tev = home_terms(f'{desc}\n{bills_txt}', pw)
+    bond = v(r0, 'Security bond')
+    m = re.match(r'(?i)(\d{1,2})\s*weeks?$', bond) or re.match(r'(?i)(\d{1,2}|one|a)\s*months?$', bond)
+    if m:
+        k = int(m.group(1)) if m.group(1).isdigit() else 1
+        weeks = 'week' in bond.lower()
+        flags = [f for f in flags if f != 'bond_high']
+        tev.pop('!bond_high', None)
+        terms['bond'] = f'{k}주' if weeks else f'{k}개월'
+        tev['t:bond'] = f'Security bond: {bond}'
+        if (pw or 0) <= 900 and ((weeks and k >= 5) or (not weeks and k >= 2)):
+            flags.append('bond_high')
+            tev['!bond_high'] = tev['t:bond']
+    avail_raw = v(r0, 'Date available')
+    m = re.search(r'(?i)\bfor\s+(\d{1,2})\s*(weeks?|wks?|months?|mths?)', avail_raw)
+    if m:
+        terms['min'] = m.group(1) + ('주' if m.group(2).lower().startswith('w') else '개월')
+        tev['t:min'] = f'Date available: {avail_raw}'
+    ev.update(tev)
+    t = re.search(r'<title>([^<]*)</title>', page)
+    kind = re.search(r'\|\s*\$[^,|]*,\s*([^|]+?)\s*\|', html.unescape(t.group(1))) if t else None
+    kind = kind.group(1) if kind else ' '.join(x for x in (v(head, 'Home size'), v(head, 'Home type')) if x)
+    n = len(rooms)
+    facts = [['집', ' · '.join(x for x in (v(head, 'Home type'), v(head, 'Home size')) if x)], ['주차', park]]
+    for k, r in enumerate(rooms[:3], 1):
+        pre = f'방 {k} ' if n > 1 else ''
+        facts += [[f'{pre}방'.strip(), v(r, 'Bedroom')], [f'{pre}렌트', ff_rent(r.get('Rent amount', []))[2]],
+                  [f'{pre}입주 가능', v(r, 'Date available')], [f'{pre}방 크기', v(r, 'Bedroom size')],
+                  [f'{pre}가구', v(r, 'Furniture')], [f'{pre}방 특징', ', '.join(r.get('Features', []))],
+                  [f'{pre}본드', v(r, 'Security bond')]]
+    if gender:
+        facts.append(['원하는 사람 성별', gender])
+    imgs = ff_images(page)
+    return {'src': 'ffinders', 'id': 'ff:' + card['id'], 'url': url,
+            'title': f"{card['suburb']} 쉐어하우스 · {kind}" + (f' · 방 {n}개' if n > 1 else ''),
+            'area': card['suburb'], 'areaKo': '', 'price': price_raw, 'pw': pw, 'unit': unit,
+            'avail': re.sub(r'(?i)\s+for\s+.*$', '', avail_raw)[:40], 'room': room, 'tags': tags, 'terms': terms,
+            'flags': flags, 'ev': ev, 'excerpt': excerpt(text.strip()), 'facts': [f for f in facts if f[1]],
+            'lang': 'en', 'rules': HOME_RULES, 'ffc': card['sig'], 'ffr': FF_RULES,
+            **({'img': imgs[:HB_IMG_MAX]} if imgs else {}), **({'imgN': len(imgs)} if len(imgs) > HB_IMG_MAX else {})}
+
+
+def src_ffinders(prev):
+    old = {r['id']: r for r in prev if r.get('src') == 'ffinders'}
+    cards = ff_list()
+    log(f'ffinders: {len(cards)} listings on the first {FF_PAGES} list pages')
+    out, fetched = [], 0
+    for c in cards:
+        o = old.get('ff:' + c['id'])
+        if o and o.get('ffc') == c['sig'] and o.get('ffr') == FF_RULES:
+            out.append(dict(o, rules=HOME_RULES))       # unchanged card: not opened again
+            continue
+        ll = geocode(c['suburb'])
+        if ll and km(CBD, ll) > MAX_KM:
+            continue                                  # too far from the city: not opened
+        if fetched >= FF_MAX_FETCH:
+            if o:
+                out.append(o)                         # changed, over today's limit: old copy until tomorrow
+            continue
+        time.sleep(FF_GAP)
+        try:
+            page = ff_get(FF + c['path'])
+            fetched += 1
+        except RuntimeError:
+            raise
+        except Exception as e:  # noqa: BLE001
+            log('  fail', c['path'], e)
+            if o:
+                out.append(o)
+            continue
+        rec = ff_home(FF + c['path'], page, c)
+        if not rec:
+            log('  ffinders: could not read', c['path'])
+            continue
+        rec['seen'] = (o or {}).get('seen') or mel_today()
+        rec['posted'] = rec['seen']
+        out.append(rec)
+    log(f'ffinders: fetched {fetched}, kept {len(out)}')
+    return out
+
+
 # ------------------------------------------------------------------ Employment Hero
 def src_employmenthero():
     out, page, pages = [], 1, 1
@@ -967,7 +1221,9 @@ def collapse_reposts(items, org_key):
     for x in items:
         org = _norm(x.get(org_key)) if org_key else ''
         t, e = _norm(x.get('title')), _norm(x.get('excerpt'))[:60]
-        if x.get('src') != 'hojubada':  # company boards: only an exact repeat (same title, place) is a copy
+        if x.get('src') == 'ffinders':  # one listing per id on that site
+            keys = []
+        elif x.get('src') != 'hojubada':  # company boards: only an exact repeat (same title, place) is a copy
             keys = [(x.get('src'), org, 'ta', t + '|' + _norm(x.get('area')))]
         elif org:   # same poster: a matching title or a matching opening is enough
             keys = [(x.get('src'), org, 't', t), (x.get('src'), org, 'e', e)]
@@ -1032,6 +1288,7 @@ def main():
         meta = {}
         raw = (run_source('hojubada', lambda: hb_collect('housing', HB_HOME_DAYS, phomes, hb_home), phomes, meta) if HOJUBADA
                else hb_paused(phomes, ph.get('sources', {}).get('hojubada'), HB_HOME_DAYS, meta))
+        raw += run_source('ffinders', lambda: src_ffinders(phomes), phomes, meta)
         homes = []
         for h in raw:
             h['pw'], h['unit'] = weekly_price(h.get('price', ''))
