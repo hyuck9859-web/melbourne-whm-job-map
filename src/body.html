@@ -5,6 +5,7 @@
       <h1>멜버른 워홀 <span class="lg">잡·집 </span>지도</h1>
       <div class="by" id="upd">매일 자동 업데이트</div>
     </div>
+    <button class="ihbtn" id="instHead" type="button" hidden aria-label="앱 다운로드"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="l">앱 다운로드</span><span class="s">앱 받기</span></button>
   </div>
   <div class="mode" role="tablist" aria-label="잡 또는 부동산 보기">
     <a href="#jobs" data-m="jobs" role="tab" aria-selected="true">잡 <span class="n" id="nJobs"></span></a>
@@ -41,7 +42,7 @@
       <div class="kseg" id="kseg" role="radiogroup" aria-label="공고 종류" hidden></div>
       <div class="sum" id="sum"></div>
       <div class="srcline" id="srcline"></div>
-      <div class="sortrow"><span id="count" aria-live="polite"></span><span class="fsel" id="fsel"></span></div>
+      <div class="sortrow"><span id="count" aria-live="polite"></span><button class="iconbtn rf" id="refreshBtn" type="button" aria-label="새 데이터 확인" title="새 데이터 확인"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button><span class="fsel" id="fsel"></span></div>
       <div class="activef" id="activef"></div>
     </div>
     <div class="list" id="list" role="list" aria-label="목록"><div class="loading">공고와 매물을 불러오는 중…</div></div>
@@ -51,6 +52,7 @@
 
 <main class="view page" id="v-me" hidden>
   <div class="wrap">
+    <nav class="mejump" id="mejump" aria-label="바로 가기"></nav>
     <h2>내 이력서로 맞는 일 찾기</h2>
     <p class="lead">이력서를 올리면 경력·자격·언어를 찾아 공고마다 맞춤 점수와 이유를 보여줍니다. 찾은 내용은 아래에서 고칠 수 있고, 이력서가 없어도 직접 체크하면 됩니다.</p>
     <label class="drop" id="drop"><input type="file" id="file" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" hidden><b>이력서 파일 선택 또는 끌어다 놓기</b><span>PDF · Word(.docx) · 텍스트 파일. 사진·스캔본은 아래 칸에 내용을 붙여 넣어 주세요.</span></label>
@@ -61,7 +63,7 @@
     <h3 class="h">내 이력서로 본 추천 직무</h3>
     <p class="lead">이력서에서 찾은 경험과 원하는 직종으로 아래 다섯 분야를 맞는 순서대로 보여줍니다. 숫자는 지금 수집된 공고 중 그 직무 이름이 제목에 들어간 공고 수입니다.</p>
     <div id="roleRec"></div>
-    <h3 class="h">지원·집 구하기 진행 상황</h3>
+    <h3 class="h" id="track">지원·집 구하기 진행 상황</h3>
     <p class="lead">저장한 공고와 매물입니다. 상세 화면에서 상태를 바꾸면 여기 모입니다. 로그인하면 휴대폰·컴퓨터에서 같은 기록을 봐요.</p>
     <section class="card acct" id="acct" aria-label="계정과 백업"></section>
     <div id="tracker"></div>
@@ -72,7 +74,7 @@
   <div class="wrap">
     <h2>워홀 가이드</h2>
     <p class="lead">숫자와 규칙은 공식 기관 페이지에서 확인한 내용이고, 각 항목에 출처를 달았습니다. <span class="pill">실전 팁</span> 표시는 공식 규정이 아닌 조언입니다.</p>
-    <div class="card instcard"><img src="icons/icon-192.png" alt="" width="40" height="40"><div><b>휴대폰에 앱으로 설치</b><span>홈 화면에 아이콘을 만들어 앱처럼 열 수 있어요. 아이폰은 사파리 공유 버튼 → “홈 화면에 추가”, 안드로이드는 크롬 메뉴 → “앱 설치”(또는 “홈 화면에 추가”). 카카오톡 안에서 열었다면 먼저 기본 브라우저로 여세요.</span></div><button class="btn sm" type="button" id="instOpen">설치하기</button></div>
+    <div class="card instcard"><img src="icons/icon-192.png" alt="" width="40" height="40"><div><b>휴대폰·PC에 앱으로 받기</b><span>아이폰·안드로이드·PC 모두 받을 수 있어요. 지금 기기에 맞는 방법을 보여 드려요.</span></div><button class="btn sm" type="button" id="instOpen">앱 다운로드</button></div>
     <nav class="toc" aria-label="가이드 목차"><a href="#guide/roles">직무 찾기</a><a href="#guide/pay">시급·세금 계산</a><a href="#guide/rules">일할 때 규칙</a><a href="#guide/flags">공고 경고 표시</a><a href="#guide/week1">도착 첫 주</a><a href="#guide/tpl">지원 문구</a><a href="#guide/rent">집 구할 때 규칙</a></nav>
 
     <h3 class="h" id="g-roles">직무 찾기 — 다섯 분야</h3>
@@ -170,4 +172,5 @@
   <a href="#sources" data-v="sources"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>출처</a>
 </nav>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<div class="inst" id="inst" role="dialog" aria-label="앱으로 설치" hidden></div>
+<div class="inst" id="inst" role="region" aria-label="앱 설치 안내" hidden></div>
+<div class="isbg" id="instSheet" hidden></div>

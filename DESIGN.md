@@ -142,15 +142,29 @@ components:
 
 - 설정: `src/js/05-config.js`의 `SB={url,key,signup}`. 비어 있으면 로그인 칸 대신 '이 기기에만 저장 중'과 백업 버튼만 보인다.
 - 로그인: Supabase Auth REST를 라이브러리 없이 호출 — `POST /auth/v1/otp`(코드 메일, `create_user`=signup) → `POST /auth/v1/verify`(type email) → 세션 `mwh.sb`{at, rt, exp, email, uid}, 만료 1분 전 `grant_type=refresh_token`으로 갱신, 401이면 한 번 갱신 후 재시도.
-- 저장: `user_state(user_id pk, data jsonb, updated_at)` 한 사람 한 행, RLS로 자기 행만. `data`={app, v, saved, del, check, checkU}.
+- 저장: `user_state(user_id pk, data jsonb, updated_at)` 한 사람 한 행, RLS로 자기 행만. `data`={app, v, saved(메모 n·일정 d·tm·dt 포함), del, hide, check, checkU}.
 - 병합: `putSaved()`가 바뀐 항목에 `u`(시각)를, 지운 항목에 `DEL[id]`(시각)를 남긴다. `mergeState()`는 항목마다 더 최근 변경을 고르고, 항목보다 최근의 삭제가 있으면 지운다. 체크리스트는 `checkU`가 최근인 쪽 전체. 4개월 지난 삭제 기록은 버린다. 서버·파일에서 온 항목은 `cleanItem()`으로 문자열 필드만 남긴다.
 - 동기화 시점: 로그인 직후, 페이지 열 때, 변경 1.5초 뒤, 다시 화면에 돌아올 때(30초 간격). 순서는 내려받기 → 병합 → 올리기(upsert).
 - 백업 파일: 같은 `data` 형식의 JSON을 내려받고, 불러오면 같은 병합 규칙으로 합친다.
 
 ## 앱 설치 (PWA)
 
-- `manifest.webmanifest`(standalone, 시작 `./#jobs`), `icons/`(192·512·애플 180, 핀이 가운데 60% 안이라 maskable로도 씀), `sw.js`(같은 출처 GET만, 네트워크 우선 → 실패하면 캐시, 파일당 한 벌). 지도·글꼴은 캐시하지 않는다.
-- 설치 안내는 GitHub Pages(또는 localhost)에서만: 크롬·엣지는 `beforeinstallprompt`가 오면 하단 카드에 '설치' 버튼, 아이폰 사파리와 카카오톡 같은 인앱 브라우저는 방법을 안내한다. 닫으면 `mwh.inst`에 저장해 다시 띄우지 않는다. 가이드 맨 위 카드에서 언제든 다시 열 수 있다.
+- `manifest.webmanifest`(id `./`, standalone, 시작 `./#jobs`, 바로가기 잡·부동산·지원 현황, `launch_handler` focus-existing), `icons/`(192·512·애플 180, 핀이 가운데 60% 안이라 maskable로도 씀, `qr-app.svg`), `sw.js`(같은 출처 GET만, 네트워크 우선 → 실패하면 캐시, 파일당 한 벌, 캐시 `mwh-v2`). 지도·글꼴은 캐시하지 않는다.
+- '앱 다운로드' 버튼: 헤더(휴대폰은 '앱 받기'), 하단 카드, 가이드 맨 위 카드. 크롬·엣지·삼성 인터넷에서 `beforeinstallprompt`가 오면 버튼 한 번으로 브라우저 설치 창을 띄운다. 그렇지 않으면 기기별 설치 시트(`src/js/65-install.js`)를 연다.
+- 설치 시트: 탭 아이폰·아이패드 / 안드로이드 / PC·맥, 지금 기기를 자동 선택. 아이폰은 사파리 화면을 본뜬 그림 3단계(⋯ → 공유 → 홈 화면에 추가 → '웹 앱으로 열기' 켜고 추가)와 '사파리는 7일 넘게 안 열면 기록이 지워질 수 있다'는 안내. 아이폰은 사파리와 설치한 앱의 저장 공간이 따로라, 저장한 기록이 있으면 '백업 파일 받기'를 먼저 권한다. PC에서는 QR(`?install=1`)로 휴대폰에서 바로 시트를 연다.
+- 인앱 브라우저(카카오톡·인스타그램·페이스북·라인·네이버·다음): 설치 불가 안내와 '기본 브라우저로 열기' — 안드로이드는 `intent://…;package=com.android.chrome`, 아이폰 카카오톡은 `kakaotalk://web/openExternal`(비공식이지만 널리 쓰임), 라인은 `openExternalBrowser=1`. 없으면 메뉴 위치 안내와 링크 복사.
+- 하단 카드는 페이지를 연 지 4초 뒤 한 번. 닫으면 2주(아이폰은 방법을 본 뒤 1주) 쉬고, 설치되면(`appinstalled`) 다시 띄우지 않는다(`mwh.inst`). 앱으로 실행 중이면 헤더 버튼을 숨기고 가이드 카드는 '다른 기기 설치 방법'이 된다.
+- 아이폰: 16px보다 작은 입력칸에 포커스가 가면 화면이 확대되므로 iOS에서만 viewport에 `maximum-scale=1`(iOS는 손가락 확대는 그대로 허용). 반쯤 열린 목록 시트는 넘치는 부분을 잘라 페이지 자체가 스크롤되지 않게 한다(`html`·`.panel` overflow hidden). 가로 모드 노치는 `env(safe-area-inset-*)`.
+- 테스트: localhost에서만 `?uatest=ios|kakao|insta|android|samsung|mac|firefox`로 기기별 시트를 볼 수 있다.
+
+## 편의 기능
+
+- 지원 현황(`src/js/68-track.js`): 저장한 항목마다 메모(1000자), 다음 일정(면접·트라이얼·인스펙션·연락·서류 마감·입주·기타, 날짜, 선택 시간). 상세의 '내 진행 상태'와 지원 현황의 연필 버튼에서 고친다. 맨 위 '다가오는 일정'(이틀 지난 것까지), '내 이력서' 맨 위 바로 가기(`#me/track`).
+- 캘린더: `.ics`(멜버른 시간 `TZID=Australia/Melbourne`+VTIMEZONE, 시간이 없으면 종일, 2시간 전 알림, 75바이트 줄 접기)와 구글 캘린더 링크(`ctz=Australia/Melbourne`). 아티팩트 미리보기에서는 파일 저장이 안 되므로 구글 링크만.
+- 직접 추가: 지원 현황의 '+ 직접 추가' — 공고/집, 제목, 업체·동네, 링크(https만), 상태, 메모. id는 `m:…`.
+- 관심 없음: 상세에서 숨기면 목록·지도에서 빠지고, '숨긴 글' 토글로만 보인다(`HIDE[id]`=숨긴 시각, 다시 보이면 음수 시각).
+- 지난 방문 후 새 글: 페이지가 뒤로 갈 때 본 글 id를 `mwh.seen`에 남기고, 다음에 열면 그 뒤 들어온 글에 '새 글' 배지와 요약 칸 '지난 방문 후 새 글'(누르면 그것만).
+- 새 데이터 확인: 목록 개수 옆 새로고침 버튼(바로 확인), 앱으로 돌아올 때(30분 간격), 인터넷이 다시 연결될 때. 오프라인이면 개수 줄에 '오프라인 · 저장된 데이터'.
 
 ## 컴포넌트
 

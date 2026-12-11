@@ -76,15 +76,6 @@ const drop=$('#drop');['dragenter','dragover'].forEach(t=>drop.addEventListener(
 ['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('over')}));
 drop.addEventListener('drop',e=>takeFile(e.dataTransfer.files[0]));
 $('#pasteGo').onclick=()=>{const t=$('#paste').value.trim();if(!t){toast('내용을 붙여 넣어 주세요');return}applyAnalysis(t,'');$('#paste').value=''};
-function renderTracker(){const items=Object.entries(saved);
-  if(!items.length){$('#tracker').innerHTML='<div class="card pane"><p style="margin:0;color:var(--text-2);font-size:14px">아직 저장한 공고나 매물이 없습니다. 상세 화면의 저장이나 진행 상태 버튼을 누르면 여기 모입니다.</p></div>';return}
-  $('#tracker').innerHTML=[['job','공고',JSTAT],['place','가게',JSTAT],['home','집',HSTAT]].map(([k,l,st])=>{const xs=items.filter(([,v])=>v.kind===k);if(!xs.length)return'';
-    const cnt=st.map(s=>[s,xs.filter(([,v])=>v.s===s).length]).filter(x=>x[1]).map(([s,n])=>`${s} ${n}`).join(' · ');
-    return `<div class="card" style="margin-top:12px"><div style="padding:14px 18px 6px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${l} ${xs.length}</b><span style="font-size:13px;color:var(--text-2)">${cnt}</span></div><ul class="trk">${xs.map(([id,v])=>{const live=id.startsWith('p:')||IDX.has(id);
-      return `<li><div><a href="${U(live?v.link:v.url||v.link)}"${live?'':' target="_blank" rel="noopener"'}>${esc(v.title)}</a><small>${esc(v.sub||'')}${v.t?' · '+esc(v.t):''}${live||!LOADED?'':' · 목록에서 내려감 (원문 링크)'}</small></div><div style="display:flex;gap:4px;align-items:center"><select data-id="${esc(id)}" aria-label="진행 상태">${st.map(s=>`<option${v.s===s?' selected':''}>${s}</option>`).join('')}</select><button class="iconbtn" type="button" data-del="${esc(id)}" aria-label="목록에서 지우기">${I.x}</button></div></li>`}).join('')}</ul></div>`}).join('')}
-$('#tracker').addEventListener('change',e=>{const id=e.target.dataset.id;if(id&&saved[id]){saved[id].s=e.target.value;saved[id].t=new Date().toLocaleDateString('ko-KR');putSaved();renderTracker()}});
-$('#tracker').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(b){delete saved[b.dataset.del];putSaved();renderTracker();toast('지웠습니다')}});
-
 /* ---------- guide ---------- */
 const WEEK1=[
 ['tfn','TFN(세금 번호) 신청','일을 시작할 때 고용주에게 TFN 신고서를 내고 워홀 비자라고 알립니다.',ATO_WHM,'ATO'],
@@ -158,7 +149,7 @@ function route(){let h=decodeURIComponent(location.hash.replace(/^#/,''))||MODE;
   $$('[data-v]').forEach(a=>a.dataset.v===view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   if(view==='map'){const m=v==='homes'?'homes':'jobs';if(m!==MODE)setMode(m,!!id);
     requestAnimationFrame(()=>{MAP.draw();MAP.ensure();if(id){if(LOADED||id.startsWith('p:'))openItem(id);else PENDING=id}else if(DETAIL)closeDetail()})}
-  else if(view==='me')renderMe();
+  else if(view==='me'){renderMe();if(id==='track')requestAnimationFrame(()=>$('#track').scrollIntoView({block:'start'}))}
   else if(view==='guide'){const el=id&&(id.startsWith('roles-')?$('#role-'+id.slice(6)):$('#g-'+id));if(el)requestAnimationFrame(()=>el.scrollIntoView({block:'start'}))}
   else if(view==='sources')renderSources()}
 addEventListener('hashchange',route);
@@ -168,7 +159,7 @@ addEventListener('hashchange',route);
 async function load(pre){const[j,h,g]=await Promise.all(['jobs','homes','geo'].map(n=>pre&&n==='jobs'?pre:getJSON(`data/${n}.json`)));
   GEO=g||{};META.jobs=j&&Array.isArray(j.jobs)?j:null;META.homes=h&&Array.isArray(h.homes)?h:null;
   JOBS=(META.jobs?j.jobs:fallbackJobs()).map(normJob);HOMES=(META.homes?h.homes:[]).map(normHome);
-  IDX=new Map([...JOBS,...HOMES].map(x=>[x.id,x]));LOADED=true;
+  IDX=new Map([...JOBS,...HOMES].map(x=>[x.id,x]));LOADED=true;markNew();
   setHome();calcMed();rescore();
   $('#nJobs').textContent=JOBS.length.toLocaleString();$('#nHomes').textContent=HOMES.length.toLocaleString();
   $('#upd').textContent=META.jobs?`${melFmt(META.jobs.generatedAt)} 업데이트 · 매일 자동`:'2026.12.9 스냅샷';
@@ -179,31 +170,11 @@ async function load(pre){const[j,h,g]=await Promise.all(['jobs','homes','geo'].m
 /* an installed app is often resumed from memory instead of reloaded: when it comes back to the screen,
    check (at most every 30 minutes) whether the daily data changed and swap it in */
 let LCHK=Date.now();
-async function refreshData(){if(!LOADED||!META.jobs||Date.now()-LCHK<30*60e3)return;LCHK=Date.now();
-  const j=await getJSON('data/jobs.json');if(!j||!Array.isArray(j.jobs)||j.generatedAt===META.jobs.generatedAt)return;
-  await load(j);toast('새 공고·매물로 업데이트했어요')}
+async function refreshData(force){if(!LOADED||!META.jobs||(!force&&Date.now()-LCHK<30*60e3))return'skip';LCHK=Date.now();
+  const j=await getJSON('data/jobs.json');if(!j||!Array.isArray(j.jobs))return'fail';if(j.generatedAt===META.jobs.generatedAt)return'same';
+  await load(j);toast('새 공고·매물로 업데이트했어요');return'new'}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshData()});
 addEventListener('pageshow',e=>{if(e.persisted)refreshData()});
-applyMode();renderChips();renderList();renderGuide();route();load();
 setInterval(()=>{if(LOADED&&!$('#v-map').hidden&&!DETAIL&&!FJ.places){}else if(LOADED&&FJ.places&&!DETAIL&&!$('#v-map').hidden)renderList()},60000);
 const hint=$('#maphint');try{if(!localStorage.getItem('mwh.hint')){setTimeout(()=>hint.classList.add('show'),900);setTimeout(()=>hint.classList.remove('show'),4200);localStorage.setItem('mwh.hint','1')}}catch(e){}
 
-/* ---------- install as an app (PWA): GitHub Pages only, not inside the Claude artifact ---------- */
-const PWA_OK=/github\.io$|^localhost$/.test(location.hostname),UA_=navigator.userAgent;
-const STANDALONE=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-const IOS=/iPhone|iPad|iPod/.test(UA_)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),INAPP=/KAKAOTALK|Instagram|FBAN|FBAV|Line\//i.test(UA_);
-let INSTP=null;
-if(PWA_OK&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();INSTP=e;showInst()});
-addEventListener('appinstalled',()=>{INSTP=null;LS.set('mwh.inst','done');$('#inst').hidden=true;toast('홈 화면에 설치했어요')});
-function instHow(){return INAPP?'카카오톡·인스타그램 같은 앱 안의 브라우저에서는 설치할 수 없어요. 메뉴에서 기본 브라우저(사파리·크롬)로 연 뒤 다시 해 주세요.'
-  :IOS?'사파리 아래쪽 공유 버튼(네모에 위 화살표)을 누르고 “홈 화면에 추가”를 고르세요.':'브라우저 메뉴에서 “앱 설치” 또는 “홈 화면에 추가”를 고르세요.'}
-/* Chrome and Edge say when the page can be installed; iPhone Safari and in-app browsers have no such event, so they get the steps */
-function showInst(force){const el=$('#inst');if(!PWA_OK||STANDALONE||(!force&&LS.get('mwh.inst','')))return;
-  if(!force&&!INSTP&&!IOS&&!INAPP)return;
-  el.innerHTML=`<img src="icons/icon-192.png" alt="" width="40" height="40"><div><b>앱으로 설치</b><span>${INSTP?'홈 화면에 아이콘을 만들어 앱처럼 열어요. 마지막으로 불러온 공고·매물은 인터넷이 없어도 보여요.':esc(instHow())}</span></div>${INSTP?'<button class="btn sm pri" type="button" id="instGo">설치</button>':''}<button class="iconbtn" type="button" id="instX" aria-label="닫기">${I.x}</button>`;
-  el.hidden=false;$('#instX').onclick=()=>{el.hidden=true;LS.set('mwh.inst','later')};
-  const go=$('#instGo');if(go)go.onclick=async()=>{const p=INSTP;INSTP=null;el.hidden=true;p.prompt();const r=await p.userChoice;if(r.outcome!=='accepted')LS.set('mwh.inst','later')}}
-$('#instOpen').onclick=()=>{if(STANDALONE){toast('이미 앱으로 열려 있어요');return}if(!PWA_OK){window.open('https://hyuck9859-web.github.io/melbourne-whm-job-map/#guide','_blank','noopener');return}showInst(true)};
-if(STANDALONE)$('.instcard').hidden=true;
-setTimeout(()=>showInst(),3000);

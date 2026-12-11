@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-fwKHMiRZFoRSxFYjbHaRi54vrByNvAZpq1JmDqADZcw=' https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/; worker-src 'self' blob: https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; frame-src https://www.google.com https://maps.google.com; connect-src 'self' https://hyuck9859-web.github.io https://cdn.jsdelivr.net https://*.supabase.co; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-kerU6YazLCVLp+lqlVh/pD/xmE2reoo0ZxXC0uPPOqU=' https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/; worker-src 'self' blob: https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; frame-src https://www.google.com https://maps.google.com; connect-src 'self' https://hyuck9859-web.github.io https://cdn.jsdelivr.net https://*.supabase.co; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>멜버른 워홀 잡·집 지도</title>
@@ -16,6 +16,7 @@
 <meta name="apple-mobile-web-app-title" content="멜번 잡·집">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -542,6 +543,128 @@ body{height:100vh;height:100dvh}
 .acct .abk{border-top:1px solid var(--border);padding-top:12px}
 .acct .abk small{flex-basis:100%;font-size:12px;color:var(--text-3)}
 .acct label.btn{cursor:pointer}
+
+/* install sheet: header button, the sheet itself (centered on PC, from the bottom on phones), steps with key glyphs, QR */
+.ihbtn{margin-left:6px;display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 11px;border-radius:var(--r-full);border:1px solid var(--border-2);background:var(--surface);color:var(--text);font:500 12.5px/1 var(--font);cursor:pointer;flex:none;white-space:nowrap}
+.ihbtn:hover{background:var(--hover)}
+.ihbtn[hidden]{display:none}
+.isbg{position:fixed;inset:0;z-index:60;background:rgb(0 0 0/42%);display:flex;align-items:center;justify-content:center;padding:16px}
+.isbg[hidden]{display:none}
+.isheet{width:480px;max-width:100%;max-height:calc(100% - 32px);overflow:auto;overscroll-behavior:contain;background:var(--surface);border-radius:16px;box-shadow:var(--sh-high);padding:18px 18px 16px;display:flex;flex-direction:column;gap:14px}
+.ihead{display:flex;gap:12px;align-items:flex-start}
+.ihead img{width:44px;height:44px;border-radius:11px;flex:none}
+.ihead>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;font-size:13px;line-height:1.5;color:var(--text-2)}
+.ihead b{font-size:17px;color:var(--text)}
+.ihead .iconbtn{margin:-8px -8px 0 0}
+.iwarn{background:#fff4e5;border:1px solid #f0c890;border-radius:var(--r-el);padding:12px;display:flex;flex-direction:column;gap:6px;font-size:13px;line-height:1.55;color:var(--text-2)}
+.iwarn b{color:var(--text);font-size:14px}
+.irow{display:flex;gap:8px;flex-wrap:wrap;margin-top:2px}
+.itabs{margin:0}
+.itabs button[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.itabs button small{font-size:11px;font-weight:500;margin-left:3px;opacity:.75}
+.ibody{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.isteps{margin:0;padding:0;list-style:none;counter-reset:s;display:flex;flex-direction:column;gap:12px;width:100%}
+.isteps li{counter-increment:s;position:relative;padding-left:34px;font-size:14px;line-height:1.65}
+.isteps li::before{content:counter(s);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--on-accent);font:600 13px/24px var(--font);text-align:center}
+.key{display:inline-flex;align-items:center;gap:3px;padding:1px 7px;margin:0 1px;border:1px solid var(--border-2);border-radius:6px;background:var(--muted);font-size:13px;font-weight:500;line-height:1.5;vertical-align:1px;white-space:nowrap}
+.key svg{flex:none}
+.inote{margin:0;font-size:13px;color:var(--text-2);line-height:1.55}
+.ibig{height:48px;font-size:15px;width:100%}
+.iqr{display:flex;gap:14px;align-items:center;padding:12px;border:1px solid var(--border);border-radius:var(--r-el);width:100%;box-sizing:border-box}
+.iqr img{width:132px;height:132px;flex:none;image-rendering:pixelated}
+.iqr>div{display:flex;flex-direction:column;gap:4px;font-size:13px;line-height:1.5;color:var(--text-2)}
+.iqr b{color:var(--text);font-size:14px}
+.ifoot{margin:0;font-size:12.5px;color:var(--text-3);line-height:1.5}
+body.noscroll{overflow:hidden}
+.ihbtn .s{display:none}
+@media (max-width:560px){.ihbtn{height:32px;padding:0 10px 0 8px;margin-left:0}.ihbtn .l{display:none}.ihbtn .s{display:inline}}
+@media (max-width:560px){.isbg{align-items:flex-end;padding:0}.isheet{border-radius:16px 16px 0 0;max-height:90%;padding-bottom:calc(18px + env(safe-area-inset-bottom))}.iqr img{width:112px;height:112px}}
+/* iPhone steps drawn like the real screens */
+.isteps.pic{gap:14px}
+.isteps.pic .istep{display:flex;gap:12px;align-items:center;padding-left:34px}
+.istep>div{display:flex;flex-direction:column;gap:3px;min-width:0}
+.istep>div b{font-weight:600;font-size:14px;line-height:1.6}
+.istep>div span{font-size:12.5px;color:var(--text-2);line-height:1.5}
+.mk{width:150px;flex:none;border-radius:12px;background:#eef0f3;padding:8px;box-sizing:border-box;font-size:10.5px;line-height:1.2;color:#111;position:relative}
+.mk .hl{outline:2px solid #0a84ff;outline-offset:1px;border-radius:7px;background:#dbeaff;animation:hlp 1.6s ease-in-out infinite}
+@keyframes hlp{50%{outline-color:#0a84ff55}}
+@media (prefers-reduced-motion:reduce){.mk .hl{animation:none}}
+.mk-bar{display:flex;align-items:center;gap:4px;background:#fff;border-radius:16px;padding:3px 4px;box-shadow:0 1px 2px #0002}
+.mk-k{display:grid;place-items:center;width:20px;height:20px;flex:none;font-size:14px}
+.mk-k svg{width:13px;height:13px}
+.mk-url{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#555;font-size:9.5px;text-align:center}
+.mk-pop{display:flex;justify-content:flex-end;margin-top:6px}
+.mk-pop span{display:inline-flex;align-items:center;gap:3px;background:#fff;border-radius:8px;padding:4px 7px;box-shadow:0 1px 3px #0003;font-weight:600}
+.mk-pop svg{width:11px;height:11px}
+.mk-list{display:flex;flex-direction:column;background:#fff;border-radius:9px;overflow:hidden}
+.mk-list span{display:flex;align-items:center;justify-content:space-between;padding:5px 8px;border-bottom:1px solid #eee}
+.mk-list span:last-child{border-bottom:0}
+.mk-list svg{width:11px;height:11px}
+.mk-dlg{background:#fff;border-radius:9px;padding:6px 7px;display:flex;flex-direction:column;gap:6px}
+.mk-top{display:flex;justify-content:space-between;align-items:center;gap:3px;font-size:9px;white-space:nowrap}
+.mk-top b{font-size:9px;overflow:hidden;text-overflow:ellipsis}
+.mk-top span:first-child{color:#0a84ff}
+.mk-top .hl{color:#0a84ff;font-weight:700;padding:1px 4px}
+.mk-app{display:flex;align-items:center;gap:6px;font-weight:600}
+.mk-app img{width:22px;height:22px;border-radius:5px}
+.mk-tgl{display:flex;justify-content:space-between;align-items:center;font-size:9.5px}
+.mk-tgl i{width:22px;height:13px;border-radius:7px;background:#34c759;position:relative}
+.mk-tgl i::after{content:'';position:absolute;right:1.5px;top:1.5px;width:10px;height:10px;border-radius:50%;background:#fff}
+.inst .btn svg{width:15px;height:15px}
+@media (max-width:400px){.mk{width:128px}.isteps.pic .istep{padding-left:30px;gap:10px}}
+
+/* iPhone: no font inflation in landscape, keep the header and bottom bar clear of the notch in landscape */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;height:100%;overflow:hidden}
+/* the half-open list sheet clips what is below its edge; otherwise the page itself becomes scrollable and on iPhone the header drags away */
+@media (max-width:820px){.panel{overflow:hidden}}
+@media (max-width:820px){.top{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}}
+.bnav{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+
+/* memo and schedule editor, tracker, items added by hand, new-post badge, refresh button */
+.note{margin-top:10px;display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--border);border-radius:var(--r-el);background:var(--muted)}
+.nf{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
+.nf>span{font-size:12px;font-weight:600;color:var(--text-2)}
+.nf textarea,.nf input,.nf select{width:100%;box-sizing:border-box;font:400 16px/1.4 var(--font);padding:8px 10px;border:1px solid var(--border-2);border-radius:var(--r-in);background:var(--surface);color:var(--text);min-height:40px}
+.nf textarea{resize:vertical;min-height:64px}
+.nrow{display:flex;gap:8px;flex-wrap:wrap}
+.nrow .nf{flex:1 1 110px}
+.ncal{display:flex;gap:6px;flex-wrap:wrap}
+.ncal:empty{display:none}
+.btn.ghost{border-color:transparent;background:none;color:var(--text-2)}
+.btn svg{flex:none}
+.linkbtn{border:0;background:none;padding:0;font:inherit;color:var(--info-text);text-decoration:underline;cursor:pointer}
+.badge.new{background:#e6f4ea;color:#137333;font-weight:700}
+.sortrow .rf{width:32px;height:32px;margin-left:-4px}
+.rf.spin svg{animation:rfs .8s linear infinite}
+@keyframes rfs{to{transform:rotate(360deg)}}
+.mejump{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 4px}
+.mejump:empty{display:none}
+.mejump a{display:inline-flex;align-items:center;height:32px;padding:0 12px;border-radius:var(--r-full);background:var(--accent);color:var(--on-accent);font-size:13px;font-weight:600;text-decoration:none}
+.trhead{display:flex;justify-content:flex-end;margin-top:12px}
+.trtop{padding:14px 18px 6px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.trtop span{font-size:13px;color:var(--text-2)}
+.trk li{display:block}
+.trow{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
+.tmain{min-width:0;display:flex;flex-direction:column;gap:2px}
+.tmain a,.tmain b{font-weight:600}
+.tact{display:flex;gap:2px;align-items:center;flex:none}
+.tact select{max-width:96px}
+.tdate{align-self:flex-start;margin-top:3px;font-size:12px;font-weight:600;padding:2px 8px;border-radius:var(--r-full);background:var(--info-soft);color:var(--info-text)}
+.tdate.soon{background:#fde8e8;color:#b3261e}
+.tdate.past{background:var(--muted);color:var(--text-3)}
+.tmemo{margin:2px 0 0;font-size:13px;color:var(--text-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.trk .note{margin:8px 0 4px}
+.upc{margin-top:12px;padding:14px 18px}
+.upc ul{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.upc li{display:flex;align-items:center;gap:10px;font-size:14px}
+.upc .when{flex:none;min-width:84px;font-weight:700;font-size:13px;color:var(--info-text)}
+.upc li.soon .when{color:#b3261e}
+.upc li.past{opacity:.6}
+.upc .what{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.upc em{font-style:normal;font-weight:600;margin-right:6px}
+.madd{margin-top:10px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.madd p{margin:0;font-size:13px;color:var(--text-2)}
+.madd .seg{margin-top:0}
 </style>
 </head>
 <body>
@@ -552,6 +675,7 @@ body{height:100vh;height:100dvh}
       <h1>멜버른 워홀 <span class="lg">잡·집 </span>지도</h1>
       <div class="by" id="upd">매일 자동 업데이트</div>
     </div>
+    <button class="ihbtn" id="instHead" type="button" hidden aria-label="앱 다운로드"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="l">앱 다운로드</span><span class="s">앱 받기</span></button>
   </div>
   <div class="mode" role="tablist" aria-label="잡 또는 부동산 보기">
     <a href="#jobs" data-m="jobs" role="tab" aria-selected="true">잡 <span class="n" id="nJobs"></span></a>
@@ -588,7 +712,7 @@ body{height:100vh;height:100dvh}
       <div class="kseg" id="kseg" role="radiogroup" aria-label="공고 종류" hidden></div>
       <div class="sum" id="sum"></div>
       <div class="srcline" id="srcline"></div>
-      <div class="sortrow"><span id="count" aria-live="polite"></span><span class="fsel" id="fsel"></span></div>
+      <div class="sortrow"><span id="count" aria-live="polite"></span><button class="iconbtn rf" id="refreshBtn" type="button" aria-label="새 데이터 확인" title="새 데이터 확인"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button><span class="fsel" id="fsel"></span></div>
       <div class="activef" id="activef"></div>
     </div>
     <div class="list" id="list" role="list" aria-label="목록"><div class="loading">공고와 매물을 불러오는 중…</div></div>
@@ -598,6 +722,7 @@ body{height:100vh;height:100dvh}
 
 <main class="view page" id="v-me" hidden>
   <div class="wrap">
+    <nav class="mejump" id="mejump" aria-label="바로 가기"></nav>
     <h2>내 이력서로 맞는 일 찾기</h2>
     <p class="lead">이력서를 올리면 경력·자격·언어를 찾아 공고마다 맞춤 점수와 이유를 보여줍니다. 찾은 내용은 아래에서 고칠 수 있고, 이력서가 없어도 직접 체크하면 됩니다.</p>
     <label class="drop" id="drop"><input type="file" id="file" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" hidden><b>이력서 파일 선택 또는 끌어다 놓기</b><span>PDF · Word(.docx) · 텍스트 파일. 사진·스캔본은 아래 칸에 내용을 붙여 넣어 주세요.</span></label>
@@ -608,7 +733,7 @@ body{height:100vh;height:100dvh}
     <h3 class="h">내 이력서로 본 추천 직무</h3>
     <p class="lead">이력서에서 찾은 경험과 원하는 직종으로 아래 다섯 분야를 맞는 순서대로 보여줍니다. 숫자는 지금 수집된 공고 중 그 직무 이름이 제목에 들어간 공고 수입니다.</p>
     <div id="roleRec"></div>
-    <h3 class="h">지원·집 구하기 진행 상황</h3>
+    <h3 class="h" id="track">지원·집 구하기 진행 상황</h3>
     <p class="lead">저장한 공고와 매물입니다. 상세 화면에서 상태를 바꾸면 여기 모입니다. 로그인하면 휴대폰·컴퓨터에서 같은 기록을 봐요.</p>
     <section class="card acct" id="acct" aria-label="계정과 백업"></section>
     <div id="tracker"></div>
@@ -619,7 +744,7 @@ body{height:100vh;height:100dvh}
   <div class="wrap">
     <h2>워홀 가이드</h2>
     <p class="lead">숫자와 규칙은 공식 기관 페이지에서 확인한 내용이고, 각 항목에 출처를 달았습니다. <span class="pill">실전 팁</span> 표시는 공식 규정이 아닌 조언입니다.</p>
-    <div class="card instcard"><img src="icons/icon-192.png" alt="" width="40" height="40"><div><b>휴대폰에 앱으로 설치</b><span>홈 화면에 아이콘을 만들어 앱처럼 열 수 있어요. 아이폰은 사파리 공유 버튼 → “홈 화면에 추가”, 안드로이드는 크롬 메뉴 → “앱 설치”(또는 “홈 화면에 추가”). 카카오톡 안에서 열었다면 먼저 기본 브라우저로 여세요.</span></div><button class="btn sm" type="button" id="instOpen">설치하기</button></div>
+    <div class="card instcard"><img src="icons/icon-192.png" alt="" width="40" height="40"><div><b>휴대폰·PC에 앱으로 받기</b><span>아이폰·안드로이드·PC 모두 받을 수 있어요. 지금 기기에 맞는 방법을 보여 드려요.</span></div><button class="btn sm" type="button" id="instOpen">앱 다운로드</button></div>
     <nav class="toc" aria-label="가이드 목차"><a href="#guide/roles">직무 찾기</a><a href="#guide/pay">시급·세금 계산</a><a href="#guide/rules">일할 때 규칙</a><a href="#guide/flags">공고 경고 표시</a><a href="#guide/week1">도착 첫 주</a><a href="#guide/tpl">지원 문구</a><a href="#guide/rent">집 구할 때 규칙</a></nav>
 
     <h3 class="h" id="g-roles">직무 찾기 — 다섯 분야</h3>
@@ -717,7 +842,8 @@ body{height:100vh;height:100dvh}
   <a href="#sources" data-v="sources"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>출처</a>
 </nav>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<div class="inst" id="inst" role="dialog" aria-label="앱으로 설치" hidden></div>
+<div class="inst" id="inst" role="region" aria-label="앱 설치 안내" hidden></div>
+<div class="isbg" id="instSheet" hidden></div>
 
 <script>
 (()=>{
@@ -1033,7 +1159,8 @@ const I={
  user:sv('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',18),
  train:sv('<rect x="5" y="3" width="14" height="13" rx="3"/><path d="M5 10h14M9 19l-2 2M15 19l2 2"/>'),
  ext:sv('<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',14),
- g:sv('<path d="M9 20l-6-2V4l6 2 6-2 6 2v14l-6-2-6 2zM9 6v14M15 4v14"/>'),check:sv('<path d="M20 6 9 17l-5-5"/>',18)};
+ g:sv('<path d="M9 20l-6-2V4l6 2 6-2 6 2v14l-6-2-6 2zM9 6v14M15 4v14"/>'),check:sv('<path d="M20 6 9 17l-5-5"/>',18),
+ cal:sv('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/>',16),edit:sv('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',18)};
 I.info=sv('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',16);
 I.house=sv('<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>');
 const gUrl=p=>`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.gq)}`;
@@ -1073,6 +1200,11 @@ let saved=LS.get('mwh.saved',null);
 if(!saved){saved={};const old=LS.get('mwhjobs.v2',null)||LS.get('mwhjobs.v1',{})||{};for(const id in old){const p=byId[id];if(p)saved['p:'+id]={s:old[id],t:'',title:p.name,sub:p.addr,kind:'place',link:'#jobs/p:'+id}}LS.set('mwh.saved',saved)}
 /* every change gets a time (u) and every removal a tombstone (DEL), so two devices can be merged item by item */
 let DEL=LS.get('mwh.del',{});
+/* "관심 없음": id -> when it was hidden; a negative time means shown again at that time (so the newer choice wins in sync) */
+let HIDE=LS.get('mwh.hide',{});const isHid=id=>(+HIDE[id]||0)>0;
+const putHide=(id,on)=>{HIDE[id]=on?Date.now():-Date.now();LS.set('mwh.hide',HIDE);onLocalChange()};
+/* posts that were not there at the last visit on this device (load() fills it from mwh.seen) */
+let NEWID=new Set();
 const sig=v=>{const{u,...r}=v;return JSON.stringify(r)},sigs=()=>Object.fromEntries(Object.entries(saved).map(([k,v])=>[k,sig(v)]));
 let LASTS=sigs();
 const putSaved=()=>{const now=Date.now();for(const[k,v]of Object.entries(saved))if(LASTS[k]!==sig(v)){v.u=now;delete DEL[k]}
@@ -1082,8 +1214,8 @@ const putProf=()=>LS.set('mwh.profile',PROF);
 let CHECK=LS.get('mwh.check',{});
 let HOME=CITY;
 let MODE=LS.get('mwh.mode','jobs')==='homes'?'homes':'jobs';
-const FJ={cat:null,src:LS.get('mwh.src','all'),area:null,areaN:'',q:'',new:false,fit:false,saved:false,places:false,role:null,roleN:'',lvl:LS.get('mwh.lvl',false),type:'',old:false,noloc:false};
-const FH={room:null,area:null,areaN:'',q:'',max:0,gender:'all',recent:false,bills:false,saved:false,noloc:false};
+const FJ={cat:null,src:LS.get('mwh.src','all'),area:null,areaN:'',q:'',new:false,fit:false,saved:false,places:false,role:null,roleN:'',lvl:LS.get('mwh.lvl',false),type:'',old:false,noloc:false,hid:false,fresh:false};
+const FH={room:null,area:null,areaN:'',q:'',max:0,gender:'all',recent:false,bills:false,saved:false,noloc:false,hid:false,fresh:false};
 let SORTJ='rec',SORTH='new',HORIGIN='home',SEL=null,DETAIL=false,SHOWN=60,PENDING=null;
 let JOBS=[],HOMES=[],GEO={},META={},LOADED=false,IDX=new Map(),MED={},CL={};
 const MOBILE=()=>matchMedia('(max-width:820px)').matches;
@@ -1096,7 +1228,7 @@ const ageOf=x=>x.when?Math.max(0,Math.floor((Date.now()-x.when)/864e5)):null;
 /* job filters that also set the counts on the toggles and chips: level, employment type, age */
 const OLD_D=45,isCity=x=>!!(x.ll&&x.ll[2]==='city'),isSenior=j=>j.cat==='pro'||j.tags.includes('senior');
 const JT={part:['캐주얼','파트타임','임시'],full:['풀타임'],contract:['계약','인턴','임시']};
-const jobBase=j=>!(FJ.lvl&&isSenior(j))&&!(FJ.type&&!JT[FJ.type].includes(j.type))&&!(!FJ.old&&!FJ.saved&&ageOf(j)>OLD_D);
+const jobBase=j=>FJ.hid?isHid(j.id):!isHid(j.id)&&!(FJ.lvl&&isSenior(j))&&!(FJ.type&&!JT[FJ.type].includes(j.type))&&!(!FJ.old&&!FJ.saved&&ageOf(j)>OLD_D);
 const agoTxt=n=>n==null?'':n===0?'오늘':n===1?'어제':n+'일 전';
 /* distance only when the post names a suburb or a matched shop; a city-level "Melbourne" says nothing about the street */
 const distOf=(x,o=HOME)=>x&&x.ll&&x.ll[2]!=='city'?hav(o,{lat:x.ll[0],lon:x.ll[1]}):null;
@@ -1218,11 +1350,11 @@ function rescore(){const d=PROF?null:defProf();for(const j of JOBS){j._s=score(j
 
 /* ---------- filtering ---------- */
 function placeMatch(p){const q=FJ.q.toLowerCase();if(FJ.saved&&!saved['p:'+p.id])return false;return!q||[p.name,p.sub,p.gcat,p.addr,CATS[p.cat].n].join(' ').toLowerCase().includes(q)}
-function visJobs(){const q=FJ.q.toLowerCase();return JOBS.filter(j=>jobBase(j)&&!(FJ.noloc&&!isCity(j))&&!(FJ.cat&&j.cat!==FJ.cat)&&!(FJ.src==='ko'&&j.lang!=='ko')&&!(FJ.src==='en'&&j.lang!=='en')&&!(FJ.area&&ckey(j)!==FJ.area)&&!(FJ.new&&!(ageOf(j)<=3))&&!(FJ.saved&&!saved[j.id])&&!(FJ.fit&&!(j._s&&j._s.score>=50))&&!(FJ.role&&!roleHit(j,FJ.role))&&!(q&&!j._h.includes(q)))}
+function visJobs(){const q=FJ.q.toLowerCase();return JOBS.filter(j=>jobBase(j)&&!(FJ.noloc&&!isCity(j))&&!(FJ.cat&&j.cat!==FJ.cat)&&!(FJ.src==='ko'&&j.lang!=='ko')&&!(FJ.src==='en'&&j.lang!=='en')&&!(FJ.area&&ckey(j)!==FJ.area)&&!(FJ.new&&!(ageOf(j)<=3))&&!(FJ.fresh&&!NEWID.has(j.id))&&!(FJ.saved&&!saved[j.id])&&!(FJ.fit&&!(j._s&&j._s.score>=50))&&!(FJ.role&&!roleHit(j,FJ.role))&&!(q&&!j._h.includes(q)))}
 const roleHit=(j,k)=>j._roles.some(x=>x===k||x.split(':')[0]===k);
 const roleName=k=>{const[a,i]=k.split(':'),r=ROLEBY[a];return i==null?r.n:r.subs[+i][1]};
 function genderOk(h){const t=h.tags;if(FH.gender==='f')return!(t.includes('male')&&!t.includes('female')&&!t.includes('any'));if(FH.gender==='m')return!(t.includes('female')&&!t.includes('male')&&!t.includes('any'));return true}
-function visHomes(){const q=FH.q.toLowerCase();return HOMES.filter(h=>!(FH.noloc&&!isCity(h))&&!(FH.room&&h.room!==FH.room)&&!(FH.area&&ckey(h)!==FH.area)&&!(FH.max&&!(h.pw&&h.pw<=FH.max))&&genderOk(h)&&!(FH.recent&&!(ageOf(h)<=7))&&!(FH.bills&&!h.tags.includes('bills'))&&!(FH.saved&&!saved[h.id])&&!(q&&!h._h.includes(q)))}
+function visHomes(){const q=FH.q.toLowerCase();return HOMES.filter(h=>(FH.hid?isHid(h.id):!isHid(h.id))&&!(FH.fresh&&!NEWID.has(h.id))&&!(FH.noloc&&!isCity(h))&&!(FH.room&&h.room!==FH.room)&&!(FH.area&&ckey(h)!==FH.area)&&!(FH.max&&!(h.pw&&h.pw<=FH.max))&&genderOk(h)&&!(FH.recent&&!(ageOf(h)<=7))&&!(FH.bills&&!h.tags.includes('bills'))&&!(FH.saved&&!saved[h.id])&&!(q&&!h._h.includes(q)))}
 function vis(){return MODE==='jobs'?(FJ.places?P.filter(placeMatch):visJobs()):visHomes()}
 function sortJobs(a){a=a.slice();if(SORTJ==='dist')a.sort((x,y)=>(distOf(x)??1e9)-(distOf(y)??1e9)||y.when-x.when);else if(SORTJ==='rec'){const sc=x=>((x._s||x._d)?.score??0)-Math.min(ageOf(x),60)*.3;a.sort((x,y)=>sc(y)-sc(x)||y.when-x.when)}else a.sort((x,y)=>y.when-x.when);return a}
 function origin(){if(HORIGIN!=='home'){const j=IDX.get(HORIGIN);if(j&&j.ll)return{lat:j.ll[0],lon:j.ll[1],n:shortName(j)}}return HOME}
@@ -1239,14 +1371,14 @@ function jobItem(j){const c=JC[j.cat]||JC.other,s=j._s,d=distOf(j),sv_=saved[j.i
   <div class="it1"><span class="ttl"><i class="cd" style="background:${c[1]}"></i>${esc(j.title)}</span>${s?`<span class="badge ${s.b}">${s.label} ${s.score}</span>`:''}</div>
   <div class="meta">${esc(j.org||'업체명 미기재')} · ${esc(areaName(j))}${d!=null?` · ${esc(HOME.n)} ${kmTxt(d)}`:''}</div>
   <div class="meta">${j.pay?`<b>${esc(payTxt(j.pay))}</b> · `:''}${j.type?esc(j.type)+' · ':''}${agoTxt(ageOf(j))}${ageOf(j)>30?' · <span class="stale">마감됐을 수 있음</span>':''}${j.reposts?` · 같은 글 ${j.reposts}번 더 올림`:''}</div>
-  <div class="hr"><span class="badge s">${esc(SRCN[j.src]||j.src)}</span>${sv_?`<span class="badge mine">${esc(sv_.s)}</span>`:''}${flagBadges(j)}${KEYT.filter(t=>j.tags.includes(t)).slice(0,4).map(t=>`<span class="badge ${t==='senior'||t==='visa'?'o':'n'}">${TAGL[t]}</span>`).join('')}</div></button>`}
+  <div class="hr">${NEWID.has(j.id)?'<span class="badge new">새 글</span>':''}<span class="badge s">${esc(SRCN[j.src]||j.src)}</span>${sv_?`<span class="badge mine">${esc(sv_.s)}</span>`:''}${flagBadges(j)}${KEYT.filter(t=>j.tags.includes(t)).slice(0,4).map(t=>`<span class="badge ${t==='senior'||t==='visa'?'o':'n'}">${TAGL[t]}</span>`).join('')}</div></button>`}
 function priceHTML(h,big){if(!h.pw)return big?'<div class="dprice">금액 문의</div>':'<span class="price" style="font-size:15px">금액 문의</span>';const u=h.unit==='month'?' (월세 환산)':h.unit==='fortnight'?' (2주 금액 환산)':'';return big?`<div class="dprice">$${h.pw}<small>/주${u}</small></div>`:`<span class="price">$${h.pw}<small>/주${u}</small></span>`}
 function homeItem(h){const o=origin(),d=distOf(h,o),sv_=saved[h.id];
   return `<button class="item${h.id===SEL?' on':''}" data-id="${esc(h.id)}" role="listitem">
   <div class="it1">${priceHTML(h)}<span class="badge n">${RM[h.room]||'기타'}</span></div>
   <div class="ttl" style="font-weight:500;font-size:14px;margin-top:2px">${esc(h.title)}</div>
   <div class="meta">${esc(areaName(h))}${d!=null?` · ${esc(o.n)} ${kmTxt(d)}`:''}${h.avail?` · 입주 ${esc(h.avail)}`:''} · ${agoTxt(ageOf(h))}${h.reposts?` · 재게시 ${h.reposts}회`:''}</div>
-  <div class="hr"><span class="badge s">호주바다</span>${sv_?`<span class="badge mine">${esc(sv_.s)}</span>`:''}${h.flags.filter(f=>HFLAGL[f]).map(f=>`<span class="badge w">${HFLAGL[f][0]}</span>`).join('')}${['bills','nobills','female','male','any','couple','furnished','ensuite','short'].filter(t=>h.tags.includes(t)).map(t=>`<span class="badge ${t==='bills'?'g':'n'}">${HTAGL[t]}</span>`).join('')}</div></button>`}
+  <div class="hr">${NEWID.has(h.id)?'<span class="badge new">새 글</span>':''}<span class="badge s">호주바다</span>${sv_?`<span class="badge mine">${esc(sv_.s)}</span>`:''}${h.flags.filter(f=>HFLAGL[f]).map(f=>`<span class="badge w">${HFLAGL[f][0]}</span>`).join('')}${['bills','nobills','female','male','any','couple','furnished','ensuite','short'].filter(t=>h.tags.includes(t)).map(t=>`<span class="badge ${t==='bills'?'g':'n'}">${HTAGL[t]}</span>`).join('')}</div></button>`}
 function placeItem(p){const hs=hire(p),st=openState(p),js=jobsAt(p.id),sv_=saved['p:'+p.id];
   return `<button class="item${'p:'+p.id===SEL?' on':''}" data-id="p:${p.id}" role="listitem">
   <div class="it1"><span class="nm"><i class="cd" style="background:${CATS[p.cat].c}"></i>${esc(p.name)}</span>${sv_?`<span class="badge mine">${esc(sv_.s)}</span>`:''}</div>
@@ -1260,7 +1392,7 @@ function placeItem(p){const hs=hire(p),st=openState(p),js=jobsAt(p.id),sv_=saved
 function renderList(){const homes=MODE==='homes',places=!homes&&FJ.places;
   const v=homes?sortHomes(visHomes()):places?P.filter(placeMatch):sortJobs(visJobs());
   const unit=homes?'개':places?'곳':'건';
-  $('#count').textContent=LOADED?`${v.length.toLocaleString()}${unit} · 멜버른 ${melNow().hm}`:'불러오는 중';
+  $('#count').textContent=LOADED?`${v.length.toLocaleString()}${unit} · ${navigator.onLine===false?'오프라인 · 저장된 데이터':'멜버른 '+melNow().hm}`:'불러오는 중';
   let html=v.slice(0,SHOWN).map(homes?homeItem:places?placeItem:jobItem).join('');
   if(v.length<=SHOWN&&LOADED&&!places)html+=moreHTML();
   if(v.length>SHOWN)html+=`<div class="more"><button class="btn" id="moreBtn" type="button">더 보기 (${(v.length-SHOWN).toLocaleString()}${unit} 남음)</button></div>`;
@@ -1269,19 +1401,22 @@ function renderList(){const homes=MODE==='homes',places=!homes&&FJ.places;
   $('#list').innerHTML=html;
   renderSum();renderSeg();renderSrcLine();renderFsel();renderActive();MAP.setMarkers(markers(v))}
 function renderSum(){let t;const F_=MODE==='jobs'?FJ:FH,ns=k=>Object.values(saved).filter(s=>k.includes(s.kind)).length;
-  if(MODE==='jobs')t=[['new',JOBS.filter(j=>ageOf(j)<=3).length,'최근 3일 새 공고','var(--hire)'],PROF?['fit',JOBS.filter(j=>j._s&&j._s.score>=50).length,'내 조건에 맞음','var(--info)']:['me','이력서','맞춤 점수','var(--info)'],['saved',ns(['job','place']),'저장','var(--accent)']];
-  else t=[['recent',HOMES.filter(h=>ageOf(h)<=7).length,'최근 7일','var(--hire)'],['bills',HOMES.filter(h=>h.tags.includes('bills')).length,'빌 포함','var(--ok)'],['saved',ns(['home']),'저장','var(--accent)']];
+  const nf=MODE==='jobs'?JOBS.filter(j=>NEWID.has(j.id)&&jobBase(j)).length:HOMES.filter(h=>NEWID.has(h.id)&&!isHid(h.id)).length,fresh=nf||F_.fresh?['fresh',nf,'지난 방문 후 새 글','var(--hire)']:null;
+  if(MODE==='jobs')t=[fresh||['new',JOBS.filter(j=>ageOf(j)<=3).length,'최근 3일 새 공고','var(--hire)'],PROF?['fit',JOBS.filter(j=>j._s&&j._s.score>=50).length,'내 조건에 맞음','var(--info)']:['me','이력서','맞춤 점수','var(--info)'],['saved',ns(['job','place']),'저장','var(--accent)']];
+  else t=[fresh||['recent',HOMES.filter(h=>ageOf(h)<=7).length,'최근 7일','var(--hire)'],['bills',HOMES.filter(h=>h.tags.includes('bills')).length,'빌 포함','var(--ok)'],['saved',ns(['home']),'저장','var(--accent)']];
   $('#sum').innerHTML=t.map(([k,n,l,c])=>`<button type="button" data-k="${k}" aria-pressed="${!!F_[k]}"><b>${LOADED||typeof n!=='number'?typeof n==='number'?n.toLocaleString():n:'–'}</b><span><i style="color:${c}"></i>${l}</span></button>`).join('')}
 function renderFsel(){const el=$('#fsel');
   if(MODE==='jobs'){if(FJ.places){el.innerHTML='';return}
     el.innerHTML=`<select id="fSort" aria-label="정렬"><option value="rec">${PROF?'내 조건 맞춤순':'워홀 추천순'}</option><option value="new">최신순</option><option value="dist">${esc(HOME.n)}에서 가까운 순</option></select><select id="fType" aria-label="고용 형태"><option value="">고용 형태 전체</option><option value="part">캐주얼·파트타임</option><option value="full">풀타임</option><option value="contract">계약·임시·인턴</option></select>`
       +ftog(FJ,'lvl','관리·전문직 빼기',JOBS.filter(isSenior).length,'매니저·디렉터·시니어와 전문직(관리·전문직 분류) 공고를 숨깁니다')
       +ftog(FJ,'old',`${OLD_D}일 지난 글 포함`,JOBS.filter(j=>ageOf(j)>OLD_D).length,`${OLD_D}일이 지난 공고는 마감됐을 가능성이 커서 기본으로 숨깁니다`)
-      +ftog(FJ,'noloc','동네 미기재만',JOBS.filter(j=>jobBase(j)&&isCity(j)).length,'"Melbourne"으로만 올라와 동네를 모르는 공고입니다. 지도에는 핀이 없고 목록에만 나옵니다');
+      +ftog(FJ,'noloc','동네 미기재만',JOBS.filter(j=>jobBase(j)&&isCity(j)).length,'"Melbourne"으로만 올라와 동네를 모르는 공고입니다. 지도에는 핀이 없고 목록에만 나옵니다')
+      +((FJ.hid||JOBS.some(j=>isHid(j.id)))?ftog(FJ,'hid','숨긴 글',JOBS.filter(j=>isHid(j.id)).length,'관심 없음으로 숨긴 공고만 봅니다. 상세에서 다시 보이게 할 수 있어요'):'');
     $('#fSort').value=SORTJ;$('#fType').value=FJ.type}
   else{const sj=JOBS.filter(j=>saved[j.id]&&j.ll);
     el.innerHTML=`<select id="fMax" aria-label="주 최대 금액"><option value="0">금액 제한 없음</option>${[200,250,300,350,400,500,700].map(x=>`<option value="${x}">주 $${x} 이하</option>`).join('')}</select><select id="fGen" aria-label="성별"><option value="all">성별 전체</option><option value="f">여성 가능</option><option value="m">남성 가능</option></select><select id="fSort" aria-label="정렬"><option value="new">최신순</option><option value="price">가격 낮은 순</option><option value="dist:home">${esc(HOME.n)}에서 가까운 순</option>${sj.map(j=>`<option value="dist:${esc(j.id)}">저장한 일터 근처: ${esc(shortName(j))}</option>`).join('')}</select>`;
     const nc=HOMES.filter(isCity).length;if(nc)el.insertAdjacentHTML('beforeend',ftog(FH,'noloc','동네 미기재만',nc,'동네를 모르는 매물입니다. 지도에는 핀이 없고 목록에만 나옵니다'));
+    const nh=HOMES.filter(h=>isHid(h.id)).length;if(nh||FH.hid)el.insertAdjacentHTML('beforeend',ftog(FH,'hid','숨긴 글',nh,'관심 없음으로 숨긴 매물만 봅니다. 상세에서 다시 보이게 할 수 있어요'));
     $('#fMax').value=FH.max;$('#fGen').value=FH.gender;$('#fSort').value=SORTH==='dist'?'dist:'+HORIGIN:SORTH}}
 const ftog=(F_,k,l,n,tip)=>`<button type="button" class="ftog" data-t="${k}" aria-pressed="${!!F_[k]}" title="${esc(tip)}">${l}<b>${LOADED?n.toLocaleString():'–'}</b></button>`;
 function renderActive(){const F_=MODE==='jobs'?FJ:FH,t=[],x=sv('<path d="M6 6l12 12M18 6 6 18"/>',14);
@@ -1321,7 +1456,9 @@ const evq=(lab,q)=>q?`<q>${lab}: ${esc(q)}</q>`:'';
 function scoreHTML(s){return `<section class="sec"><h3>${I.user} 내 조건과 비교</h3><div class="score"><b>${s.score}</b><div class="meter"><i style="width:${s.score}%"></i></div><span class="badge ${s.b}">${s.label}</span></div>
   <ul class="rs">${s.R.map(r=>`<li class="${r.ok}"><i>${r.ok==='ok'?'✓':r.ok==='no'?'✕':'!'}</i><span>${esc(r.t)}${evq('공고',r.q)}${evq('내 이력서',r.qq)}</span></li>`).join('')||'<li class="mid"><i>·</i><span>공고에서 비교할 조건을 찾지 못했습니다.</span></li>'}</ul>
   <p style="font-size:12px;color:var(--text-3)">공고 문구와 내 조건을 규칙으로 비교한 참고 점수입니다. <a href="#me">내 조건 고치기</a></p></section>`}
-function segHTML(id,list){const s=saved[id];return `<section class="sec"><h3>${I.check} 내 진행 상태</h3><div class="seg" id="dSeg">${list.map(x=>`<button type="button" data-s="${x}" aria-pressed="${s?.s===x}">${x}</button>`).join('')}</div><p style="font-size:12px">이 브라우저에만 저장됩니다.${s&&s.t?` 마지막 변경 ${esc(s.t)}.`:''} <a href="#me">진행 상황 모아 보기</a></p></section>`}
+function segHTML(id,list){const s=saved[id],canHide=!id.startsWith('p:');return `<section class="sec"><h3>${I.check} 내 진행 상태</h3><div class="seg" id="dSeg">${list.map(x=>`<button type="button" data-s="${x}" aria-pressed="${s?.s===x}">${x}</button>`).join('')}</div>
+  ${s?noteHTML(id,s):'<p style="font-size:12px;margin-top:8px">상태를 고르면 메모와 면접·인스펙션 일정을 적을 수 있어요.</p>'}
+  <p style="font-size:12px">${SESS?'로그인한 기기끼리 맞춰져요.':'이 기기에 저장돼요.'}${s&&s.t?` 마지막 변경 ${esc(s.t.replace(/\.$/,''))}.`:''} <a href="#me/track">지원 현황 모아 보기</a>${canHide?` · <button type="button" class="linkbtn" id="dHide">${isHid(id)?'다시 목록에 보이기':'관심 없음 (목록에서 숨기기)'}</button>`:''}</p></section>`}
 function jobDetail(j){const c=JC[j.cat]||JC.other,s=j._s,sv_=saved[j.id],p=j.place&&byId[j.place],d=distOf(j);
   const evs=j.tags.filter(t=>TAGL[t]&&j.ev[t]).map(t=>`<li><span class="badge ${t==='senior'||t==='visa'?'o':'n'}">${TAGL[t]}</span><q>${esc(j.ev[t])}</q></li>`).join('');
   const warns=j.flags.filter(f=>FLAGL[f]).map(f=>{const L=FLAGL[f];return `<div class="${f==='trial'?'info':'warn'}"><b>${L[0]}</b>${esc(L[2])}${L[3]?` <a href="${L[3]}" target="_blank" rel="noopener">근거</a>`:''}${evq('공고',j.ev['!'+f])}</div>`}).join('');
@@ -1411,6 +1548,7 @@ function bindDetail(id,f){const x=f.x,kind=f.kind;
   $('#dBack').onclick=()=>closeDetail();$('#dClose').onclick=()=>closeDetail(true);
   const snap=()=>kind==='place'?{title:x.name,sub:x.addr,kind,link:'#jobs/'+id}:kind==='job'?{title:x.title,sub:[x.org,areaName(x)].filter(Boolean).join(' · '),kind,url:x.url,link:'#jobs/'+id}:{title:x.title,sub:[x.pw?'$'+x.pw+'/주':'',areaName(x)].filter(Boolean).join(' · '),kind,url:x.url,link:'#homes/'+id};
   const setS=s=>{if(!s)delete saved[id];else saved[id]={...snap(),s,t:new Date().toLocaleDateString('ko-KR')};putSaved();openItem(id,{keep:1,nofly:1});renderSum()};
+  const hb=$('#dHide');if(hb)hb.onclick=()=>{const on=!isHid(id);putHide(id,on);const F_=MODE==='jobs'?FJ:FH;if(F_.hid&&!(MODE==='jobs'?JOBS:HOMES).some(x=>isHid(x.id)))F_.hid=false;if(on){closeDetail(true);toast('숨겼어요 — 목록의 \'숨긴 글\'에서 다시 볼 수 있어요')}else{openItem(id,{keep:1,nofly:1});toast('다시 목록에 보여요')}SHOWN=60;renderChips();renderList()};
   $('#dSave').onclick=()=>{setS(saved[id]?null:'관심');toast(saved[id]?'저장했습니다 — 내 이력서 탭에서 모아 볼 수 있어요':'저장을 해제했습니다')};
   $('#dSeg').onclick=e=>{const b=e.target.closest('button');if(b)setS(saved[id]?.s===b.dataset.s?null:b.dataset.s)};
   $('#dShare').onclick=async()=>{const url=location.href.split('#')[0]+'#'+(kind==='home'?'homes':'jobs')+'/'+id;try{if(navigator.share){await navigator.share({title:x.title||x.name,url});return}}catch(e){return}copy(url,'링크를 복사했습니다')};
@@ -1688,15 +1826,6 @@ const drop=$('#drop');['dragenter','dragover'].forEach(t=>drop.addEventListener(
 ['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('over')}));
 drop.addEventListener('drop',e=>takeFile(e.dataTransfer.files[0]));
 $('#pasteGo').onclick=()=>{const t=$('#paste').value.trim();if(!t){toast('내용을 붙여 넣어 주세요');return}applyAnalysis(t,'');$('#paste').value=''};
-function renderTracker(){const items=Object.entries(saved);
-  if(!items.length){$('#tracker').innerHTML='<div class="card pane"><p style="margin:0;color:var(--text-2);font-size:14px">아직 저장한 공고나 매물이 없습니다. 상세 화면의 저장이나 진행 상태 버튼을 누르면 여기 모입니다.</p></div>';return}
-  $('#tracker').innerHTML=[['job','공고',JSTAT],['place','가게',JSTAT],['home','집',HSTAT]].map(([k,l,st])=>{const xs=items.filter(([,v])=>v.kind===k);if(!xs.length)return'';
-    const cnt=st.map(s=>[s,xs.filter(([,v])=>v.s===s).length]).filter(x=>x[1]).map(([s,n])=>`${s} ${n}`).join(' · ');
-    return `<div class="card" style="margin-top:12px"><div style="padding:14px 18px 6px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${l} ${xs.length}</b><span style="font-size:13px;color:var(--text-2)">${cnt}</span></div><ul class="trk">${xs.map(([id,v])=>{const live=id.startsWith('p:')||IDX.has(id);
-      return `<li><div><a href="${U(live?v.link:v.url||v.link)}"${live?'':' target="_blank" rel="noopener"'}>${esc(v.title)}</a><small>${esc(v.sub||'')}${v.t?' · '+esc(v.t):''}${live||!LOADED?'':' · 목록에서 내려감 (원문 링크)'}</small></div><div style="display:flex;gap:4px;align-items:center"><select data-id="${esc(id)}" aria-label="진행 상태">${st.map(s=>`<option${v.s===s?' selected':''}>${s}</option>`).join('')}</select><button class="iconbtn" type="button" data-del="${esc(id)}" aria-label="목록에서 지우기">${I.x}</button></div></li>`}).join('')}</ul></div>`}).join('')}
-$('#tracker').addEventListener('change',e=>{const id=e.target.dataset.id;if(id&&saved[id]){saved[id].s=e.target.value;saved[id].t=new Date().toLocaleDateString('ko-KR');putSaved();renderTracker()}});
-$('#tracker').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(b){delete saved[b.dataset.del];putSaved();renderTracker();toast('지웠습니다')}});
-
 /* ---------- guide ---------- */
 const WEEK1=[
 ['tfn','TFN(세금 번호) 신청','일을 시작할 때 고용주에게 TFN 신고서를 내고 워홀 비자라고 알립니다.',ATO_WHM,'ATO'],
@@ -1770,7 +1899,7 @@ function route(){let h=decodeURIComponent(location.hash.replace(/^#/,''))||MODE;
   $$('[data-v]').forEach(a=>a.dataset.v===view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   if(view==='map'){const m=v==='homes'?'homes':'jobs';if(m!==MODE)setMode(m,!!id);
     requestAnimationFrame(()=>{MAP.draw();MAP.ensure();if(id){if(LOADED||id.startsWith('p:'))openItem(id);else PENDING=id}else if(DETAIL)closeDetail()})}
-  else if(view==='me')renderMe();
+  else if(view==='me'){renderMe();if(id==='track')requestAnimationFrame(()=>$('#track').scrollIntoView({block:'start'}))}
   else if(view==='guide'){const el=id&&(id.startsWith('roles-')?$('#role-'+id.slice(6)):$('#g-'+id));if(el)requestAnimationFrame(()=>el.scrollIntoView({block:'start'}))}
   else if(view==='sources')renderSources()}
 addEventListener('hashchange',route);
@@ -1780,7 +1909,7 @@ addEventListener('hashchange',route);
 async function load(pre){const[j,h,g]=await Promise.all(['jobs','homes','geo'].map(n=>pre&&n==='jobs'?pre:getJSON(`data/${n}.json`)));
   GEO=g||{};META.jobs=j&&Array.isArray(j.jobs)?j:null;META.homes=h&&Array.isArray(h.homes)?h:null;
   JOBS=(META.jobs?j.jobs:fallbackJobs()).map(normJob);HOMES=(META.homes?h.homes:[]).map(normHome);
-  IDX=new Map([...JOBS,...HOMES].map(x=>[x.id,x]));LOADED=true;
+  IDX=new Map([...JOBS,...HOMES].map(x=>[x.id,x]));LOADED=true;markNew();
   setHome();calcMed();rescore();
   $('#nJobs').textContent=JOBS.length.toLocaleString();$('#nHomes').textContent=HOMES.length.toLocaleString();
   $('#upd').textContent=META.jobs?`${melFmt(META.jobs.generatedAt)} 업데이트 · 매일 자동`:'2026.12.9 스냅샷';
@@ -1791,45 +1920,267 @@ async function load(pre){const[j,h,g]=await Promise.all(['jobs','homes','geo'].m
 /* an installed app is often resumed from memory instead of reloaded: when it comes back to the screen,
    check (at most every 30 minutes) whether the daily data changed and swap it in */
 let LCHK=Date.now();
-async function refreshData(){if(!LOADED||!META.jobs||Date.now()-LCHK<30*60e3)return;LCHK=Date.now();
-  const j=await getJSON('data/jobs.json');if(!j||!Array.isArray(j.jobs)||j.generatedAt===META.jobs.generatedAt)return;
-  await load(j);toast('새 공고·매물로 업데이트했어요')}
+async function refreshData(force){if(!LOADED||!META.jobs||(!force&&Date.now()-LCHK<30*60e3))return'skip';LCHK=Date.now();
+  const j=await getJSON('data/jobs.json');if(!j||!Array.isArray(j.jobs))return'fail';if(j.generatedAt===META.jobs.generatedAt)return'same';
+  await load(j);toast('새 공고·매물로 업데이트했어요');return'new'}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshData()});
 addEventListener('pageshow',e=>{if(e.persisted)refreshData()});
-applyMode();renderChips();renderList();renderGuide();route();load();
 setInterval(()=>{if(LOADED&&!$('#v-map').hidden&&!DETAIL&&!FJ.places){}else if(LOADED&&FJ.places&&!DETAIL&&!$('#v-map').hidden)renderList()},60000);
 const hint=$('#maphint');try{if(!localStorage.getItem('mwh.hint')){setTimeout(()=>hint.classList.add('show'),900);setTimeout(()=>hint.classList.remove('show'),4200);localStorage.setItem('mwh.hint','1')}}catch(e){}
-
-/* ---------- install as an app (PWA): GitHub Pages only, not inside the Claude artifact ---------- */
-const PWA_OK=/github\.io$|^localhost$/.test(location.hostname),UA_=navigator.userAgent;
+/* ---------- install as an app (PWA): GitHub Pages only, not inside the Claude artifact ----------
+   One sheet with the steps for each kind of device, opened from the header button, the bottom banner, the guide card,
+   or a link ending in ?install=1 (the QR code and the "open in browser" hand-off use it).
+   Chrome/Edge/Samsung on Android and Chrome/Edge on PC say when the page can be installed (beforeinstallprompt):
+   there the sheet has a one-tap install button. iPhone, Mac Safari and in-app browsers have no such event, so they get steps. */
+/* ?uatest=ios|kakao|insta|android|samsung|mac|firefox works on localhost only: to check each device's steps without that device */
+const UAT={ios:'iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 Version/18.5 Mobile Safari/604.1',kakao:'iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 KAKAOTALK 10.8.0',
+  insta:'iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Instagram 350.0',android:'Linux; Android 14; Pixel 8) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36',
+  samsung:'Linux; Android 14; SM-S921N) AppleWebKit/537.36 SamsungBrowser/27.0 Chrome/125.0 Mobile Safari/537.36',mac:'Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/18.5 Safari/605.1.15',firefox:'Windows NT 10.0; Win64; x64; rv:133.0) Gecko/20100101 Firefox/133.0'}[location.hostname==='localhost'&&new URLSearchParams(location.search).get('uatest')||''];
+const PWA_OK=/github\.io$|^localhost$/.test(location.hostname),UA_=UAT?'Mozilla/5.0 ('+UAT:navigator.userAgent;
 const STANDALONE=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-const IOS=/iPhone|iPad|iPod/.test(UA_)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),INAPP=/KAKAOTALK|Instagram|FBAN|FBAV|Line\//i.test(UA_);
-let INSTP=null;
+const IOS=/iPhone|iPad|iPod/.test(UA_)||(!UAT&&navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),ANDROID=/Android/i.test(UA_);
+const INAPP=(UA_.match(/KAKAOTALK|Instagram|FBAN|FBAV|Line\/|NAVER\(inapp|DaumApps|everytimeApp|BAND\//i)||[''])[0];
+const INAPP_N=/KAKAOTALK/i.test(INAPP)?'카카오톡':/Instagram/i.test(INAPP)?'인스타그램':/FBA/.test(INAPP)?'페이스북':/Line/.test(INAPP)?'라인':/NAVER/.test(INAPP)?'네이버 앱':/Daum/.test(INAPP)?'다음 앱':INAPP?'이 앱':'';
+const PLAT=IOS?'ios':ANDROID?'android':'pc';
+const BROW=IOS?(/CriOS|EdgiOS|FxiOS|OPiOS/.test(UA_)?'other':'safari'):/SamsungBrowser/.test(UA_)?'samsung':/Firefox/.test(UA_)?'firefox'
+  :/Macintosh/.test(UA_)&&/Safari/.test(UA_)&&!/Chrome|Chromium|Edg|OPR/.test(UA_)?'macsafari':'chrome';
+let INSTP=null,ITAB=PLAT;
+/* iPhone zooms the whole page when a field smaller than 16px gets focus (the filter menus are 13px). maximum-scale=1
+   stops that zoom; iOS still lets people pinch-zoom, so nothing is taken away there. Not applied on Android, where it would. */
+if(IOS&&!UAT){const m=document.querySelector('meta[name=viewport]');if(m&&!/maximum-scale/.test(m.content))m.content+=', maximum-scale=1'}
 if(PWA_OK&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();INSTP=e;showInst()});
-addEventListener('appinstalled',()=>{INSTP=null;LS.set('mwh.inst','done');$('#inst').hidden=true;toast('홈 화면에 설치했어요')});
-function instHow(){return INAPP?'카카오톡·인스타그램 같은 앱 안의 브라우저에서는 설치할 수 없어요. 메뉴에서 기본 브라우저(사파리·크롬)로 연 뒤 다시 해 주세요.'
-  :IOS?'사파리 아래쪽 공유 버튼(네모에 위 화살표)을 누르고 “홈 화면에 추가”를 고르세요.':'브라우저 메뉴에서 “앱 설치” 또는 “홈 화면에 추가”를 고르세요.'}
-/* Chrome and Edge say when the page can be installed; iPhone Safari and in-app browsers have no such event, so they get the steps */
-function showInst(force){const el=$('#inst');if(!PWA_OK||STANDALONE||(!force&&LS.get('mwh.inst','')))return;
-  if(!force&&!INSTP&&!IOS&&!INAPP)return;
-  el.innerHTML=`<img src="icons/icon-192.png" alt="" width="40" height="40"><div><b>앱으로 설치</b><span>${INSTP?'홈 화면에 아이콘을 만들어 앱처럼 열어요. 마지막으로 불러온 공고·매물은 인터넷이 없어도 보여요.':esc(instHow())}</span></div>${INSTP?'<button class="btn sm pri" type="button" id="instGo">설치</button>':''}<button class="iconbtn" type="button" id="instX" aria-label="닫기">${I.x}</button>`;
-  el.hidden=false;$('#instX').onclick=()=>{el.hidden=true;LS.set('mwh.inst','later')};
-  const go=$('#instGo');if(go)go.onclick=async()=>{const p=INSTP;INSTP=null;el.hidden=true;p.prompt();const r=await p.userChoice;if(r.outcome!=='accepted')LS.set('mwh.inst','later')}}
-$('#instOpen').onclick=()=>{if(STANDALONE){toast('이미 앱으로 열려 있어요');return}if(!PWA_OK){window.open('https://hyuck9859-web.github.io/melbourne-whm-job-map/#guide','_blank','noopener');return}showInst(true)};
-if(STANDALONE)$('.instcard').hidden=true;
-setTimeout(()=>showInst(),3000);
+
+/* where "open in your browser" can be done for the user: KakaoTalk on iPhone has a scheme for it, Android can hand the
+   page to Chrome, LINE reads a query flag. Instagram/Facebook on iPhone have none, so those get the menu steps. */
+function extURL(){const u=PAGES+'?install=1';
+  if(ANDROID)return'intent://'+u.replace(/^https:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end';
+  if(/KAKAOTALK/i.test(INAPP))return'kakaotalk://web/openExternal?url='+encodeURIComponent(u);
+  if(/Line\//.test(INAPP))return u+'&openExternalBrowser=1';
+  return''}
+const G={share:sv('<path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>',15),
+  dots:sv('<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>',15),
+  kebab:sv('<circle cx="12" cy="5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="19" r="1.2"/>',15),
+  burger:sv('<path d="M4 7h16M4 12h16M4 17h16"/>',15),plus:sv('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/>',15),
+  inst:sv('<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 7v6M9 10.5l3 3 3-3M8 21h8"/>',15),
+  dl:sv('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',16)};
+const KEY=(ic,t)=>`<span class="key">${ic||''}${t?`<span>${t}</span>`:''}</span>`;
+const OL=xs=>`<ol class="isteps">${xs.map(x=>`<li>${x}</li>`).join('')}</ol>`;
+const NOTE=t=>`<p class="inote">${t}</p>`;
+
+/* on a PC, every tab ends with a QR code: point the phone's camera at it to open this page there */
+const QR=tab=>PLAT!=='pc'?'':`<div class="iqr"><img src="icons/qr-app.svg" alt="휴대폰에서 이 사이트를 여는 QR 코드" width="132" height="132"><div><b>${tab==='pc'?'휴대폰에도 설치하기':'휴대폰 카메라로 찍어 열기'}</b><span>휴대폰 카메라로 찍으면 이 사이트가 열리고, 그 휴대폰에 맞는 설치 방법이 나와요.</span></div></div>`;
+function instPanel(tab){return instSteps(tab)+QR(tab)}
+function instSteps(tab){const here=tab===PLAT&&!STANDALONE,go=here&&INSTP?`<button class="btn pri ibig" type="button" data-i="now">${G.dl}<span>앱 다운로드</span></button>`+NOTE('누르면 브라우저의 설치 창이 떠요. \'설치\'를 누르면 끝이에요.'):'';
+  if(tab==='ios'){const other=here&&BROW==='other',n=Object.keys(saved).length;
+    /* iPhone keeps a home-screen app's data apart from Safari's: records saved before installing stay in Safari */
+    const carry=here&&n?`<div class="iwarn"><b>사파리에 저장한 기록 ${n}개는 앱으로 넘어가지 않아요</b><span>아이폰은 사파리와 설치한 앱이 저장 공간을 따로 써요. 백업 파일을 받아 두고, 앱에서 '내 이력서' → '백업 파일 불러오기'로 옮기세요.</span><div class="irow"><button class="btn sm" type="button" data-i="backup">백업 파일 받기</button></div></div>`:'';
+    if(other)return OL([`주소창의 ${KEY(G.share,'공유')} 버튼을 누르세요.`,`${KEY(G.plus,'홈 화면에 추가')}를 누르세요.`])
+      +NOTE('메뉴에 없으면 사파리에서 이 링크를 열어 주세요. 아이폰은 사파리가 가장 확실해요.')+`<button class="btn sm" type="button" data-i="copy">링크 복사</button>`+carry;
+    const mk1=`<div class="mk" aria-hidden="true"><div class="mk-bar"><span class="mk-k">‹</span><span class="mk-url">hyuck9859-web.github.io</span><span class="mk-k hl">${G.dots}</span></div><div class="mk-pop"><span>${G.share}공유</span></div></div>`;
+    const mk2=`<div class="mk" aria-hidden="true"><div class="mk-list"><span>복사</span><span>즐겨찾기에 추가</span><span class="hl">홈 화면에 추가 ${G.plus}</span></div></div>`;
+    const mk3=`<div class="mk" aria-hidden="true"><div class="mk-dlg"><div class="mk-top"><span>취소</span><b>홈 화면에 추가</b><span class="hl">추가</span></div><div class="mk-app"><img src="icons/icon-192.png" alt="" width="22" height="22">멜번 잡·집</div><div class="mk-tgl">웹 앱으로 열기<i></i></div></div></div>`;
+    const ST=(m,tt,s)=>`<li class="istep">${m}<div><b>${tt}</b>${s?`<span>${s}</span>`:''}</div></li>`;
+    return `<ol class="isteps pic">${ST(mk1,`주소창 옆 ${KEY(G.dots)}를 누르고 ${KEY(G.share,'공유')}`,'iOS 18 이하는 화면 아래 가운데의 공유 버튼이에요.')
+      +ST(mk2,`아래로 내려 ${KEY(G.plus,'홈 화면에 추가')}`,'안 보이면 목록 맨 아래 \'더 보기\'나 \'편집\'에서 찾을 수 있어요.')
+      +ST(mk3,`'웹 앱으로 열기' 켜고 '추가'`,'홈 화면에 생긴 아이콘으로 열면 앱처럼 열려요.')}</ol>`
+      +NOTE('사파리에서는 7일 넘게 열지 않으면 저장한 기록이 지워질 수 있어요. 홈 화면 앱은 그렇지 않아서 설치해 두는 게 좋아요. 아이패드도 같아요.')+carry}
+  if(tab==='android'){const b=here?BROW:'chrome';
+    return go+(b==='samsung'?OL([`아래쪽 ${KEY(G.burger,'메뉴')}를 누르세요.`,`'현재 페이지 추가'(또는 '페이지 추가')를 누르고 '홈 화면'을 고르세요.`])+NOTE('주소창에 설치 아이콘이 보이면 그걸 눌러도 돼요.')
+      :b==='firefox'?OL([`오른쪽 ${KEY(G.kebab,'메뉴')}를 누르세요.`,`'설치' 또는 '홈 화면에 추가'를 누르세요.`])
+      :OL([`크롬 오른쪽 위 ${KEY(G.kebab,'메뉴')}를 누르세요.`,`'앱 설치' 또는 '홈 화면에 추가'를 누르세요.`,`'설치'를 누르면 홈 화면에 아이콘이 생겨요.`])
+      +(here?'':NOTE('삼성 인터넷은 아래쪽 메뉴 → \'현재 페이지 추가\' → \'홈 화면\'이에요.')))}
+  const b=here?BROW:'chrome';
+  return go+(b==='macsafari'?OL([`메뉴 막대의 '파일'을 누르세요. 툴바의 ${KEY(G.share,'공유')} 버튼도 돼요.`,`'Dock에 추가'를 누르고 '추가'를 누르세요.`])+NOTE('macOS 14(소노마) 이상에서 돼요. 크롬·엣지로 열어도 설치할 수 있어요.')
+    :b==='firefox'?NOTE('PC용 파이어폭스는 앱 설치를 지원하지 않아요. 크롬이나 엣지로 이 링크를 열어 주세요.')+`<button class="btn sm" type="button" data-i="copy">링크 복사</button>`
+    :OL([`주소창 오른쪽 끝의 ${KEY(G.inst,'설치')} 아이콘을 누르세요.`,`안 보이면 ${KEY(G.kebab)} 또는 ${KEY(G.dots)} 메뉴에서 '앱'이나 '설치'가 들어간 항목을 누르세요.`,`설치하면 시작 메뉴·Dock에서 따로 된 창으로 열려요.`])
+      +(here?'':NOTE('맥 사파리는 \'파일\' 메뉴 → \'Dock에 추가\'예요.')))
+    +(here?'':'')}
+
+/* other: running as the app already, show the steps for setting up another device */
+function openInstall(other){if(!PWA_OK){window.open(PAGES+'?install=1','_blank','noopener');return}
+  if(STANDALONE&&!other){toast('이미 앱으로 열려 있어요');return}
+  const el=$('#instSheet'),ext=!other&&INAPP&&extURL();
+  el.innerHTML=`<div class="isheet" role="dialog" aria-modal="true" aria-labelledby="instT">
+    <div class="ihead"><img src="icons/icon-192.png" alt="" width="44" height="44"><div><b id="instT">${other?'다른 기기에 설치':'앱 다운로드'}</b><span>${other?'설치할 기기에서 이 사이트를 열고 아래 방법을 따라 하세요. 링크를 복사해 보내도 돼요.':'홈 화면 아이콘으로 바로 열고, 인터넷이 없어도 마지막 공고·매물을 볼 수 있어요. 새 데이터는 저절로 받아요.'}</span></div>
+      <button class="iconbtn" type="button" data-i="close" aria-label="닫기">${I.x}</button></div>
+    ${INAPP&&!other?`<div class="iwarn"><b>${INAPP_N} 안에서 열려 있어서 설치할 수 없어요</b><span>사파리·크롬 같은 기본 브라우저로 연 다음 설치하세요.${ext?'':IOS?` 오른쪽 아래나 위의 ${KEY(G.share)}·${KEY(G.dots)} 버튼에서 '사파리로 열기'(또는 '브라우저로 열기')를 누르세요.`:` 오른쪽 위 ${KEY(G.kebab)} 메뉴에서 '다른 브라우저로 열기'를 누르세요.`}</span>
+      <div class="irow">${ext?`<a class="btn sm pri" href="${esc(ext)}">기본 브라우저로 열기</a>`:''}<button class="btn sm" type="button" data-i="copy">링크 복사</button></div></div>`:''}
+    <div class="seg itabs" role="tablist" aria-label="기기 종류">${[['ios','아이폰·아이패드'],['android','안드로이드'],['pc','PC·맥']].map(([k,l])=>`<button type="button" role="tab" data-t="${k}" aria-selected="${k===ITAB}">${l}${k===PLAT&&!other?' <small>지금 기기</small>':''}</button>`).join('')}</div>
+    <div class="ibody" role="tabpanel">${instPanel(ITAB)}</div>
+    ${other?'<button class="btn sm" type="button" data-i="copy">링크 복사</button>':''}<p class="ifoot">기기마다 따로 설치해요. 저장한 공고와 지원 기록은 로그인하거나 '내 이력서'의 백업 파일로 옮길 수 있어요.</p></div>`;
+  el.hidden=false;document.body.classList.add('noscroll');$('#inst').hidden=true;
+  requestAnimationFrame(()=>{const f=el.querySelector('[data-i="now"]')||el.querySelector('[data-i="close"]');f&&f.focus()})}
+function closeInstall(){const el=$('#instSheet');if(el.hidden)return;
+  if(IOS&&!INAPP&&!STANDALONE)LS.set('mwh.inst',Date.now()+7*864e5);   // iPhone has no install event: rest the banner a week once the steps were seen
+ el.hidden=true;el.innerHTML='';document.body.classList.remove('noscroll');
+  const b=$('#instHead');if(b&&!b.hidden)b.focus()}
+async function installNow(){const p=INSTP;if(!p){openInstall();return}INSTP=null;closeInstall();$('#inst').hidden=true;p.prompt();
+  const r=await p.userChoice.catch(()=>({outcome:''}));if(r.outcome!=='accepted')LS.set('mwh.inst',Date.now()+14*864e5);syncInstUI()}
+$('#instSheet').addEventListener('click',e=>{if(e.target.id==='instSheet')return closeInstall();
+  const t=e.target.closest('[data-t]');if(t){ITAB=t.dataset.t;e.currentTarget.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-selected',b===t));e.currentTarget.querySelector('.ibody').innerHTML=instPanel(ITAB);return}
+  const a=e.target.closest('[data-i]');if(!a)return;
+  if(a.dataset.i==='close')closeInstall();else if(a.dataset.i==='backup')exportBackup();else if(a.dataset.i==='now')installNow();else if(a.dataset.i==='copy')copy(PAGES+'?install=1','링크를 복사했어요 — 사파리나 크롬 주소창에 붙여 넣으세요')});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#instSheet').hidden)closeInstall()});
+
+/* the small banner: once, a few seconds after the page opens; "닫기" hides it for two weeks */
+function showBanner(){const el=$('#inst'),snooze=LS.get('mwh.inst','');
+  if(!PWA_OK||STANDALONE||snooze==='done'||(typeof snooze==='number'&&Date.now()<snooze)||(snooze==='later'))return;
+  if(!INSTP&&PLAT==='pc')return;               // PC without a one-tap install: the header button is enough
+  const ext=INAPP&&extURL();
+  el.innerHTML=`<img src="icons/icon-192.png" alt="" width="40" height="40"><div><b>${INAPP?'브라우저에서 열면 앱으로 받을 수 있어요':'멜번 잡·집 앱'}</b><span>${INAPP?`${INAPP_N} 안에서는 설치할 수 없어요.`:'홈 화면 아이콘으로 바로 열고, 인터넷 없이도 봐요.'}</span></div>`
+    +(INAPP&&ext?`<a class="btn sm pri" href="${esc(ext)}">브라우저로 열기</a>`:`<button class="btn sm pri" type="button" data-b="${INSTP?'now':'how'}">${G.dl}다운로드</button>`)
+    +`<button class="iconbtn" type="button" data-b="x" aria-label="닫기">${I.x}</button>`;
+  el.hidden=false}
+$('#inst').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b)return;
+  if(b.dataset.b==='x'){$('#inst').hidden=true;LS.set('mwh.inst',Date.now()+14*864e5)}else if(b.dataset.b==='now')installNow();else openInstall()});
+
+/* header button and guide card follow the state: hidden once running as the app */
+function syncInstUI(){const hb=$('#instHead'),card=$('.instcard');
+  if(hb)hb.hidden=STANDALONE;
+  if(card){const s=card.querySelector('span'),b=card.querySelector('button');
+    if(STANDALONE){s.textContent='지금 앱으로 열려 있어요. 다른 기기에도 설치하려면 그 기기에서 이 사이트를 열거나 아래 방법을 보세요.';b.textContent='다른 기기 설치 방법'}
+    else{s.textContent=INSTP?'버튼 한 번이면 홈 화면에 설치돼요. 인터넷이 없어도 마지막 공고·매물을 볼 수 있어요.':'아이폰·안드로이드·PC 모두 받을 수 있어요. 지금 기기에 맞는 방법을 보여 드려요.';b.textContent='앱 다운로드'}}}
+$('#instHead').onclick=()=>{if(INSTP)installNow();else openInstall()};
+$('#instOpen').onclick=()=>{if(STANDALONE)openInstall(true);else if(INSTP)installNow();else openInstall()};
+
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();INSTP=e;syncInstUI();if(!$('#instSheet').hidden&&ITAB===PLAT)$('#instSheet .ibody').innerHTML=instPanel(ITAB)});
+addEventListener('appinstalled',()=>{INSTP=null;LS.set('mwh.inst','done');$('#inst').hidden=true;closeInstall();toast('설치했어요 — 홈 화면이나 앱 목록에서 열어 보세요')});
+syncInstUI();
+if(/[?&]install(=|&|$)/.test(location.search)||location.hash==='#install'){
+  history.replaceState(null,'',location.pathname+(location.hash==='#install'?'':location.hash));setTimeout(openInstall,300)}
+else setTimeout(showBanner,4000);
+addEventListener('hashchange',()=>{if(location.hash==='#install'){history.replaceState(null,'','#'+MODE);route();openInstall()}});
+/* ---------- 지원 현황: memo and next date per saved item, calendar, items added by hand ---------- */
+const DTYPES=['면접','트라이얼','인스펙션','연락','서류 마감','입주','기타'];
+const p2=n=>String(n).padStart(2,'0'),ymdOf=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const dOf=s=>new Date(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10));          // local date, no time-zone parsing
+const okD=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||''),okT=s=>/^\d{2}:\d{2}$/.test(s||'');
+function dInfo(v){const diff=Math.round((dOf(v.d)-dOf(ymdOf(new Date())))/864e5),d=dOf(v.d);
+  const md=`${d.getMonth()+1}.${d.getDate()} (${'일월화수목금토'[d.getDay()]})`;
+  return{diff,txt:(diff===0?'오늘':diff===1?'내일':diff===-1?'어제':md)+(v.tm?' '+v.tm:''),md}}
+
+/* calendar: an .ics file (iPhone and most calendars open it) and a Google Calendar link. Times are Melbourne time, so an
+   interview booked from Korea still lands at the right hour. */
+const icsEsc=s=>String(s||'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');
+function calTimes(v){const a=v.d.replace(/-/g,'');
+  if(!okT(v.tm)){const n=dOf(v.d);n.setDate(n.getDate()+1);return{all:true,s:a,e:ymdOf(n).replace(/-/g,'')}}
+  const t=dOf(v.d);t.setHours(+v.tm.slice(0,2),+v.tm.slice(3,5)+60);return{all:false,s:a+'T'+v.tm.replace(':','')+'00',e:ymdOf(t).replace(/-/g,'')+'T'+p2(t.getHours())+p2(t.getMinutes())+'00'}}
+const calTitle=v=>(v.dt?v.dt+' · ':'')+v.title;
+const calDesc=v=>[v.sub,v.n,v.url].filter(Boolean).join('\n');
+function icsFile(id,v){const c=calTimes(v),now=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+  const TZ=['BEGIN:VTIMEZONE','TZID:Australia/Melbourne','BEGIN:STANDARD','DTSTART:19700405T030000','RRULE:FREQ=YEARLY;BYMONTH=4;BYDAY=1SU','TZOFFSETFROM:+1100','TZOFFSETTO:+1000','TZNAME:AEST','END:STANDARD',
+    'BEGIN:DAYLIGHT','DTSTART:19701004T020000','RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=1SU','TZOFFSETFROM:+1000','TZOFFSETTO:+1100','TZNAME:AEDT','END:DAYLIGHT','END:VTIMEZONE'];
+  const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//melbourne-whm-job-map//KO','CALSCALE:GREGORIAN',...(c.all?[]:TZ),'BEGIN:VEVENT',
+    'UID:'+id.replace(/[^\w.-]/g,'')+'-'+c.s+'@melbourne-whm-job-map','DTSTAMP:'+now,
+    c.all?'DTSTART;VALUE=DATE:'+c.s:'DTSTART;TZID=Australia/Melbourne:'+c.s,c.all?'DTEND;VALUE=DATE:'+c.e:'DTEND;TZID=Australia/Melbourne:'+c.e,
+    'SUMMARY:'+icsEsc(calTitle(v)),'DESCRIPTION:'+icsEsc(calDesc(v)),...(/^https?:\/\//.test(v.url||'')?['URL:'+v.url]:[]),
+    'BEGIN:VALARM','TRIGGER:-PT2H','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(calTitle(v)),'END:VALARM','END:VEVENT','END:VCALENDAR'];
+  return lines.map(fold).join('\r\n')+'\r\n'}
+/* calendar lines longer than 75 bytes are folded onto continuation lines that start with a space */
+function fold(l){const te=new TextEncoder(),out=[];let cur='',n=0;for(const ch of l){const b=te.encode(ch).length;if(n+b>74){out.push(cur);cur=' ';n=1}cur+=ch;n+=b}out.push(cur);return out.join('\r\n')}
+function saveIcs(id){const v=saved[id];if(!v||!okD(v.d))return;
+  const u=URL.createObjectURL(new Blob([icsFile(id,v)],{type:'text/calendar;charset=utf-8'})),a=document.createElement('a');
+  a.href=u;a.download=(v.dt||'일정')+'-'+v.d+'.ics';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4e3);
+  toast('캘린더 파일을 열면 일정에 추가돼요')}
+const gcal=v=>{const c=calTimes(v);return'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(calTitle(v))
+  +'&dates='+c.s+'/'+c.e+'&details='+encodeURIComponent(calDesc(v))+(c.all?'':'&ctz=Australia%2FMelbourne')};
+const calBtns=(id,v)=>okD(v.d)?`${CAN?`<button class="btn sm" type="button" data-ics="${esc(id)}">${I.cal||''}캘린더에 추가</button>`:''}<a class="btn sm" href="${esc(gcal(v))}" target="_blank" rel="noopener">구글 캘린더</a><button class="btn sm ghost" type="button" data-nclr="${esc(id)}">일정 지우기</button>`:'';
+
+/* the memo/schedule editor, in the detail view and in the tracker */
+function noteHTML(id,v){return `<div class="note" data-nid="${esc(id)}">
+  <label class="nf"><span>메모</span><textarea data-f="n" rows="3" maxlength="1000" placeholder="연락한 사람, 시급, 준비물, 느낀 점…">${esc(v.n||'')}</textarea></label>
+  <div class="nrow"><label class="nf"><span>다음 일정</span><select data-f="dt"><option value="">종류</option>${DTYPES.map(x=>`<option${v.dt===x?' selected':''}>${x}</option>`).join('')}</select></label>
+  <label class="nf"><span>날짜</span><input type="date" data-f="d" value="${okD(v.d)?v.d:''}"></label>
+  <label class="nf"><span>시간 (멜버른, 선택)</span><input type="time" data-f="tm" value="${okT(v.tm)?v.tm:''}"></label></div>
+  <div class="ncal">${calBtns(id,v)}</div></div>`}
+let NT=0;
+function noteSet(el,now){const box=el.closest('.note'),id=box&&box.dataset.nid,v=id&&saved[id];if(!v)return;
+  const f=el.dataset.f,val=el.value.trim();
+  if(f==='n')v.n=val.slice(0,1000);else if(f==='d')v.d=okD(val)?val:'';else if(f==='tm')v.tm=okT(val)?val:'';else if(f==='dt')v.dt=DTYPES.includes(val)?val:'';
+  for(const k of['n','d','tm','dt'])if(!v[k])delete v[k];
+  clearTimeout(NT);const go=()=>{putSaved();if(f!=='n')box.querySelector('.ncal').innerHTML=calBtns(id,v);if(!$('#v-me').hidden)renderUpcoming()};
+  if(now)go();else NT=setTimeout(go,700)}
+document.addEventListener('input',e=>{if(e.target.matches('.note [data-f="n"]'))noteSet(e.target)});
+document.addEventListener('change',e=>{if(e.target.matches('.note [data-f]'))noteSet(e.target,true)});
+document.addEventListener('click',e=>{const a=e.target.closest('[data-ics]');if(a){saveIcs(a.dataset.ics);return}
+  const c=e.target.closest('[data-nclr]');if(c){const v=saved[c.dataset.nclr];if(!v)return;delete v.d;delete v.tm;delete v.dt;putSaved();
+    const box=c.closest('.note');box.querySelector('[data-f="d"]').value='';box.querySelector('[data-f="tm"]').value='';box.querySelector('[data-f="dt"]').value='';box.querySelector('.ncal').innerHTML='';
+    if(!$('#v-me').hidden)renderUpcoming();toast('일정을 지웠어요')}});
+
+/* tracker */
+let TOPEN=new Set(),MADD=false;
+const isManual=id=>id.startsWith('m:');
+function upcoming(){return Object.entries(saved).filter(([,v])=>okD(v.d)&&dInfo(v).diff>=-2).sort((a,b)=>(a[1].d+(a[1].tm||'99')).localeCompare(b[1].d+(b[1].tm||'99')))}
+function renderUpcoming(){const el=$('#upc');if(!el)return;const xs=upcoming();
+  el.innerHTML=xs.length?`<div class="card upc"><b>다가오는 일정 ${xs.length}</b><ul>${xs.map(([id,v])=>{const d=dInfo(v);
+    return `<li class="${d.diff<0?'past':d.diff<=1?'soon':''}"><span class="when">${esc(d.txt)}</span><span class="what">${v.dt?`<em>${esc(v.dt)}</em>`:''}${esc(v.title)}</span>${CAN?`<button class="iconbtn" type="button" data-ics="${esc(id)}" aria-label="캘린더에 추가">${I.cal||'+'}</button>`:''}</li>`}).join('')}</ul></div>`:'';
+  const j=$('#mejump');if(j){const n=Object.keys(saved).length;j.innerHTML=n?`<a href="#me/track">지원 현황 ${n}</a>${xs.length?`<a href="#me/track">다가오는 일정 ${xs.length}</a>`:''}`:''}}
+function itemHTML(id,v,st){const live=id.startsWith('p:')||IDX.has(id),man=isManual(id),d=okD(v.d)?dInfo(v):null;
+  const href=man?(/^https?:\/\//.test(v.url||'')?U(v.url):''):U(live?v.link:v.url||v.link),ext=man||!live;
+  const memo=(v.n||'').split('\n').filter(Boolean).slice(0,2).join(' · ');
+  return `<li data-tid="${esc(id)}"><div class="trow"><div class="tmain">${href?`<a href="${href}"${ext?' target="_blank" rel="noopener"':''}>${esc(v.title)}</a>`:`<b>${esc(v.title)}</b>`}
+    <small>${esc(v.sub||'')}${v.t?' · '+esc(v.t):''}${man?' · 직접 추가':live||!LOADED?'':' · 목록에서 내려감 (원문 링크)'}</small>
+    ${d?`<span class="tdate ${d.diff<0?'past':d.diff<=1?'soon':''}">${v.dt?esc(v.dt)+' · ':''}${esc(d.txt)}</span>`:''}${memo?`<p class="tmemo">${esc(memo)}</p>`:''}</div>
+    <div class="tact"><select data-id="${esc(id)}" aria-label="진행 상태">${st.map(s=>`<option${v.s===s?' selected':''}>${s}</option>`).join('')}</select>
+    <button class="iconbtn" type="button" data-ed="${esc(id)}" aria-label="메모·일정" aria-expanded="${TOPEN.has(id)}">${I.edit||'✎'}</button><button class="iconbtn" type="button" data-del="${esc(id)}" aria-label="목록에서 지우기">${I.x}</button></div></div>
+    ${TOPEN.has(id)?noteHTML(id,v):''}</li>`}
+function maddHTML(){return `<form class="card madd" id="madd"><b>직접 추가</b><p>SEEK·페이스북·지인 소개처럼 여기에 없는 공고나 집도 같이 관리할 수 있어요.</p>
+  <div class="seg" role="radiogroup" aria-label="종류"><button type="button" role="radio" data-mk="job" aria-pressed="true">공고</button><button type="button" role="radio" data-mk="home" aria-pressed="false">집</button></div>
+  <label class="nf"><span>제목</span><input name="title" required maxlength="200" placeholder="예: Fitzroy 카페 바리스타"></label>
+  <label class="nf"><span>업체·동네 (선택)</span><input name="sub" maxlength="200" placeholder="예: Market Lane · Carlton"></label>
+  <label class="nf"><span>링크 (선택)</span><input name="url" type="url" inputmode="url" maxlength="400" placeholder="https://"></label>
+  <div class="nrow"><label class="nf"><span>진행 상태</span><select name="s">${JSTAT.map(s=>`<option>${s}</option>`).join('')}</select></label></div>
+  <label class="nf"><span>메모 (선택)</span><textarea name="n" rows="2" maxlength="1000"></textarea></label>
+  <div class="irow"><button class="btn pri sm" type="submit">추가</button><button class="btn sm" type="button" data-mx>취소</button></div></form>`}
+function renderTracker(){const items=Object.entries(saved);
+  const head=`<div id="upc"></div><div class="trhead"><button class="btn sm" type="button" id="maddBtn" aria-expanded="${MADD}">+ 직접 추가</button></div>${MADD?maddHTML():''}`;
+  if(!items.length){$('#tracker').innerHTML=head+'<div class="card pane"><p style="margin:0;color:var(--text-2);font-size:14px">아직 저장한 공고나 매물이 없어요. 상세 화면의 저장·진행 상태 버튼을 누르거나, 위의 \'직접 추가\'로 넣으세요.</p></div>';renderUpcoming();return}
+  $('#tracker').innerHTML=head+[['job','공고',JSTAT],['place','가게',JSTAT],['home','집',HSTAT]].map(([k,l,st])=>{const xs=items.filter(([,v])=>v.kind===k);if(!xs.length)return'';
+    xs.sort((a,b)=>(okD(b[1].d)?1:0)-(okD(a[1].d)?1:0)||(a[1].d||'').localeCompare(b[1].d||'')||(b[1].u||0)-(a[1].u||0));
+    const cnt=st.map(s=>[s,xs.filter(([,v])=>v.s===s).length]).filter(x=>x[1]).map(([s,n])=>`${s} ${n}`).join(' · ');
+    return `<div class="card" style="margin-top:12px"><div class="trtop"><b>${l} ${xs.length}</b><span>${cnt}</span></div><ul class="trk">${xs.map(([id,v])=>itemHTML(id,v,st)).join('')}</ul></div>`}).join('');
+  renderUpcoming()}
+$('#tracker').addEventListener('change',e=>{const id=e.target.dataset.id;if(id&&saved[id]&&e.target.tagName==='SELECT'&&!e.target.closest('.note')){saved[id].s=e.target.value;saved[id].t=new Date().toLocaleDateString('ko-KR');putSaved();renderTracker()}});
+$('#tracker').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(b){const id=b.dataset.del,v=saved[id];if(isManual(id)&&!confirm(`'${v.title}'을(를) 지울까요? 직접 추가한 항목은 다시 찾을 수 없어요.`))return;delete saved[id];TOPEN.delete(id);putSaved();renderTracker();toast('지웠어요');return}
+  const ed=e.target.closest('[data-ed]');if(ed){const id=ed.dataset.ed;TOPEN.has(id)?TOPEN.delete(id):TOPEN.add(id);renderTracker();if(TOPEN.has(id)){const t=$(`[data-tid="${CSS.escape(id)}"] textarea`);t&&t.focus()}return}
+  if(e.target.closest('#maddBtn')){MADD=!MADD;renderTracker();if(MADD)$('#madd [name=title]').focus();return}
+  if(e.target.closest('[data-mx]')){MADD=false;renderTracker();return}
+  const mk=e.target.closest('[data-mk]');if(mk){const f=$('#madd');f.querySelectorAll('[data-mk]').forEach(x=>x.setAttribute('aria-pressed',x===mk));f.dataset.kind=mk.dataset.mk;
+    f.querySelector('[name=s]').innerHTML=(mk.dataset.mk==='home'?HSTAT:JSTAT).map(s=>`<option>${s}</option>`).join('')}});
+$('#tracker').addEventListener('submit',e=>{if(e.target.id!=='madd')return;e.preventDefault();const f=e.target,g=n=>f.querySelector(`[name=${n}]`).value.trim();
+  const title=g('title'),url=g('url');if(!title){f.querySelector('[name=title]').focus();return}
+  if(url&&!/^https?:\/\/\S+$/i.test(url)){toast('링크는 https:// 로 시작하는 주소로 넣어 주세요');f.querySelector('[name=url]').focus();return}
+  const id='m:'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),n=g('n');
+  saved[id]={kind:f.dataset.kind==='home'?'home':'job',title,sub:g('sub'),...(url?{url}:{}),link:url||'',s:g('s'),t:new Date().toLocaleDateString('ko-KR'),...(n?{n}:{})};
+  MADD=false;putSaved();renderTracker();renderSum();toast('추가했어요 — 연필 버튼으로 메모·일정을 적을 수 있어요')});
+
+/* new since the last visit: remember which posts were seen when the page goes to the background */
+let SEENNOW=null;
+function markNew(){const ids=[...JOBS,...HOMES].map(x=>x.id),prev=LS.get('mwh.seen',null);
+  if(prev&&Array.isArray(prev.ids)){const o=new Set(prev.ids);NEWID=new Set(ids.filter(i=>!o.has(i)))}else LS.set('mwh.seen',{ids,at:Date.now()});
+  SEENNOW=ids}
+const saveSeen=()=>{if(SEENNOW)LS.set('mwh.seen',{ids:SEENNOW,at:Date.now()})};
+addEventListener('pagehide',saveSeen);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveSeen()});
+
+/* offline, and "check for new data now" */
+addEventListener('offline',()=>{toast('오프라인이에요 — 마지막으로 받은 공고·매물을 보여 드려요');renderList()});
+addEventListener('online',()=>{renderList();refreshData(true)});
+$('#refreshBtn').onclick=async()=>{const b=$('#refreshBtn');b.disabled=true;b.classList.add('spin');
+  const r=navigator.onLine===false?'fail':await refreshData(true);b.disabled=false;b.classList.remove('spin');
+  if(r==='same')toast(`이미 최신이에요 · ${melFmt(META.jobs.generatedAt)} 수집`);else if(r==='fail')toast('인터넷 연결을 확인해 주세요');else if(r==='skip')toast('잠시 후 다시 시도해 주세요')};
 /* ---------- account: sign in with an emailed code, sync the tracker and checklist, backup file ----------
-   Synced: saved jobs/places/homes with their status (saved, DEL), the first-week checklist (CHECK).
+   Synced: saved jobs/places/homes with their status, memo and next date (saved, DEL), hidden posts (HIDE),
+   the first-week checklist (CHECK).
    Not synced: the resume profile. It stays on this device, as the resume page promises. */
 /* var, not const/let: putSaved() may call onLocalChange() while the page is still starting, before this file has run */
 var SB_ON=!!(SB.url&&SB.key);
 var SESS=LS.get('mwh.sb',null),SYNC={busy:false,at:LS.get('mwh.syncAt',0),err:'',step:'email',email:''};
-const localState=()=>({app:'mwh',v:1,saved,del:DEL,check:CHECK,checkU:LS.get('mwh.checkU',0)});
+const localState=()=>({app:'mwh',v:1,saved,del:DEL,hide:HIDE,check:CHECK,checkU:LS.get('mwh.checkU',0)});
 
 /* only the fields the tracker shows, as plain strings/numbers: data from a file or the server is never trusted as markup */
 function cleanItem(v){if(!v||typeof v!=='object'||typeof v.title!=='string')return null;const o={};
-  for(const k of ['title','sub','kind','url','link','s','t'])if(typeof v[k]==='string')o[k]=v[k].slice(0,400);
+  for(const k of ['title','sub','kind','url','link','s','t','dt'])if(typeof v[k]==='string')o[k]=v[k].slice(0,400);
+  if(typeof v.n==='string')o.n=v.n.slice(0,1000);if(/^\d{4}-\d{2}-\d{2}$/.test(v.d||''))o.d=v.d;if(/^\d{2}:\d{2}$/.test(v.tm||''))o.tm=v.tm;
   if(!['job','place','home'].includes(o.kind))return null;o.u=+v.u||0;return o}
 
 /* item by item: the newer change wins, and a removal newer than the item removes it everywhere */
@@ -1840,6 +2191,8 @@ function mergeState(r){if(!r||typeof r!=='object')return 0;let n=0;const rs=r.sa
     if(del&&del>wu){if(L){delete saved[id];n++}DEL[id]=del}
     else{if(win&&win!==L){saved[id]=win;n++}if(del)DEL[id]=del}}
   const old=Date.now()-120*864e5;for(const k in DEL)if(DEL[k]<old)delete DEL[k];   // tombstones older than 4 months
+  let hn=0;const rh=r.hide&&typeof r.hide==='object'?r.hide:{};for(const k in rh){const v=+rh[k]||0;if(Math.abs(v)>Math.abs(+HIDE[k]||0)){HIDE[k]=v;hn++}}
+  for(const k in HIDE)if(Math.abs(+HIDE[k]||0)<old)delete HIDE[k];LS.set('mwh.hide',HIDE);if(hn&&LOADED){renderChips();renderList()}
   if((+r.checkU||0)>LS.get('mwh.checkU',0)&&r.check&&typeof r.check==='object'){CHECK=Object.fromEntries(Object.entries(r.check).filter(([k,v])=>typeof v==='boolean'));LS.set('mwh.check',CHECK);LS.set('mwh.checkU',+r.checkU);n++}
   LASTS=sigs();LS.set('mwh.saved',saved);LS.set('mwh.del',DEL);
   if(n){renderTracker();renderSum();renderGuide()}
@@ -1896,8 +2249,9 @@ $('#acct').addEventListener('click',async e=>{const b=e.target.closest('button[d
   else if(a==='out'){try{await sbFetch('/auth/v1/logout',{method:'POST'})}catch(_){}SESS=null;LS.set('mwh.sb',null);renderAcct();toast('로그아웃했어요. 이 기기의 기록은 그대로 있어요')}
   else if(a==='wipe'){if(!confirm('서버에 저장된 지원 기록과 로그인 계정을 지웁니다. 이 기기의 기록은 남아요. 되돌릴 수 없어요. 계속할까요?'))return;
     try{await sbFetch('/rest/v1/rpc/delete_me',{method:'POST',body:'{}'});SESS=null;LS.set('mwh.sb',null);toast('계정과 서버 기록을 지웠어요')}catch(err){toast('삭제 실패: '+(err.message||err))}renderAcct()}
-  else if(a==='export'){const blob=new Blob([JSON.stringify({...localState(),exported:new Date().toISOString()},null,1)],{type:'application/json'});
-    const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download='melbourne-whm-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2e3);toast('백업 파일을 내려받았어요')}});
+  else if(a==='export')exportBackup()});
+function exportBackup(){const blob=new Blob([JSON.stringify({...localState(),exported:new Date().toISOString()},null,1)],{type:'application/json'});
+  const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download='melbourne-whm-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2e3);toast('백업 파일을 내려받았어요')}
 $('#acct').addEventListener('change',async e=>{if(e.target.id!=='aImport')return;const f=e.target.files[0];e.target.value='';if(!f)return;
   try{if(f.size>2e6)throw new Error('파일이 너무 커요');const o=JSON.parse(await f.text());if(!o||o.app!=='mwh')throw new Error('이 앱의 백업 파일이 아니에요');
     const n=mergeState(o);toast(n?`백업에서 ${n}건을 합쳤어요`:'이미 같은 내용이에요');onLocalChange()}catch(err){toast('불러오지 못했어요: '+(err.message||err))}});
@@ -1905,6 +2259,8 @@ $('#acct').addEventListener('change',async e=>{if(e.target.id!=='aImport')return
 renderAcct();
 if(SB_ON&&SESS)syncNow();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&SB_ON&&SESS&&Date.now()-SYNC.at>30e3)syncNow()});
+/* start only after every file above has run, so nothing is used before it is set up */
+applyMode();renderChips();renderList();renderGuide();route();load();
 })();
 </script>
 </body>

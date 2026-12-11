@@ -32,6 +32,11 @@ let saved=LS.get('mwh.saved',null);
 if(!saved){saved={};const old=LS.get('mwhjobs.v2',null)||LS.get('mwhjobs.v1',{})||{};for(const id in old){const p=byId[id];if(p)saved['p:'+id]={s:old[id],t:'',title:p.name,sub:p.addr,kind:'place',link:'#jobs/p:'+id}}LS.set('mwh.saved',saved)}
 /* every change gets a time (u) and every removal a tombstone (DEL), so two devices can be merged item by item */
 let DEL=LS.get('mwh.del',{});
+/* "관심 없음": id -> when it was hidden; a negative time means shown again at that time (so the newer choice wins in sync) */
+let HIDE=LS.get('mwh.hide',{});const isHid=id=>(+HIDE[id]||0)>0;
+const putHide=(id,on)=>{HIDE[id]=on?Date.now():-Date.now();LS.set('mwh.hide',HIDE);onLocalChange()};
+/* posts that were not there at the last visit on this device (load() fills it from mwh.seen) */
+let NEWID=new Set();
 const sig=v=>{const{u,...r}=v;return JSON.stringify(r)},sigs=()=>Object.fromEntries(Object.entries(saved).map(([k,v])=>[k,sig(v)]));
 let LASTS=sigs();
 const putSaved=()=>{const now=Date.now();for(const[k,v]of Object.entries(saved))if(LASTS[k]!==sig(v)){v.u=now;delete DEL[k]}
@@ -41,8 +46,8 @@ const putProf=()=>LS.set('mwh.profile',PROF);
 let CHECK=LS.get('mwh.check',{});
 let HOME=CITY;
 let MODE=LS.get('mwh.mode','jobs')==='homes'?'homes':'jobs';
-const FJ={cat:null,src:LS.get('mwh.src','all'),area:null,areaN:'',q:'',new:false,fit:false,saved:false,places:false,role:null,roleN:'',lvl:LS.get('mwh.lvl',false),type:'',old:false,noloc:false};
-const FH={room:null,area:null,areaN:'',q:'',max:0,gender:'all',recent:false,bills:false,saved:false,noloc:false};
+const FJ={cat:null,src:LS.get('mwh.src','all'),area:null,areaN:'',q:'',new:false,fit:false,saved:false,places:false,role:null,roleN:'',lvl:LS.get('mwh.lvl',false),type:'',old:false,noloc:false,hid:false,fresh:false};
+const FH={room:null,area:null,areaN:'',q:'',max:0,gender:'all',recent:false,bills:false,saved:false,noloc:false,hid:false,fresh:false};
 let SORTJ='rec',SORTH='new',HORIGIN='home',SEL=null,DETAIL=false,SHOWN=60,PENDING=null;
 let JOBS=[],HOMES=[],GEO={},META={},LOADED=false,IDX=new Map(),MED={},CL={};
 const MOBILE=()=>matchMedia('(max-width:820px)').matches;
@@ -55,7 +60,7 @@ const ageOf=x=>x.when?Math.max(0,Math.floor((Date.now()-x.when)/864e5)):null;
 /* job filters that also set the counts on the toggles and chips: level, employment type, age */
 const OLD_D=45,isCity=x=>!!(x.ll&&x.ll[2]==='city'),isSenior=j=>j.cat==='pro'||j.tags.includes('senior');
 const JT={part:['캐주얼','파트타임','임시'],full:['풀타임'],contract:['계약','인턴','임시']};
-const jobBase=j=>!(FJ.lvl&&isSenior(j))&&!(FJ.type&&!JT[FJ.type].includes(j.type))&&!(!FJ.old&&!FJ.saved&&ageOf(j)>OLD_D);
+const jobBase=j=>FJ.hid?isHid(j.id):!isHid(j.id)&&!(FJ.lvl&&isSenior(j))&&!(FJ.type&&!JT[FJ.type].includes(j.type))&&!(!FJ.old&&!FJ.saved&&ageOf(j)>OLD_D);
 const agoTxt=n=>n==null?'':n===0?'오늘':n===1?'어제':n+'일 전';
 /* distance only when the post names a suburb or a matched shop; a city-level "Melbourne" says nothing about the street */
 const distOf=(x,o=HOME)=>x&&x.ll&&x.ll[2]!=='city'?hav(o,{lat:x.ll[0],lon:x.ll[1]}):null;
@@ -177,11 +182,11 @@ function rescore(){const d=PROF?null:defProf();for(const j of JOBS){j._s=score(j
 
 /* ---------- filtering ---------- */
 function placeMatch(p){const q=FJ.q.toLowerCase();if(FJ.saved&&!saved['p:'+p.id])return false;return!q||[p.name,p.sub,p.gcat,p.addr,CATS[p.cat].n].join(' ').toLowerCase().includes(q)}
-function visJobs(){const q=FJ.q.toLowerCase();return JOBS.filter(j=>jobBase(j)&&!(FJ.noloc&&!isCity(j))&&!(FJ.cat&&j.cat!==FJ.cat)&&!(FJ.src==='ko'&&j.lang!=='ko')&&!(FJ.src==='en'&&j.lang!=='en')&&!(FJ.area&&ckey(j)!==FJ.area)&&!(FJ.new&&!(ageOf(j)<=3))&&!(FJ.saved&&!saved[j.id])&&!(FJ.fit&&!(j._s&&j._s.score>=50))&&!(FJ.role&&!roleHit(j,FJ.role))&&!(q&&!j._h.includes(q)))}
+function visJobs(){const q=FJ.q.toLowerCase();return JOBS.filter(j=>jobBase(j)&&!(FJ.noloc&&!isCity(j))&&!(FJ.cat&&j.cat!==FJ.cat)&&!(FJ.src==='ko'&&j.lang!=='ko')&&!(FJ.src==='en'&&j.lang!=='en')&&!(FJ.area&&ckey(j)!==FJ.area)&&!(FJ.new&&!(ageOf(j)<=3))&&!(FJ.fresh&&!NEWID.has(j.id))&&!(FJ.saved&&!saved[j.id])&&!(FJ.fit&&!(j._s&&j._s.score>=50))&&!(FJ.role&&!roleHit(j,FJ.role))&&!(q&&!j._h.includes(q)))}
 const roleHit=(j,k)=>j._roles.some(x=>x===k||x.split(':')[0]===k);
 const roleName=k=>{const[a,i]=k.split(':'),r=ROLEBY[a];return i==null?r.n:r.subs[+i][1]};
 function genderOk(h){const t=h.tags;if(FH.gender==='f')return!(t.includes('male')&&!t.includes('female')&&!t.includes('any'));if(FH.gender==='m')return!(t.includes('female')&&!t.includes('male')&&!t.includes('any'));return true}
-function visHomes(){const q=FH.q.toLowerCase();return HOMES.filter(h=>!(FH.noloc&&!isCity(h))&&!(FH.room&&h.room!==FH.room)&&!(FH.area&&ckey(h)!==FH.area)&&!(FH.max&&!(h.pw&&h.pw<=FH.max))&&genderOk(h)&&!(FH.recent&&!(ageOf(h)<=7))&&!(FH.bills&&!h.tags.includes('bills'))&&!(FH.saved&&!saved[h.id])&&!(q&&!h._h.includes(q)))}
+function visHomes(){const q=FH.q.toLowerCase();return HOMES.filter(h=>(FH.hid?isHid(h.id):!isHid(h.id))&&!(FH.fresh&&!NEWID.has(h.id))&&!(FH.noloc&&!isCity(h))&&!(FH.room&&h.room!==FH.room)&&!(FH.area&&ckey(h)!==FH.area)&&!(FH.max&&!(h.pw&&h.pw<=FH.max))&&genderOk(h)&&!(FH.recent&&!(ageOf(h)<=7))&&!(FH.bills&&!h.tags.includes('bills'))&&!(FH.saved&&!saved[h.id])&&!(q&&!h._h.includes(q)))}
 function vis(){return MODE==='jobs'?(FJ.places?P.filter(placeMatch):visJobs()):visHomes()}
 function sortJobs(a){a=a.slice();if(SORTJ==='dist')a.sort((x,y)=>(distOf(x)??1e9)-(distOf(y)??1e9)||y.when-x.when);else if(SORTJ==='rec'){const sc=x=>((x._s||x._d)?.score??0)-Math.min(ageOf(x),60)*.3;a.sort((x,y)=>sc(y)-sc(x)||y.when-x.when)}else a.sort((x,y)=>y.when-x.when);return a}
 function origin(){if(HORIGIN!=='home'){const j=IDX.get(HORIGIN);if(j&&j.ll)return{lat:j.ll[0],lon:j.ll[1],n:shortName(j)}}return HOME}
@@ -198,14 +203,14 @@ function jobItem(j){const c=JC[j.cat]||JC.other,s=j._s,d=distOf(j),sv_=saved[j.i
   <div class="it1"><span class="ttl"><i class="cd" style="background:${c[1]}"></i>${esc(j.title)}</span>${s?`<span class="badge ${s.b}">${s.label} ${s.score}</span>`:''}</div>
   <div class="meta">${esc(j.org||'업체명 미기재')} · ${esc(areaName(j))}${d!=null?` · ${esc(HOME.n)} ${kmTxt(d)}`:''}</div>
   <div class="meta">${j.pay?`<b>${esc(payTxt(j.pay))}</b> · `:''}${j.type?esc(j.type)+' · ':''}${agoTxt(ageOf(j))}${ageOf(j)>30?' · <span class="stale">마감됐을 수 있음</span>':''}${j.reposts?` · 같은 글 ${j.reposts}번 더 올림`:''}</div>
-  <div class="hr"><span class="badge s">${esc(SRCN[j.src]||j.src)}</span>${sv_?`<span class="badge mine">${esc(sv_.s)}</span>`:''}${flagBadges(j)}${KEYT.filter(t=>j.tags.includes(t)).slice(0,4).map(t=>`<span class="badge ${t==='senior'||t==='visa'?'o':'n'}">${TAGL[t]}</span>`).join('')}</div></button>`}
+  <div class="hr">${NEWID.has(j.id)?'<span class="badge new">새 글</span>':''}<span class="badge s">${esc(SRCN[j.src]||j.src)}</span>${sv_?`<span class="badge mine">${esc(sv_.s)}</span>`:''}${flagBadges(j)}${KEYT.filter(t=>j.tags.includes(t)).slice(0,4).map(t=>`<span class="badge ${t==='senior'||t==='visa'?'o':'n'}">${TAGL[t]}</span>`).join('')}</div></button>`}
 function priceHTML(h,big){if(!h.pw)return big?'<div class="dprice">금액 문의</div>':'<span class="price" style="font-size:15px">금액 문의</span>';const u=h.unit==='month'?' (월세 환산)':h.unit==='fortnight'?' (2주 금액 환산)':'';return big?`<div class="dprice">$${h.pw}<small>/주${u}</small></div>`:`<span class="price">$${h.pw}<small>/주${u}</small></span>`}
 function homeItem(h){const o=origin(),d=distOf(h,o),sv_=saved[h.id];
   return `<button class="item${h.id===SEL?' on':''}" data-id="${esc(h.id)}" role="listitem">
   <div class="it1">${priceHTML(h)}<span class="badge n">${RM[h.room]||'기타'}</span></div>
   <div class="ttl" style="font-weight:500;font-size:14px;margin-top:2px">${esc(h.title)}</div>
   <div class="meta">${esc(areaName(h))}${d!=null?` · ${esc(o.n)} ${kmTxt(d)}`:''}${h.avail?` · 입주 ${esc(h.avail)}`:''} · ${agoTxt(ageOf(h))}${h.reposts?` · 재게시 ${h.reposts}회`:''}</div>
-  <div class="hr"><span class="badge s">호주바다</span>${sv_?`<span class="badge mine">${esc(sv_.s)}</span>`:''}${h.flags.filter(f=>HFLAGL[f]).map(f=>`<span class="badge w">${HFLAGL[f][0]}</span>`).join('')}${['bills','nobills','female','male','any','couple','furnished','ensuite','short'].filter(t=>h.tags.includes(t)).map(t=>`<span class="badge ${t==='bills'?'g':'n'}">${HTAGL[t]}</span>`).join('')}</div></button>`}
+  <div class="hr">${NEWID.has(h.id)?'<span class="badge new">새 글</span>':''}<span class="badge s">호주바다</span>${sv_?`<span class="badge mine">${esc(sv_.s)}</span>`:''}${h.flags.filter(f=>HFLAGL[f]).map(f=>`<span class="badge w">${HFLAGL[f][0]}</span>`).join('')}${['bills','nobills','female','male','any','couple','furnished','ensuite','short'].filter(t=>h.tags.includes(t)).map(t=>`<span class="badge ${t==='bills'?'g':'n'}">${HTAGL[t]}</span>`).join('')}</div></button>`}
 function placeItem(p){const hs=hire(p),st=openState(p),js=jobsAt(p.id),sv_=saved['p:'+p.id];
   return `<button class="item${'p:'+p.id===SEL?' on':''}" data-id="p:${p.id}" role="listitem">
   <div class="it1"><span class="nm"><i class="cd" style="background:${CATS[p.cat].c}"></i>${esc(p.name)}</span>${sv_?`<span class="badge mine">${esc(sv_.s)}</span>`:''}</div>
@@ -219,7 +224,7 @@ function placeItem(p){const hs=hire(p),st=openState(p),js=jobsAt(p.id),sv_=saved
 function renderList(){const homes=MODE==='homes',places=!homes&&FJ.places;
   const v=homes?sortHomes(visHomes()):places?P.filter(placeMatch):sortJobs(visJobs());
   const unit=homes?'개':places?'곳':'건';
-  $('#count').textContent=LOADED?`${v.length.toLocaleString()}${unit} · 멜버른 ${melNow().hm}`:'불러오는 중';
+  $('#count').textContent=LOADED?`${v.length.toLocaleString()}${unit} · ${navigator.onLine===false?'오프라인 · 저장된 데이터':'멜버른 '+melNow().hm}`:'불러오는 중';
   let html=v.slice(0,SHOWN).map(homes?homeItem:places?placeItem:jobItem).join('');
   if(v.length<=SHOWN&&LOADED&&!places)html+=moreHTML();
   if(v.length>SHOWN)html+=`<div class="more"><button class="btn" id="moreBtn" type="button">더 보기 (${(v.length-SHOWN).toLocaleString()}${unit} 남음)</button></div>`;
@@ -228,19 +233,22 @@ function renderList(){const homes=MODE==='homes',places=!homes&&FJ.places;
   $('#list').innerHTML=html;
   renderSum();renderSeg();renderSrcLine();renderFsel();renderActive();MAP.setMarkers(markers(v))}
 function renderSum(){let t;const F_=MODE==='jobs'?FJ:FH,ns=k=>Object.values(saved).filter(s=>k.includes(s.kind)).length;
-  if(MODE==='jobs')t=[['new',JOBS.filter(j=>ageOf(j)<=3).length,'최근 3일 새 공고','var(--hire)'],PROF?['fit',JOBS.filter(j=>j._s&&j._s.score>=50).length,'내 조건에 맞음','var(--info)']:['me','이력서','맞춤 점수','var(--info)'],['saved',ns(['job','place']),'저장','var(--accent)']];
-  else t=[['recent',HOMES.filter(h=>ageOf(h)<=7).length,'최근 7일','var(--hire)'],['bills',HOMES.filter(h=>h.tags.includes('bills')).length,'빌 포함','var(--ok)'],['saved',ns(['home']),'저장','var(--accent)']];
+  const nf=MODE==='jobs'?JOBS.filter(j=>NEWID.has(j.id)&&jobBase(j)).length:HOMES.filter(h=>NEWID.has(h.id)&&!isHid(h.id)).length,fresh=nf||F_.fresh?['fresh',nf,'지난 방문 후 새 글','var(--hire)']:null;
+  if(MODE==='jobs')t=[fresh||['new',JOBS.filter(j=>ageOf(j)<=3).length,'최근 3일 새 공고','var(--hire)'],PROF?['fit',JOBS.filter(j=>j._s&&j._s.score>=50).length,'내 조건에 맞음','var(--info)']:['me','이력서','맞춤 점수','var(--info)'],['saved',ns(['job','place']),'저장','var(--accent)']];
+  else t=[fresh||['recent',HOMES.filter(h=>ageOf(h)<=7).length,'최근 7일','var(--hire)'],['bills',HOMES.filter(h=>h.tags.includes('bills')).length,'빌 포함','var(--ok)'],['saved',ns(['home']),'저장','var(--accent)']];
   $('#sum').innerHTML=t.map(([k,n,l,c])=>`<button type="button" data-k="${k}" aria-pressed="${!!F_[k]}"><b>${LOADED||typeof n!=='number'?typeof n==='number'?n.toLocaleString():n:'–'}</b><span><i style="color:${c}"></i>${l}</span></button>`).join('')}
 function renderFsel(){const el=$('#fsel');
   if(MODE==='jobs'){if(FJ.places){el.innerHTML='';return}
     el.innerHTML=`<select id="fSort" aria-label="정렬"><option value="rec">${PROF?'내 조건 맞춤순':'워홀 추천순'}</option><option value="new">최신순</option><option value="dist">${esc(HOME.n)}에서 가까운 순</option></select><select id="fType" aria-label="고용 형태"><option value="">고용 형태 전체</option><option value="part">캐주얼·파트타임</option><option value="full">풀타임</option><option value="contract">계약·임시·인턴</option></select>`
       +ftog(FJ,'lvl','관리·전문직 빼기',JOBS.filter(isSenior).length,'매니저·디렉터·시니어와 전문직(관리·전문직 분류) 공고를 숨깁니다')
       +ftog(FJ,'old',`${OLD_D}일 지난 글 포함`,JOBS.filter(j=>ageOf(j)>OLD_D).length,`${OLD_D}일이 지난 공고는 마감됐을 가능성이 커서 기본으로 숨깁니다`)
-      +ftog(FJ,'noloc','동네 미기재만',JOBS.filter(j=>jobBase(j)&&isCity(j)).length,'"Melbourne"으로만 올라와 동네를 모르는 공고입니다. 지도에는 핀이 없고 목록에만 나옵니다');
+      +ftog(FJ,'noloc','동네 미기재만',JOBS.filter(j=>jobBase(j)&&isCity(j)).length,'"Melbourne"으로만 올라와 동네를 모르는 공고입니다. 지도에는 핀이 없고 목록에만 나옵니다')
+      +((FJ.hid||JOBS.some(j=>isHid(j.id)))?ftog(FJ,'hid','숨긴 글',JOBS.filter(j=>isHid(j.id)).length,'관심 없음으로 숨긴 공고만 봅니다. 상세에서 다시 보이게 할 수 있어요'):'');
     $('#fSort').value=SORTJ;$('#fType').value=FJ.type}
   else{const sj=JOBS.filter(j=>saved[j.id]&&j.ll);
     el.innerHTML=`<select id="fMax" aria-label="주 최대 금액"><option value="0">금액 제한 없음</option>${[200,250,300,350,400,500,700].map(x=>`<option value="${x}">주 $${x} 이하</option>`).join('')}</select><select id="fGen" aria-label="성별"><option value="all">성별 전체</option><option value="f">여성 가능</option><option value="m">남성 가능</option></select><select id="fSort" aria-label="정렬"><option value="new">최신순</option><option value="price">가격 낮은 순</option><option value="dist:home">${esc(HOME.n)}에서 가까운 순</option>${sj.map(j=>`<option value="dist:${esc(j.id)}">저장한 일터 근처: ${esc(shortName(j))}</option>`).join('')}</select>`;
     const nc=HOMES.filter(isCity).length;if(nc)el.insertAdjacentHTML('beforeend',ftog(FH,'noloc','동네 미기재만',nc,'동네를 모르는 매물입니다. 지도에는 핀이 없고 목록에만 나옵니다'));
+    const nh=HOMES.filter(h=>isHid(h.id)).length;if(nh||FH.hid)el.insertAdjacentHTML('beforeend',ftog(FH,'hid','숨긴 글',nh,'관심 없음으로 숨긴 매물만 봅니다. 상세에서 다시 보이게 할 수 있어요'));
     $('#fMax').value=FH.max;$('#fGen').value=FH.gender;$('#fSort').value=SORTH==='dist'?'dist:'+HORIGIN:SORTH}}
 const ftog=(F_,k,l,n,tip)=>`<button type="button" class="ftog" data-t="${k}" aria-pressed="${!!F_[k]}" title="${esc(tip)}">${l}<b>${LOADED?n.toLocaleString():'–'}</b></button>`;
 function renderActive(){const F_=MODE==='jobs'?FJ:FH,t=[],x=sv('<path d="M6 6l12 12M18 6 6 18"/>',14);
@@ -280,7 +288,9 @@ const evq=(lab,q)=>q?`<q>${lab}: ${esc(q)}</q>`:'';
 function scoreHTML(s){return `<section class="sec"><h3>${I.user} 내 조건과 비교</h3><div class="score"><b>${s.score}</b><div class="meter"><i style="width:${s.score}%"></i></div><span class="badge ${s.b}">${s.label}</span></div>
   <ul class="rs">${s.R.map(r=>`<li class="${r.ok}"><i>${r.ok==='ok'?'✓':r.ok==='no'?'✕':'!'}</i><span>${esc(r.t)}${evq('공고',r.q)}${evq('내 이력서',r.qq)}</span></li>`).join('')||'<li class="mid"><i>·</i><span>공고에서 비교할 조건을 찾지 못했습니다.</span></li>'}</ul>
   <p style="font-size:12px;color:var(--text-3)">공고 문구와 내 조건을 규칙으로 비교한 참고 점수입니다. <a href="#me">내 조건 고치기</a></p></section>`}
-function segHTML(id,list){const s=saved[id];return `<section class="sec"><h3>${I.check} 내 진행 상태</h3><div class="seg" id="dSeg">${list.map(x=>`<button type="button" data-s="${x}" aria-pressed="${s?.s===x}">${x}</button>`).join('')}</div><p style="font-size:12px">이 브라우저에만 저장됩니다.${s&&s.t?` 마지막 변경 ${esc(s.t)}.`:''} <a href="#me">진행 상황 모아 보기</a></p></section>`}
+function segHTML(id,list){const s=saved[id],canHide=!id.startsWith('p:');return `<section class="sec"><h3>${I.check} 내 진행 상태</h3><div class="seg" id="dSeg">${list.map(x=>`<button type="button" data-s="${x}" aria-pressed="${s?.s===x}">${x}</button>`).join('')}</div>
+  ${s?noteHTML(id,s):'<p style="font-size:12px;margin-top:8px">상태를 고르면 메모와 면접·인스펙션 일정을 적을 수 있어요.</p>'}
+  <p style="font-size:12px">${SESS?'로그인한 기기끼리 맞춰져요.':'이 기기에 저장돼요.'}${s&&s.t?` 마지막 변경 ${esc(s.t.replace(/\.$/,''))}.`:''} <a href="#me/track">지원 현황 모아 보기</a>${canHide?` · <button type="button" class="linkbtn" id="dHide">${isHid(id)?'다시 목록에 보이기':'관심 없음 (목록에서 숨기기)'}</button>`:''}</p></section>`}
 function jobDetail(j){const c=JC[j.cat]||JC.other,s=j._s,sv_=saved[j.id],p=j.place&&byId[j.place],d=distOf(j);
   const evs=j.tags.filter(t=>TAGL[t]&&j.ev[t]).map(t=>`<li><span class="badge ${t==='senior'||t==='visa'?'o':'n'}">${TAGL[t]}</span><q>${esc(j.ev[t])}</q></li>`).join('');
   const warns=j.flags.filter(f=>FLAGL[f]).map(f=>{const L=FLAGL[f];return `<div class="${f==='trial'?'info':'warn'}"><b>${L[0]}</b>${esc(L[2])}${L[3]?` <a href="${L[3]}" target="_blank" rel="noopener">근거</a>`:''}${evq('공고',j.ev['!'+f])}</div>`}).join('');
@@ -370,6 +380,7 @@ function bindDetail(id,f){const x=f.x,kind=f.kind;
   $('#dBack').onclick=()=>closeDetail();$('#dClose').onclick=()=>closeDetail(true);
   const snap=()=>kind==='place'?{title:x.name,sub:x.addr,kind,link:'#jobs/'+id}:kind==='job'?{title:x.title,sub:[x.org,areaName(x)].filter(Boolean).join(' · '),kind,url:x.url,link:'#jobs/'+id}:{title:x.title,sub:[x.pw?'$'+x.pw+'/주':'',areaName(x)].filter(Boolean).join(' · '),kind,url:x.url,link:'#homes/'+id};
   const setS=s=>{if(!s)delete saved[id];else saved[id]={...snap(),s,t:new Date().toLocaleDateString('ko-KR')};putSaved();openItem(id,{keep:1,nofly:1});renderSum()};
+  const hb=$('#dHide');if(hb)hb.onclick=()=>{const on=!isHid(id);putHide(id,on);const F_=MODE==='jobs'?FJ:FH;if(F_.hid&&!(MODE==='jobs'?JOBS:HOMES).some(x=>isHid(x.id)))F_.hid=false;if(on){closeDetail(true);toast('숨겼어요 — 목록의 \'숨긴 글\'에서 다시 볼 수 있어요')}else{openItem(id,{keep:1,nofly:1});toast('다시 목록에 보여요')}SHOWN=60;renderChips();renderList()};
   $('#dSave').onclick=()=>{setS(saved[id]?null:'관심');toast(saved[id]?'저장했습니다 — 내 이력서 탭에서 모아 볼 수 있어요':'저장을 해제했습니다')};
   $('#dSeg').onclick=e=>{const b=e.target.closest('button');if(b)setS(saved[id]?.s===b.dataset.s?null:b.dataset.s)};
   $('#dShare').onclick=async()=>{const url=location.href.split('#')[0]+'#'+(kind==='home'?'homes':'jobs')+'/'+id;try{if(navigator.share){await navigator.share({title:x.title||x.name,url});return}}catch(e){return}copy(url,'링크를 복사했습니다')};

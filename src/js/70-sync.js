@@ -1,14 +1,16 @@
 /* ---------- account: sign in with an emailed code, sync the tracker and checklist, backup file ----------
-   Synced: saved jobs/places/homes with their status (saved, DEL), the first-week checklist (CHECK).
+   Synced: saved jobs/places/homes with their status, memo and next date (saved, DEL), hidden posts (HIDE),
+   the first-week checklist (CHECK).
    Not synced: the resume profile. It stays on this device, as the resume page promises. */
 /* var, not const/let: putSaved() may call onLocalChange() while the page is still starting, before this file has run */
 var SB_ON=!!(SB.url&&SB.key);
 var SESS=LS.get('mwh.sb',null),SYNC={busy:false,at:LS.get('mwh.syncAt',0),err:'',step:'email',email:''};
-const localState=()=>({app:'mwh',v:1,saved,del:DEL,check:CHECK,checkU:LS.get('mwh.checkU',0)});
+const localState=()=>({app:'mwh',v:1,saved,del:DEL,hide:HIDE,check:CHECK,checkU:LS.get('mwh.checkU',0)});
 
 /* only the fields the tracker shows, as plain strings/numbers: data from a file or the server is never trusted as markup */
 function cleanItem(v){if(!v||typeof v!=='object'||typeof v.title!=='string')return null;const o={};
-  for(const k of ['title','sub','kind','url','link','s','t'])if(typeof v[k]==='string')o[k]=v[k].slice(0,400);
+  for(const k of ['title','sub','kind','url','link','s','t','dt'])if(typeof v[k]==='string')o[k]=v[k].slice(0,400);
+  if(typeof v.n==='string')o.n=v.n.slice(0,1000);if(/^\d{4}-\d{2}-\d{2}$/.test(v.d||''))o.d=v.d;if(/^\d{2}:\d{2}$/.test(v.tm||''))o.tm=v.tm;
   if(!['job','place','home'].includes(o.kind))return null;o.u=+v.u||0;return o}
 
 /* item by item: the newer change wins, and a removal newer than the item removes it everywhere */
@@ -19,6 +21,8 @@ function mergeState(r){if(!r||typeof r!=='object')return 0;let n=0;const rs=r.sa
     if(del&&del>wu){if(L){delete saved[id];n++}DEL[id]=del}
     else{if(win&&win!==L){saved[id]=win;n++}if(del)DEL[id]=del}}
   const old=Date.now()-120*864e5;for(const k in DEL)if(DEL[k]<old)delete DEL[k];   // tombstones older than 4 months
+  let hn=0;const rh=r.hide&&typeof r.hide==='object'?r.hide:{};for(const k in rh){const v=+rh[k]||0;if(Math.abs(v)>Math.abs(+HIDE[k]||0)){HIDE[k]=v;hn++}}
+  for(const k in HIDE)if(Math.abs(+HIDE[k]||0)<old)delete HIDE[k];LS.set('mwh.hide',HIDE);if(hn&&LOADED){renderChips();renderList()}
   if((+r.checkU||0)>LS.get('mwh.checkU',0)&&r.check&&typeof r.check==='object'){CHECK=Object.fromEntries(Object.entries(r.check).filter(([k,v])=>typeof v==='boolean'));LS.set('mwh.check',CHECK);LS.set('mwh.checkU',+r.checkU);n++}
   LASTS=sigs();LS.set('mwh.saved',saved);LS.set('mwh.del',DEL);
   if(n){renderTracker();renderSum();renderGuide()}
@@ -75,8 +79,9 @@ $('#acct').addEventListener('click',async e=>{const b=e.target.closest('button[d
   else if(a==='out'){try{await sbFetch('/auth/v1/logout',{method:'POST'})}catch(_){}SESS=null;LS.set('mwh.sb',null);renderAcct();toast('로그아웃했어요. 이 기기의 기록은 그대로 있어요')}
   else if(a==='wipe'){if(!confirm('서버에 저장된 지원 기록과 로그인 계정을 지웁니다. 이 기기의 기록은 남아요. 되돌릴 수 없어요. 계속할까요?'))return;
     try{await sbFetch('/rest/v1/rpc/delete_me',{method:'POST',body:'{}'});SESS=null;LS.set('mwh.sb',null);toast('계정과 서버 기록을 지웠어요')}catch(err){toast('삭제 실패: '+(err.message||err))}renderAcct()}
-  else if(a==='export'){const blob=new Blob([JSON.stringify({...localState(),exported:new Date().toISOString()},null,1)],{type:'application/json'});
-    const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download='melbourne-whm-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2e3);toast('백업 파일을 내려받았어요')}});
+  else if(a==='export')exportBackup()});
+function exportBackup(){const blob=new Blob([JSON.stringify({...localState(),exported:new Date().toISOString()},null,1)],{type:'application/json'});
+  const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download='melbourne-whm-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2e3);toast('백업 파일을 내려받았어요')}
 $('#acct').addEventListener('change',async e=>{if(e.target.id!=='aImport')return;const f=e.target.files[0];e.target.value='';if(!f)return;
   try{if(f.size>2e6)throw new Error('파일이 너무 커요');const o=JSON.parse(await f.text());if(!o||o.app!=='mwh')throw new Error('이 앱의 백업 파일이 아니에요');
     const n=mergeState(o);toast(n?`백업에서 ${n}건을 합쳤어요`:'이미 같은 내용이에요');onLocalChange()}catch(err){toast('불러오지 못했어요: '+(err.message||err))}});
