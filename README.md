@@ -64,3 +64,7 @@ python -m http.server 8765
 - 지도: Google 지도 임베드. 지도 데이터 ©2026 Google. 동네 좌표: © OpenStreetMap 기여자(Nominatim).
 - PDF 읽기: [pdf.js](https://github.com/mozilla/pdf.js) 4.10.38 (Apache-2.0), 필요할 때 jsDelivr에서 불러옴.
 - 글꼴: Figtree, Noto Sans KR (Google Fonts, SIL OFL).
+
+### 채용 알림
+
+상단 벨을 누르면 추천 공고와 해당 브라우저가 이전에 확인한 목록 이후 새로 수집된 공고를 볼 수 있습니다. 첫 방문의 기존 목록은 알림을 만들지 않습니다. 읽음 상태는 기기에만 저장되고, 이력서 맞춤 점수가 있으면 새 공고 정렬에 사용됩니다. 추천 공고는 `src/js/69-alerts.js`의 `PICKED_JOBS`에서 공식 공고·지원 링크와 마감 시각을 등록합니다. 페이지를 닫은 상태에서 알림을 보내는 기능은 포함하지 않습니다.

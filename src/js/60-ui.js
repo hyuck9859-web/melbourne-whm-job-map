@@ -195,7 +195,7 @@ async function load(pre){const[j,h,g]=await Promise.all(['jobs','homes','geo'].m
   GEO=g||{};META.jobs=j&&Array.isArray(j.jobs)?j:null;META.homes=h&&Array.isArray(h.homes)?h:null;
   JOBS=(META.jobs?j.jobs:fallbackJobs()).map(normJob);HOMES=(META.homes?h.homes:[]).map(normHome);
   IDX=new Map([...JOBS,...HOMES].map(x=>[x.id,x]));LOADED=true;markNew();
-  setHome();calcMed();rescore();
+  setHome();calcMed();rescore();collectJobAlerts();
   $('#nJobs').textContent=JOBS.length.toLocaleString();$('#nHomes').textContent=HOMES.length.toLocaleString();
   $('#upd').textContent=META.jobs?`${melFmt(META.jobs.generatedAt)} 업데이트 · 매일 자동`:'2026.12.9 스냅샷';
   renderChips();renderList();renderRoles();renderAreas();
@@ -205,8 +205,8 @@ async function load(pre){const[j,h,g]=await Promise.all(['jobs','homes','geo'].m
 /* an installed app is often resumed from memory instead of reloaded: when it comes back to the screen,
    check (at most every 30 minutes) whether the daily data changed and swap it in */
 let LCHK=Date.now();
-async function refreshData(force){if(!LOADED||!META.jobs||(!force&&Date.now()-LCHK<30*60e3))return'skip';LCHK=Date.now();
-  const j=await getJSON('data/jobs.json');if(!j||!Array.isArray(j.jobs))return'fail';if(j.generatedAt===META.jobs.generatedAt)return'same';
+async function refreshData(force){if(!LOADED||(!force&&Date.now()-LCHK<30*60e3))return'skip';LCHK=Date.now();
+  const j=await getJSON('data/jobs.json');if(!j||!Array.isArray(j.jobs))return'fail';if(j.generatedAt===META.jobs?.generatedAt)return'same';
   await load(j);toast('새 공고·매물로 업데이트했어요');return'new'}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshData()});
 addEventListener('pageshow',e=>{if(e.persisted)refreshData()});

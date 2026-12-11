@@ -6,6 +6,7 @@
       <div class="by" id="upd">매일 자동 업데이트</div>
     </div>
     <button class="ihbtn" id="instHead" type="button" hidden aria-label="앱 다운로드"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="l">앱 다운로드</span><span class="s">앱 받기</span></button>
+    <button class="ihbtn job-alert-button" id="jobAlertsBtn" type="button" aria-haspopup="dialog" aria-label="채용 알림"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0"/></svg><span class="job-alert-label">알림</span><span id="jobAlertsCount" class="job-alert-count" hidden></span></button>
   </div>
   <div class="mode" role="tablist" aria-label="잡 또는 부동산 보기">
     <a href="#jobs" data-m="jobs" role="tab" aria-selected="true">잡 <span class="n" id="nJobs"></span></a>
@@ -204,3 +205,10 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="inst" id="inst" role="region" aria-label="앱 설치 안내" hidden></div>
 <div class="isbg" id="instSheet" hidden></div>
+
+<dialog id="jobAlerts" class="job-alert-dialog" aria-labelledby="jobAlertsTitle">
+  <header><h2 id="jobAlertsTitle">채용 알림</h2><button id="jobAlertsClose" class="btn sm" type="button" autofocus>닫기</button></header>
+  <p>앱을 열면 마지막 확인 이후 새로 수집된 공고와 추천 공고를 볼 수 있어요. 읽음은 이 기기에 저장돼요.</p>
+  <button id="jobAlertsRead" class="btn sm" type="button">모두 읽음</button>
+  <div id="jobAlertsList"></div>
+</dialog>
