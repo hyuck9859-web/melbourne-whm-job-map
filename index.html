@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-cajArUAAO7J2WhqxJUjKhjvKBFr7jtpyxaWVyNdUe2w=' https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/; worker-src 'self' blob: https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; frame-src https://www.google.com https://maps.google.com; connect-src 'self' https://hyuck9859-web.github.io https://cdn.jsdelivr.net https://*.supabase.co; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ii/E/J0PwOfslm/RggSdEjOdzEZEN2fJiA3mw/93PZc=' https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/; worker-src 'self' blob: https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; frame-src https://www.google.com https://maps.google.com; connect-src 'self' https://hyuck9859-web.github.io https://cdn.jsdelivr.net https://*.supabase.co; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>멜버른 워홀 잡·집 지도</title>
@@ -696,6 +696,31 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;height:100%;overflow:hi
 .adzl{display:inline-flex;align-items:center;justify-content:center;min-width:116px;min-height:24px;padding:0 10px;border:1px solid var(--border-2);border-radius:6px;background:var(--surface);color:var(--text);font-size:13px;font-weight:700;text-decoration:none;letter-spacing:.01em}
 .adzl:hover{background:var(--muted)}
 .adzp{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 0;font-size:12px;color:var(--text-2)}
+
+/* original photos (detail strip + full-screen viewer) */
+.photos{padding:2px 16px 14px}
+.ph-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:13px;margin-bottom:8px}
+.ph-h span{color:var(--text-3);font-size:12px}
+.ph-strip{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;padding-bottom:4px}
+.ph{flex:0 0 auto;width:148px;height:148px;border:0;padding:0;border-radius:10px;overflow:hidden;background:var(--muted);cursor:zoom-in;scroll-snap-align:start}
+.ph[hidden]{display:none}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.photos.one .ph{width:100%;height:220px}
+.ph-fail{margin:0;font-size:13px;color:var(--text-2)}
+.lbox{position:fixed;inset:0;z-index:1000;background:#000;color:#fff;display:flex;flex-direction:column}
+.lb-top{display:flex;align-items:center;gap:12px;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top))}
+.lb-top .n{font-weight:600;font-variant-numeric:tabular-nums;min-width:52px}
+.lb-top a{color:#fff;font-size:13px;margin-left:auto;text-decoration:underline}
+.lb-x{width:44px;height:44px;border:0;border-radius:50%;background:#ffffff26;color:#fff;display:grid;place-items:center;cursor:pointer}
+.lb-track{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior:contain}
+.lb-track::-webkit-scrollbar{display:none}
+.lb-track figure{flex:0 0 100%;height:100%;margin:0;scroll-snap-align:center;display:flex;align-items:center;justify-content:center;min-width:0}
+.lb-track img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.lb-err{color:#ffffffb3;font-size:14px}
+.lb-nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;border-radius:50%;background:#ffffff26;color:#fff;display:grid;place-items:center;cursor:pointer}
+.lb-prev{left:12px}.lb-next{right:12px}
+@media (hover:none){.lb-nav{display:none}}
+.lb-cap{margin:0;padding:8px 16px 14px;padding-bottom:max(14px,env(safe-area-inset-bottom));font-size:12px;color:#ffffffb3;text-align:center}
 </style>
 </head>
 <body>
@@ -1449,14 +1474,14 @@ function jobItem0(j){const c=JC[j.cat]||JC.other,s=j._s,d=distOf(j),sv_=saved[j.
   <div class="it1"><span class="ttl"><i class="cd" style="background:${c[1]}"></i>${esc(j.title)}</span>${s?`<span class="badge ${s.b}">${s.label} ${s.score}</span>`:''}</div>
   <div class="meta">${esc(j.org||'업체명 미기재')} · ${esc(areaName(j))}${d!=null?` · ${esc(HOME.n)} ${kmTxt(d)}`:''}</div>
   <div class="meta">${j.pay?`<b>${esc(payTxt(j.pay))}</b> · `:''}${j.type?esc(j.type)+' · ':''}${agoTxt(ageOf(j))}${ageOf(j)>STALE_D?' · <span class="stale">마감됐을 수 있음</span>':''}${j.reposts?` · 같은 글 ${j.reposts}번 더 올림`:''}</div>
-  <div class="hr">${NEWID.has(j.id)?'<span class="badge new">새 글</span>':''}<span class="badge s">${esc(SRCN[j.src]||j.src)}</span>${sv_?`<span class="badge mine">${esc(sv_.s)}</span>`:''}${flagBadges(j)}${KEYT.filter(t=>j.tags.includes(t)).slice(0,4).map(t=>`<span class="badge ${t==='senior'||t==='visa'?'o':'n'}">${TAGL[t]}</span>`).join('')}</div></button>`}
+  <div class="hr">${NEWID.has(j.id)?'<span class="badge new">새 글</span>':''}<span class="badge s">${esc(SRCN[j.src]||j.src)}</span>${photoBadge(j)}${sv_?`<span class="badge mine">${esc(sv_.s)}</span>`:''}${flagBadges(j)}${KEYT.filter(t=>j.tags.includes(t)).slice(0,4).map(t=>`<span class="badge ${t==='senior'||t==='visa'?'o':'n'}">${TAGL[t]}</span>`).join('')}</div></button>`}
 function priceHTML(h,big){if(!h.pw)return big?'<div class="dprice">금액 문의</div>':'<span class="price" style="font-size:15px">금액 문의</span>';const u=h.unit==='month'?' (월세 환산)':h.unit==='fortnight'?' (2주 금액 환산)':'';return big?`<div class="dprice">$${h.pw}<small>/주${u}</small></div>`:`<span class="price">$${h.pw}<small>/주${u}</small></span>`}
 function homeItem(h){const o=origin(),d=distOf(h,o),sv_=saved[h.id];
   return `<button class="item${h.id===SEL?' on':''}${ageOf(h)>OLD_D?' old':''}" data-id="${esc(h.id)}" role="listitem">
   <div class="it1">${priceHTML(h)}<span class="badge n">${RM[h.room]||'기타'}</span></div>
   <div class="ttl" style="font-weight:500;font-size:14px;margin-top:2px">${esc(h.title)}</div>
   <div class="meta">${esc(areaName(h))}${d!=null?` · ${esc(o.n)} ${kmTxt(d)}`:''}${h.avail?` · 입주 ${esc(h.avail)}`:''} · ${agoTxt(ageOf(h))}${ageOf(h)>STALE_D?' · <span class="stale">나갔을 수 있음</span>':''}${h.reposts?` · 재게시 ${h.reposts}회`:''}</div>${termsTxt(h)?`<div class="meta tmz">${termsTxt(h)}</div>`:''}
-  <div class="hr">${NEWID.has(h.id)?'<span class="badge new">새 글</span>':''}<span class="badge s">호주바다</span>${sv_?`<span class="badge mine">${esc(sv_.s)}</span>`:''}${h.flags.filter(f=>HFLAGL[f]).map(f=>`<span class="badge w">${HFLAGL[f][0]}</span>`).join('')}${['bills','nobills','female','male','any','couple','furnished','ensuite','short'].filter(t=>h.tags.includes(t)).map(t=>`<span class="badge ${t==='bills'?'g':'n'}">${HTAGL[t]}</span>`).join('')}</div></button>`}
+  <div class="hr">${NEWID.has(h.id)?'<span class="badge new">새 글</span>':''}<span class="badge s">호주바다</span>${photoBadge(h)}${sv_?`<span class="badge mine">${esc(sv_.s)}</span>`:''}${h.flags.filter(f=>HFLAGL[f]).map(f=>`<span class="badge w">${HFLAGL[f][0]}</span>`).join('')}${['bills','nobills','female','male','any','couple','furnished','ensuite','short'].filter(t=>h.tags.includes(t)).map(t=>`<span class="badge ${t==='bills'?'g':'n'}">${HTAGL[t]}</span>`).join('')}</div></button>`}
 function placeItem(p){const hs=hire(p),st=openState(p),js=jobsAt(p.id),sv_=saved['p:'+p.id];
   return `<button class="item${'p:'+p.id===SEL?' on':''}" data-id="p:${p.id}" role="listitem">
   <div class="it1"><span class="nm"><i class="cd" style="background:${CATS[p.cat].c}"></i>${esc(p.name)}</span>${sv_?`<span class="badge mine">${esc(sv_.s)}</span>`:''}</div>
@@ -1545,7 +1570,7 @@ function jobDetail(j){const c=JC[j.cat]||JC.other,s=j._s,sv_=saved[j.id],p=j.pla
   return `<div class="dtop"><button class="iconbtn" id="dBack" aria-label="목록으로">${I.back}</button><span class="crumb">${c[0]} · ${esc(SRCN[j.src]||'')}</span><button class="iconbtn" id="dClose" aria-label="상세 닫기">${I.x}</button></div>
   <div class="dhead"><h2>${esc(j.title)}</h2><div class="gc">${esc(j.org||'업체명 미기재')} · ${esc(areaName(j))}</div>
     <div class="tags">${j.type?`<span class="badge n">${esc(j.type)}</span>`:''}${j.level?`<span class="badge n">${esc(j.level)}</span>`:''}<span class="badge s">${agoTxt(ageOf(j))} 게시</span>${j.lang==='en'?'<span class="badge s">영어 공고</span>':''}</div>${j.src==='adzuna'?`<p class="adzp">${ADZL}<span>Adzuna에서 가져온 공고예요. 지원 버튼은 Adzuna를 거쳐 원문으로 가요.</span></p>`:''}</div>
-  <div class="acts">
+  ${photosHTML(j)}<div class="acts">
     <a class="act pri" href="${U(j.url)}" target="_blank" rel="noopener"><i>${I.ext.replace(/"14"/g,'"18"')}</i>원문·지원</a>
     <button class="act" id="dSave" aria-pressed="${!!sv_}"><i>${I.save}</i>${sv_?'저장됨':'저장'}</button>
     ${j.ll?`<a class="act" href="${dirTo(j)}" target="_blank" rel="noopener"><i>${I.dir}</i>경로</a>`:`<span class="act dis"><i>${I.dir}</i>경로</span>`}
@@ -1569,7 +1594,7 @@ function homeDetail(h){const sv_=saved[h.id],k=ckey(h),mA=k&&MED[k],mR=k&&MED[k+
   const near=JOBS.filter(j=>saved[j.id]&&j.ll&&h.ll).map(j=>`<li><span class="badge n">${esc(shortName(j))}</span><span>직선 ${kmTxt(hav({lat:j.ll[0],lon:j.ll[1]},{lat:h.ll[0],lon:h.ll[1]}))} · <a href="${dirTo(j,{lat:h.ll[0],lon:h.ll[1]})}" target="_blank" rel="noopener">대중교통 경로</a></span></li>`).join('');
   return `<div class="dtop"><button class="iconbtn" id="dBack" aria-label="목록으로">${I.back}</button><span class="crumb">${RM[h.room]||'기타'} · 호주바다</span><button class="iconbtn" id="dClose" aria-label="상세 닫기">${I.x}</button></div>
   <div class="dhead">${priceHTML(h,1)}<div class="gc">글의 금액 칸: ${esc(h.price||'없음')}</div><h2 style="font-size:18px;margin-top:8px">${esc(h.title)}</h2><div class="gc">${esc(areaName(h))}${h.area&&h.areaKo?` (${esc(h.area)})`:''}${h.avail?` · 입주 ${esc(h.avail)}`:''} · ${agoTxt(ageOf(h))} 게시</div></div>
-  <div class="acts">
+  ${photosHTML(h)}<div class="acts">
     <a class="act pri" href="${U(h.url)}" target="_blank" rel="noopener"><i>${I.ext.replace(/"14"/g,'"18"')}</i>원문·연락</a>
     <button class="act" id="dSave" aria-pressed="${!!sv_}"><i>${I.save}</i>${sv_?'저장됨':'저장'}</button>
     ${h.ll?`<a class="act" href="https://www.google.com/maps/dir/?api=1&origin=${h.ll[0]},${h.ll[1]}&destination=${CITY.lat},${CITY.lon}&travelmode=transit" target="_blank" rel="noopener"><i>${I.dir}</i>시티까지</a>`:`<span class="act dis"><i>${I.dir}</i>시티까지</span>`}
@@ -1617,7 +1642,7 @@ function openItem(id,opt={}){const f=findItem(id);if(!f){if(LOADED)toast('이 �
   if(MODE!==want)setMode(want,true);
   if(f.kind==='place'&&!FJ.places){FJ.places=true;FJ.cat=null;renderChips();renderList()}
   else if(f.kind==='job'&&FJ.places){FJ.places=false;renderChips();renderList()}
-  SEL=id;DETAIL=true;const x=f.x,d=$('#detail');
+  closeLB();SEL=id;DETAIL=true;const x=f.x,d=$('#detail');
   d.innerHTML=f.kind==='place'?placeDetail(x):f.kind==='home'?homeDetail(x):jobDetail(x);d.hidden=false;$('#list').hidden=true;$('.phead').hidden=true;if(!opt.keep)d.scrollTop=0;
   bindDetail(id,f);
   MAP.select(markerOf(id));
@@ -1635,8 +1660,9 @@ function bindDetail(id,f){const x=f.x,kind=f.kind;
   $('#dShare').onclick=async()=>{const url=location.href.split('#')[0]+'#'+(kind==='home'?'homes':'jobs')+'/'+id;try{if(navigator.share){await navigator.share({title:x.title||x.name,url});return}}catch(e){return}copy(url,'링크를 복사했습니다')};
   const t=$('#dTpl');if(t)t.onclick=()=>copy(fillTpl(kind==='home'?'home':x.lang==='en'?'emailEn':'smsKo',x),'문구를 복사했습니다 — [ ] 부분을 채워 쓰세요');
   const c=$('#dCopy');if(c)c.onclick=()=>copy(x.addr,'주소를 복사했습니다');
+  if(kind!=='place')bindPhotos(x);
   $('#detail').querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openItem(b.dataset.open))}
-function closeDetail(clearSel){DETAIL=false;$('#detail').hidden=true;$('#list').hidden=false;$('.phead').hidden=false;
+function closeDetail(clearSel){closeLB();DETAIL=false;$('#detail').hidden=true;$('#list').hidden=false;$('.phead').hidden=false;
   if(clearSel){SEL=null;MAP.select(null)}
   const h='#'+MODE;if(location.hash!==h&&/^#(jobs|homes)/.test(location.hash))history.replaceState(null,'',h);
   renderList();if(SEL){const e=[...$$('.item')].find(e=>e.dataset.id===SEL);e&&e.scrollIntoView({block:'nearest'})}}
@@ -2186,6 +2212,36 @@ if(/[?&]install(=|&|$)/.test(location.search)||location.hash==='#install'){
   history.replaceState(null,'',location.pathname+(location.hash==='#install'?'':location.hash));setTimeout(openInstall,300)}
 else setTimeout(showBanner,4000);
 addEventListener('hashchange',()=>{if(location.hash==='#install'){history.replaceState(null,'','#'+MODE);route();openInstall()}});
+/* ---------- photos: the poster's own photos from the original post, shown as they are ----------
+   The app never describes, labels or guesses what is in a photo; it only shows what the post itself attached. */
+const PH_RE=/^https:\/\/firebasestorage\.googleapis\.com\/v0\/b\/[a-z0-9.-]+\/o\/listings%2F(?:housing|jobs)%2F[^?#\s"'<>]+\?alt=media&token=[0-9a-f-]{36}$/;
+const CHL=sv('<path d="M15 18l-6-6 6-6"/>',22),CHR=sv('<path d="M9 18l6-6-6-6"/>',22);
+const photosOf=x=>Array.isArray(x&&x.img)?x.img.filter(u=>typeof u==='string'&&PH_RE.test(u)).slice(0,12):[];
+function photoBadge(x){const n=photosOf(x).length;return n?`<span class="badge n">사진 ${n}</span>`:''}
+function photosHTML(x){const ps=photosOf(x);if(!ps.length)return '';
+  return `<section class="photos${ps.length===1?' one':''}" aria-label="원문 사진"><div class="ph-h"><b>원문 사진 ${ps.length}장</b><span>${esc(SRCN[x.src]||'원문')} 글에 올라온 그대로 · 눌러서 크게 보기</span></div>
+  <div class="ph-strip">${ps.map((u,i)=>`<button type="button" class="ph" data-ph="${i}" aria-label="사진 ${i+1}/${ps.length} 크게 보기"><img src="${esc(u)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>`).join('')}</div>
+  <p class="ph-fail" hidden>사진을 불러오지 못했어요. <a href="${U(x.url)}" target="_blank" rel="noopener">원문에서 보기</a></p></section>`}
+let LB=null;
+function bindPhotos(x){const s=$('#detail .photos');if(!s)return;const ps=photosOf(x);
+  s.addEventListener('error',e=>{const b=e.target.closest&&e.target.closest('.ph');if(!b)return;b.hidden=true;if(![...s.querySelectorAll('.ph')].some(z=>!z.hidden)){s.querySelector('.ph-strip').hidden=true;s.querySelector('.ph-fail').hidden=false}},true);
+  s.addEventListener('click',e=>{const b=e.target.closest('[data-ph]');if(b)openLB(ps,+b.dataset.ph,x,b)})}
+function openLB(ps,i,x,from){closeLB();const el=document.createElement('div');el.className='lbox';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','사진 크게 보기');
+  el.innerHTML=`<div class="lb-top"><span class="n" aria-live="polite"></span><a href="${U(x.url)}" target="_blank" rel="noopener">원문 보기</a><button type="button" class="lb-x" aria-label="사진 닫기">${I.x}</button></div>
+  <div class="lb-track">${ps.map((u,k)=>`<figure><img src="${esc(u)}" alt="" decoding="async" referrerpolicy="no-referrer"${Math.abs(k-i)>1?' loading="lazy"':''}></figure>`).join('')}</div>
+  ${ps.length>1?`<button type="button" class="lb-nav lb-prev" aria-label="이전 사진">${CHL}</button><button type="button" class="lb-nav lb-next" aria-label="다음 사진">${CHR}</button>`:''}
+  <p class="lb-cap">${esc(SRCN[x.src]||'원문')}에 올라온 사진 그대로예요. 사진 내용은 앱이 판단하지 않아요.</p>`;
+  document.body.appendChild(el);const tr=el.querySelector('.lb-track'),n=el.querySelector('.n');
+  const cur=()=>Math.round(tr.scrollLeft/Math.max(1,tr.clientWidth)),show=()=>{n.textContent=`${cur()+1} / ${ps.length}`};
+  const go=k=>tr.scrollTo({left:Math.max(0,Math.min(ps.length-1,k))*tr.clientWidth,behavior:'smooth'});
+  tr.addEventListener('scroll',()=>requestAnimationFrame(show),{passive:true});
+  tr.addEventListener('error',e=>{const f=e.target.closest&&e.target.closest('figure');if(f)f.innerHTML='<span class="lb-err">이 사진은 불러오지 못했어요</span>'},true);
+  el.querySelector('.lb-x').onclick=closeLB;const p=el.querySelector('.lb-prev');if(p){p.onclick=()=>go(cur()-1);el.querySelector('.lb-next').onclick=()=>go(cur()+1)}
+  LB={el,go,cur,from};tr.scrollLeft=i*tr.clientWidth;show();el.querySelector('.lb-x').focus()}
+function closeLB(){if(!LB)return;const f=LB.from;LB.el.remove();LB=null;if(f&&f.isConnected)f.focus()}
+addEventListener('keydown',e=>{if(!LB)return;const k=e.key;
+  if(k==='Escape'){e.stopPropagation();closeLB()}else if(k==='ArrowRight'||k==='ArrowLeft'){e.preventDefault();LB.go(LB.cur()+(k==='ArrowRight'?1:-1))}
+  else if(k==='Tab'){const f=[...LB.el.querySelectorAll('a,button')].filter(b=>b.offsetParent),a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}},true);
 /* ---------- 지원 현황: memo and next date per saved item, calendar, items added by hand ---------- */
 const DTYPES=['면접','트라이얼','인스펙션','연락','서류 마감','입주','기타'];
 const p2=n=>String(n).padStart(2,'0'),ymdOf=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());

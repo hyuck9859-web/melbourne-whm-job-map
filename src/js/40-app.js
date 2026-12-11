@@ -219,14 +219,14 @@ function jobItem0(j){const c=JC[j.cat]||JC.other,s=j._s,d=distOf(j),sv_=saved[j.
   <div class="it1"><span class="ttl"><i class="cd" style="background:${c[1]}"></i>${esc(j.title)}</span>${s?`<span class="badge ${s.b}">${s.label} ${s.score}</span>`:''}</div>
   <div class="meta">${esc(j.org||'업체명 미기재')} · ${esc(areaName(j))}${d!=null?` · ${esc(HOME.n)} ${kmTxt(d)}`:''}</div>
   <div class="meta">${j.pay?`<b>${esc(payTxt(j.pay))}</b> · `:''}${j.type?esc(j.type)+' · ':''}${agoTxt(ageOf(j))}${ageOf(j)>STALE_D?' · <span class="stale">마감됐을 수 있음</span>':''}${j.reposts?` · 같은 글 ${j.reposts}번 더 올림`:''}</div>
-  <div class="hr">${NEWID.has(j.id)?'<span class="badge new">새 글</span>':''}<span class="badge s">${esc(SRCN[j.src]||j.src)}</span>${sv_?`<span class="badge mine">${esc(sv_.s)}</span>`:''}${flagBadges(j)}${KEYT.filter(t=>j.tags.includes(t)).slice(0,4).map(t=>`<span class="badge ${t==='senior'||t==='visa'?'o':'n'}">${TAGL[t]}</span>`).join('')}</div></button>`}
+  <div class="hr">${NEWID.has(j.id)?'<span class="badge new">새 글</span>':''}<span class="badge s">${esc(SRCN[j.src]||j.src)}</span>${photoBadge(j)}${sv_?`<span class="badge mine">${esc(sv_.s)}</span>`:''}${flagBadges(j)}${KEYT.filter(t=>j.tags.includes(t)).slice(0,4).map(t=>`<span class="badge ${t==='senior'||t==='visa'?'o':'n'}">${TAGL[t]}</span>`).join('')}</div></button>`}
 function priceHTML(h,big){if(!h.pw)return big?'<div class="dprice">금액 문의</div>':'<span class="price" style="font-size:15px">금액 문의</span>';const u=h.unit==='month'?' (월세 환산)':h.unit==='fortnight'?' (2주 금액 환산)':'';return big?`<div class="dprice">$${h.pw}<small>/주${u}</small></div>`:`<span class="price">$${h.pw}<small>/주${u}</small></span>`}
 function homeItem(h){const o=origin(),d=distOf(h,o),sv_=saved[h.id];
   return `<button class="item${h.id===SEL?' on':''}${ageOf(h)>OLD_D?' old':''}" data-id="${esc(h.id)}" role="listitem">
   <div class="it1">${priceHTML(h)}<span class="badge n">${RM[h.room]||'기타'}</span></div>
   <div class="ttl" style="font-weight:500;font-size:14px;margin-top:2px">${esc(h.title)}</div>
   <div class="meta">${esc(areaName(h))}${d!=null?` · ${esc(o.n)} ${kmTxt(d)}`:''}${h.avail?` · 입주 ${esc(h.avail)}`:''} · ${agoTxt(ageOf(h))}${ageOf(h)>STALE_D?' · <span class="stale">나갔을 수 있음</span>':''}${h.reposts?` · 재게시 ${h.reposts}회`:''}</div>${termsTxt(h)?`<div class="meta tmz">${termsTxt(h)}</div>`:''}
-  <div class="hr">${NEWID.has(h.id)?'<span class="badge new">새 글</span>':''}<span class="badge s">호주바다</span>${sv_?`<span class="badge mine">${esc(sv_.s)}</span>`:''}${h.flags.filter(f=>HFLAGL[f]).map(f=>`<span class="badge w">${HFLAGL[f][0]}</span>`).join('')}${['bills','nobills','female','male','any','couple','furnished','ensuite','short'].filter(t=>h.tags.includes(t)).map(t=>`<span class="badge ${t==='bills'?'g':'n'}">${HTAGL[t]}</span>`).join('')}</div></button>`}
+  <div class="hr">${NEWID.has(h.id)?'<span class="badge new">새 글</span>':''}<span class="badge s">호주바다</span>${photoBadge(h)}${sv_?`<span class="badge mine">${esc(sv_.s)}</span>`:''}${h.flags.filter(f=>HFLAGL[f]).map(f=>`<span class="badge w">${HFLAGL[f][0]}</span>`).join('')}${['bills','nobills','female','male','any','couple','furnished','ensuite','short'].filter(t=>h.tags.includes(t)).map(t=>`<span class="badge ${t==='bills'?'g':'n'}">${HTAGL[t]}</span>`).join('')}</div></button>`}
 function placeItem(p){const hs=hire(p),st=openState(p),js=jobsAt(p.id),sv_=saved['p:'+p.id];
   return `<button class="item${'p:'+p.id===SEL?' on':''}" data-id="p:${p.id}" role="listitem">
   <div class="it1"><span class="nm"><i class="cd" style="background:${CATS[p.cat].c}"></i>${esc(p.name)}</span>${sv_?`<span class="badge mine">${esc(sv_.s)}</span>`:''}</div>
@@ -315,7 +315,7 @@ function jobDetail(j){const c=JC[j.cat]||JC.other,s=j._s,sv_=saved[j.id],p=j.pla
   return `<div class="dtop"><button class="iconbtn" id="dBack" aria-label="목록으로">${I.back}</button><span class="crumb">${c[0]} · ${esc(SRCN[j.src]||'')}</span><button class="iconbtn" id="dClose" aria-label="상세 닫기">${I.x}</button></div>
   <div class="dhead"><h2>${esc(j.title)}</h2><div class="gc">${esc(j.org||'업체명 미기재')} · ${esc(areaName(j))}</div>
     <div class="tags">${j.type?`<span class="badge n">${esc(j.type)}</span>`:''}${j.level?`<span class="badge n">${esc(j.level)}</span>`:''}<span class="badge s">${agoTxt(ageOf(j))} 게시</span>${j.lang==='en'?'<span class="badge s">영어 공고</span>':''}</div>${j.src==='adzuna'?`<p class="adzp">${ADZL}<span>Adzuna에서 가져온 공고예요. 지원 버튼은 Adzuna를 거쳐 원문으로 가요.</span></p>`:''}</div>
-  <div class="acts">
+  ${photosHTML(j)}<div class="acts">
     <a class="act pri" href="${U(j.url)}" target="_blank" rel="noopener"><i>${I.ext.replace(/"14"/g,'"18"')}</i>원문·지원</a>
     <button class="act" id="dSave" aria-pressed="${!!sv_}"><i>${I.save}</i>${sv_?'저장됨':'저장'}</button>
     ${j.ll?`<a class="act" href="${dirTo(j)}" target="_blank" rel="noopener"><i>${I.dir}</i>경로</a>`:`<span class="act dis"><i>${I.dir}</i>경로</span>`}
@@ -339,7 +339,7 @@ function homeDetail(h){const sv_=saved[h.id],k=ckey(h),mA=k&&MED[k],mR=k&&MED[k+
   const near=JOBS.filter(j=>saved[j.id]&&j.ll&&h.ll).map(j=>`<li><span class="badge n">${esc(shortName(j))}</span><span>직선 ${kmTxt(hav({lat:j.ll[0],lon:j.ll[1]},{lat:h.ll[0],lon:h.ll[1]}))} · <a href="${dirTo(j,{lat:h.ll[0],lon:h.ll[1]})}" target="_blank" rel="noopener">대중교통 경로</a></span></li>`).join('');
   return `<div class="dtop"><button class="iconbtn" id="dBack" aria-label="목록으로">${I.back}</button><span class="crumb">${RM[h.room]||'기타'} · 호주바다</span><button class="iconbtn" id="dClose" aria-label="상세 닫기">${I.x}</button></div>
   <div class="dhead">${priceHTML(h,1)}<div class="gc">글의 금액 칸: ${esc(h.price||'없음')}</div><h2 style="font-size:18px;margin-top:8px">${esc(h.title)}</h2><div class="gc">${esc(areaName(h))}${h.area&&h.areaKo?` (${esc(h.area)})`:''}${h.avail?` · 입주 ${esc(h.avail)}`:''} · ${agoTxt(ageOf(h))} 게시</div></div>
-  <div class="acts">
+  ${photosHTML(h)}<div class="acts">
     <a class="act pri" href="${U(h.url)}" target="_blank" rel="noopener"><i>${I.ext.replace(/"14"/g,'"18"')}</i>원문·연락</a>
     <button class="act" id="dSave" aria-pressed="${!!sv_}"><i>${I.save}</i>${sv_?'저장됨':'저장'}</button>
     ${h.ll?`<a class="act" href="https://www.google.com/maps/dir/?api=1&origin=${h.ll[0]},${h.ll[1]}&destination=${CITY.lat},${CITY.lon}&travelmode=transit" target="_blank" rel="noopener"><i>${I.dir}</i>시티까지</a>`:`<span class="act dis"><i>${I.dir}</i>시티까지</span>`}
@@ -387,7 +387,7 @@ function openItem(id,opt={}){const f=findItem(id);if(!f){if(LOADED)toast('이 �
   if(MODE!==want)setMode(want,true);
   if(f.kind==='place'&&!FJ.places){FJ.places=true;FJ.cat=null;renderChips();renderList()}
   else if(f.kind==='job'&&FJ.places){FJ.places=false;renderChips();renderList()}
-  SEL=id;DETAIL=true;const x=f.x,d=$('#detail');
+  closeLB();SEL=id;DETAIL=true;const x=f.x,d=$('#detail');
   d.innerHTML=f.kind==='place'?placeDetail(x):f.kind==='home'?homeDetail(x):jobDetail(x);d.hidden=false;$('#list').hidden=true;$('.phead').hidden=true;if(!opt.keep)d.scrollTop=0;
   bindDetail(id,f);
   MAP.select(markerOf(id));
@@ -405,8 +405,9 @@ function bindDetail(id,f){const x=f.x,kind=f.kind;
   $('#dShare').onclick=async()=>{const url=location.href.split('#')[0]+'#'+(kind==='home'?'homes':'jobs')+'/'+id;try{if(navigator.share){await navigator.share({title:x.title||x.name,url});return}}catch(e){return}copy(url,'링크를 복사했습니다')};
   const t=$('#dTpl');if(t)t.onclick=()=>copy(fillTpl(kind==='home'?'home':x.lang==='en'?'emailEn':'smsKo',x),'문구를 복사했습니다 — [ ] 부분을 채워 쓰세요');
   const c=$('#dCopy');if(c)c.onclick=()=>copy(x.addr,'주소를 복사했습니다');
+  if(kind!=='place')bindPhotos(x);
   $('#detail').querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openItem(b.dataset.open))}
-function closeDetail(clearSel){DETAIL=false;$('#detail').hidden=true;$('#list').hidden=false;$('.phead').hidden=false;
+function closeDetail(clearSel){closeLB();DETAIL=false;$('#detail').hidden=true;$('#list').hidden=false;$('.phead').hidden=false;
   if(clearSel){SEL=null;MAP.select(null)}
   const h='#'+MODE;if(location.hash!==h&&/^#(jobs|homes)/.test(location.hash))history.replaceState(null,'',h);
   renderList();if(SEL){const e=[...$$('.item')].find(e=>e.dataset.id===SEL);e&&e.scrollIntoView({block:'nearest'})}}

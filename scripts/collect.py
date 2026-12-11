@@ -405,6 +405,50 @@ def hb_save_seen(kind, published):
     log(f'hojubada/{kind}: remembered {len(allseen[kind])} posts that are read but not shown')
 
 
+# The photos a poster attached, as hojubada lists them for that post. Photos are kept only when the page proves they
+# belong to this post; on any doubt the post shows no photos (never a guess, never another post's photo).
+HB_IMG = re.compile(r'https://firebasestorage\.googleapis\.com/v0/b/[a-z0-9.-]+/o/listings%2F(?:housing|jobs)%2F'
+                    r'([A-Za-z0-9]+)%2F[^"\\?\s<>]+\?alt=media\\u0026token=[0-9a-f-]{36}')
+HB_IMG_MAX = 12
+
+
+def _ld_image(ld):
+    v = (ld or {}).get('image')
+    if isinstance(v, list):
+        v = v[0] if v else ''
+    if isinstance(v, dict):
+        v = v.get('url') or ''
+    return v if isinstance(v, str) else ''
+
+
+def hb_images(page, pid, ld_image=''):
+    """The page's data holds each post as one object: "imageURLs":[...], ..., "userId":"...", ..., "id":"<post id>".
+    The list is used only when
+      - it sits in the object that ends with this post's id (no other "id" in between),
+      - every entry is an upload in the poster's own folder (listings/<board>/<userId>/...), and
+      - the photo the page names as the post's image in its ld+json (when there is one) is in the list."""
+    q = '\\"'
+    key = f'{q}id{q}:{q}{pid}{q}'
+    obj, start = None, 0
+    while obj is None:
+        ip = page.find(key, start)
+        if ip < 0:
+            return []
+        start = ip + 1
+        ia = page.rfind(f'{q}imageURLs{q}:[', 0, ip)
+        if ia >= 0 and f'{q}id{q}:' not in page[ia:ip]:
+            obj = page[ia:ip]
+    arr = obj[:obj.find(']') + 1]
+    found = list(HB_IMG.finditer(arr))
+    uid = re.search(r'\\"userId\\":\\"([A-Za-z0-9]+)\\"', obj)
+    if not found or not uid or arr.count('https://') != len(found) or any(m.group(1) != uid.group(1) for m in found):
+        return []
+    urls = list(dict.fromkeys(m.group(0).replace('\\u0026', '&') for m in found))
+    if ld_image and ld_image.split('?')[0] not in {u.split('?')[0] for u in urls}:
+        return []
+    return urls[:HB_IMG_MAX]
+
+
 def hb_job(url, page):
     ld = hb_ld(page, 'JobPosting')
     if not ld:
@@ -421,6 +465,9 @@ def hb_job(url, page):
          'org': '' if org == title else org, 'area': addr.get('addressLocality') or '', 'areaKo': after(lines, '지역'),
          'posted': ld.get('datePosted'), 'until': ld.get('validThrough'),
          'type': norm_type(ld.get('employmentType'), title + ' ' + body), 'pay': pay, 'lang': 'ko'}
+    imgs = hb_images(page, url.rsplit('/', 1)[-1], _ld_image(ld))
+    if imgs:
+        j['img'] = imgs
     return finish_job(j, body)
 
 
@@ -624,11 +671,12 @@ def hb_home(url, page):
     terms, flags, tev = home_terms(text, pw)
     ev.update(tev)
     addr = ld.get('address') or {}
+    imgs = hb_images(page, url.rsplit('/', 1)[-1], _ld_image(ld))
     return {'src': 'hojubada', 'id': 'hbh:' + url.rsplit('/', 1)[-1], 'url': url, 'title': title,
             'area': addr.get('addressLocality') or '', 'areaKo': after(lines, '지역'),
             'posted': hb_posted(lines), 'price': price_raw, 'pw': pw, 'unit': unit,
             'avail': after(lines, '입주 가능일')[:40], 'room': room, 'tags': tags, 'terms': terms, 'flags': flags, 'ev': ev,
-            'excerpt': excerpt(body), 'rules': HOME_RULES}
+            'excerpt': excerpt(body), 'rules': HOME_RULES, **({'img': imgs} if imgs else {})}
 
 
 # ------------------------------------------------------------------ Employment Hero
