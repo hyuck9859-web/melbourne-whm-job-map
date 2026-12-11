@@ -204,12 +204,23 @@ async function load(pre){const[j,h,g]=await Promise.all(['jobs','homes','geo'].m
   if(PENDING){const id=PENDING;PENDING=null;openItem(id)}else if(!DETAIL)MAP.fit(corePts(),false)}
 /* an installed app is often resumed from memory instead of reloaded: when it comes back to the screen,
    check (at most every 30 minutes) whether the daily data changed and swap it in */
-let LCHK=Date.now();
-async function refreshData(force){if(!LOADED||(!force&&Date.now()-LCHK<30*60e3))return'skip';LCHK=Date.now();
-  const j=await getJSON('data/jobs.json');if(!j||!Array.isArray(j.jobs))return'fail';if(j.generatedAt===META.jobs?.generatedAt)return'same';
-  await load(j);toast('새 공고·매물로 업데이트했어요');return'new'}
+let LCHK=Date.now(),REFRESH=null;
+function refreshData(force){
+  if(REFRESH)return REFRESH;
+  if(!LOADED||(!force&&Date.now()-LCHK<30*60e3))return Promise.resolve('skip');
+  LCHK=Date.now();
+  REFRESH=(async()=>{
+    if(navigator.onLine===false)return'fail';
+    const j=await getJSON('data/jobs.json');
+    if(!j||!Array.isArray(j.jobs)||!Number.isFinite(Date.parse(j.generatedAt)))return'fail';
+    if(META.jobs&&Date.parse(j.generatedAt)<=Date.parse(META.jobs.generatedAt))return'same';
+    await load(j);if(!$('#jobAlerts').open)toast('새 공고·매물로 업데이트했어요');return'new';
+  })().finally(()=>{REFRESH=null});
+  return REFRESH;
+}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshData()});
 addEventListener('pageshow',e=>{if(e.persisted)refreshData()});
+setInterval(()=>{if(document.visibilityState==='visible')refreshData()},5*60e3);
 setInterval(()=>{if(LOADED&&!$('#v-map').hidden&&!DETAIL&&!FJ.places){}else if(LOADED&&FJ.places&&!DETAIL&&!$('#v-map').hidden)renderList()},60000);
 const hint=$('#maphint');try{if(!localStorage.getItem('mwh.hint')){setTimeout(()=>hint.classList.add('show'),900);setTimeout(()=>hint.classList.remove('show'),4200);localStorage.setItem('mwh.hint','1')}}catch(e){}
 
