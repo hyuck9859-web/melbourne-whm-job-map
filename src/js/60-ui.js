@@ -8,7 +8,7 @@ const ACT={pick(id){
   openItem(id)}};
 $('#list').addEventListener('click',e=>{const b=e.target.closest('.item');if(b){openItem(b.dataset.id);return}
   if(e.target.id==='moreBtn'){SHOWN+=100;const st=$('#list').scrollTop;renderList();$('#list').scrollTop=st;return}
-  if(e.target.id==='resetF'){Object.assign(MODE==='jobs'?FJ:FH,MODE==='jobs'?{cat:null,src:'all',area:null,q:'',new:false,fit:false,saved:false,places:false,role:null}:{room:null,area:null,q:'',max:0,gender:'all',recent:false,bills:false,saved:false});$('#q').value='';$('#qx').hidden=true;renderChips();renderList();MAP.fit(corePts())}});
+  if(e.target.id==='resetF'){Object.assign(MODE==='jobs'?FJ:FH,MODE==='jobs'?{cat:null,src:'all',area:null,q:'',new:false,fit:false,saved:false,places:false,role:null}:{room:null,area:null,q:'',max:0,gender:'all',recent:false,bills:false,saved:false,short:false});$('#q').value='';$('#qx').hidden=true;renderChips();renderList();MAP.fit(corePts())}});
 $('#list').addEventListener('pointerover',e=>{const b=e.target.closest('.item');if(b){const m=markerOf(b.dataset.id);m&&MAP.hl(m,true)}});
 $('#list').addEventListener('pointerout',e=>{const b=e.target.closest('.item');if(b){const m=markerOf(b.dataset.id);m&&MAP.hl(m,false)}});
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const c=b.dataset.c;
@@ -20,7 +20,7 @@ $('#fsel').addEventListener('change',e=>{const t=e.target;
   if(t.id==='fMax')FH.max=+t.value;else if(t.id==='fGen')FH.gender=t.value;else if(t.id==='fType'){FJ.type=t.value;renderChips()}
   else if(t.id==='fSort'){if(MODE==='jobs')SORTJ=t.value;else{const[a,b]=t.value.split(/:(.*)/);SORTH=a;if(a==='dist')HORIGIN=b||'home'}}
   SHOWN=60;renderList();$('#list').scrollTop=0;if(t.id!=='fSort')MAP.fit(corePts())});
-$('#fsel').addEventListener('click',e=>{const b=e.target.closest('.ftog');if(!b)return;const F_=MODE==='jobs'?FJ:FH,k=b.dataset.t;F_[k]=!F_[k];if(k==='lvl')LS.set('mwh.lvl',FJ.lvl);
+$('#fsel').addEventListener('click',e=>{const b=e.target.closest('.ftog');if(!b)return;const F_=MODE==='jobs'?FJ:FH,k=b.dataset.t;F_[k]=!F_[k];if(k==='lvl')LS.set('mwh.whv',FJ.lvl);
   SHOWN=60;if(MODE==='jobs')renderChips();renderList();$('#list').scrollTop=0;if(!F_.noloc)MAP.fit(corePts())});
 $('#activef').addEventListener('click',e=>{const b=e.target.closest('.tag');if(!b)return;const F_=MODE==='jobs'?FJ:FH;
   if(b.dataset.x==='area'){F_.area=null;F_.areaN='';MAP.select(null)}else if(b.dataset.x==='role'){FJ.role=null}else{F_.q='';$('#q').value='';$('#qx').hidden=true}
@@ -86,12 +86,47 @@ const WEEK1=[
 ['super','슈퍼 계좌 정보 준비','고용주가 급여와 별도로 12%를 슈퍼로 냅니다. 계좌 정보를 고용주에게 줍니다.','https://www.ato.gov.au/individuals-and-families/super-for-individuals-and-families/super/growing-and-keeping-track-of-your-super/super-from-your-employer','ATO'],
 ['rent','집 계약 전 규칙 읽기','본드 한도, RTBA 영수증, 컨디션 리포트.','#guide/rent','아래 규칙'],
 ['track','지원 기록 시작','저장·진행 상태 버튼으로 어디에 지원했는지 남깁니다.','#me','진행 상황']];
+const HFIND={bond_high:'본드·디파짓 5주 이상, 2개월 이상, 또는 한 달 치 렌트를 넘는 금액',advance_high:'N주 선불 (3주 이상)',no_inspect:'인스펙션 불가·선입금·디파짓 먼저·사진만 보고 계약·해외에 있어 열쇠를 보낸다는 말',price_low:'시티에서 비슷한 거리(5km 안·5~15km·15km 밖)의 같은 방(독방·마스터룸) 중간값의 55%보다 싼 금액 (자동 계산)'};
+const CAVB='https://www.consumer.vic.gov.au/housing/renting/rent-bond-bills-and-condition-reports/bond/';
+/* housing steps: checked items go to CHECK like the first-week list (synced with sign-in). '!x' = an in-app action button */
+const HSTEPS=[
+['hs1','첫 1~2주 숙소만 먼저 예약','장기 방은 도착해서 직접 보고 정하는 게 안전해요. 시티나 기차역 가까운 호스텔·단기 쉐어에 머물면 인스펙션 다니기 편해요. (실전 팁)','!short','단기 가능 매물 보기'],
+['hs2','예산 정하기','주급 대비 렌트를 계산해 보세요. 실수령의 30% 안쪽이면 여유 있는 편이에요.','#guide/budget','렌트 계산'],
+['hs3','동네 고르기','동네별 시세, 시티까지 거리, 근처 공고 수를 비교하세요. 일터가 정해지면 매물 목록을 \'저장한 일터 근처\' 순으로 정렬할 수 있어요.','#guide/areas','동네별 시세'],
+['hs4','매물 찾고 문의하기','이 지도(호주바다)와 Flatmates·페이스북 그룹을 같이 보세요. 문의 문구에 물어볼 것이 다 들어 있어요.','#guide/tpl','문의 문구'],
+['hs5','직접 보고 체크하기','집을 직접(또는 영상 통화로) 보기 전에는 돈을 보내지 않습니다. 매물을 저장하면 상세 화면에서 인스펙션 체크리스트를 쓸 수 있어요.','#guide/inspect','체크리스트'],
+['hs6','조건 받고 본드 내기','렌트·본드·노티스·최소 거주 기간을 문자나 계약서로 받고, 본드가 1개월치 이하인지 확인한 뒤 계좌 이체로 냅니다.','#guide/rent','집 구할 때 규칙'],
+['hs7','입주 후 일주일','RTBA 본드 영수증이 왔는지 확인하고, 컨디션 리포트를 사진과 함께 5영업일 안에 돌려줍니다.','#guide/rent','본드 등록·컨디션 리포트'],
+['hs8','나갈 때 본드 돌려받기','노티스 기간을 지키고, 계약이 끝나면 RTBA 웹사이트에서 직접 반환을 신청할 수 있어요. 상대가 14일 안에 이의를 걸지 않으면 지급돼요.',CAVB+'starting-or-contesting-a-bond-claim-initiated-by-a-renter','CAV · 본드 반환 신청']];
+const INSPECT=['방과 집을 직접(또는 영상 통화로) 봤다','렌트·본드·노티스·최소 거주 기간을 문자나 계약서로 받았다','본드가 1개월치 렌트 이하이고 RTBA에 등록해 준다고 했다','빌(전기·가스·인터넷) 포함 여부와 나누는 방법을 들었다','같이 사는 사람 수와 화장실 수를 확인했다','곰팡이·습기·누수 흔적이 없다','난방이 된다 (거실 고정 난방기는 법정 최소 기준)','현관문이 잠기고, 방문 잠금장치와 개인 열쇠가 있다','온수와 수압을 직접 틀어 봤다','역·정류장에서 오는 길을 밤에도 걸을 만하다'];
+const ckList=L=>L.map(([k,t,d,u,l])=>`<li><label><input type="checkbox" data-ck="${k}" ${CHECK[k]?'checked':''}><span>${t}<small>${esc(d)}${u?(u.startsWith('!')?` <button type="button" class="linkbtn" data-go="${u.slice(1)}">${l}</button>`:` <a href="${u}"${u.startsWith('#')?'':' target="_blank" rel="noopener"'}>${l}</a>`):''}</small></span></label></li>`).join('');
 function renderGuide(){
-  $('#flagRows').innerHTML=Object.values(FLAGL).map(([a,b,c,u])=>`<tr><td><span class="badge ${a==='트라이얼 있음'?'b':'w'}">${a}</span></td><td>${esc(b)}</td><td>${esc(c)}${u?` <a href="${u}" target="_blank" rel="noopener">근거</a>`:''}</td></tr>`).join('')+Object.values(HFLAGL).map(([a,c,u])=>`<tr><td><span class="badge w">${a}</span></td><td>${a.startsWith('본드')?'본드·디파짓 N주 (5주 이상)':a.startsWith('선불')?'N주 선불 (3주 이상)':'인스펙션 불가·선입금'}</td><td>${esc(c)}${u?` <a href="${u}" target="_blank" rel="noopener">근거</a>`:''}</td></tr>`).join('');
+  $('#flagRows').innerHTML=Object.values(FLAGL).map(([a,b,c,u])=>`<tr><td><span class="badge ${a==='트라이얼 있음'?'b':'w'}">${a}</span></td><td>${esc(b)}</td><td>${esc(c)}${u?` <a href="${u}" target="_blank" rel="noopener">근거</a>`:''}</td></tr>`).join('')+Object.entries(HFLAGL).map(([k,[a,c,u]])=>`<tr><td><span class="badge w">${a}</span></td><td>${HFIND[k]||''}</td><td>${esc(c)}${u?` <a href="${u}" target="_blank" rel="noopener">근거</a>`:''}</td></tr>`).join('');
   $('#week1').innerHTML=WEEK1.map(([k,t,d,u,l])=>`<li><label><input type="checkbox" data-ck="${k}" ${CHECK[k]?'checked':''}><span>${t}<small>${esc(d)}${u?` <a href="${u}"${u.startsWith('#')?'':' target="_blank" rel="noopener"'}>${l}</a>`:''}</small></span></label></li>`).join('');
+  $('#hsteps').innerHTML=ckList(HSTEPS);$('#inspList').innerHTML=INSPECT.map(t=>`<li>${esc(t)}</li>`).join('');rcalc();renderAreas();
   $('#tpls').innerHTML=Object.entries(TPL).map(([k,[t,d,body]])=>`<div class="tpl card"><h4>${t}</h4><p>${d}</p><pre>${esc(body)}</pre><button class="btn sm" type="button" data-tpl="${k}">복사</button></div>`).join('');
   calc()}
 $('#week1').addEventListener('change',e=>{const k=e.target.dataset.ck;if(k){CHECK[k]=e.target.checked;LS.set('mwh.check',CHECK);LS.set('mwh.checkU',Date.now());onLocalChange()}});
+$('#hsteps').addEventListener('change',e=>{const k=e.target.dataset.ck;if(k){CHECK[k]=e.target.checked;LS.set('mwh.check',CHECK);LS.set('mwh.checkU',Date.now());onLocalChange()}});
+/* from the guide to the housing map with a filter: short stays, one suburb, or a rent ceiling */
+function goHomes(o){Object.assign(FH,{short:!!o.short,area:o.area||null,areaN:o.areaN||'',max:o.max||FH.max,old:false,hid:false});SHOWN=60;location.hash='#homes';
+  setTimeout(()=>{renderList();if(o.ll){const[a,b]=o.ll.split(',').map(Number);MAP.flyTo(a,b,14)}else MAP.fit(corePts())},80)}
+$('#v-guide').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){e.preventDefault();goHomes({short:g.dataset.go==='short'});return}
+  const a=e.target.closest('[data-area]');if(a){goHomes({area:a.dataset.area,areaN:a.dataset.n,ll:a.dataset.ll});return}
+  if(e.target.closest('#rGo')){const m=Math.round(+$('#rRent').value||0);if(m>0)goHomes({max:m})}});
+function rcalc(){const r=+$('#rRate').value||0,h=+$('#rHrs').value||0,rent=+$('#rRent').value||0,net=r*h*.85,p=net?rent/net:0,left=net-rent;
+  const v=!net?['n','시급과 시간을 넣으세요']:p<=.3?['ok','여유 있는 편']:p<=.4?['mid','빠듯한 편']:['bad','부담이 큰 편'];
+  $('#rOut').innerHTML=`<span class="verdict ${v[0]}">${v[1]}</span><div class="big" style="margin-top:8px">실수령의 ${net?Math.round(p*100):'–'}%</div>
+  <dl><dt>주 실수령 (세금 15% 가정)</dt><dd>$${Math.round(net)}</dd><dt>렌트 내고 남는 돈</dt><dd>${left<0?'−':''}$${Math.abs(Math.round(left))} / 주</dd><dt>실수령의 30%</dt><dd>주 $${Math.round(net*.3)}</dd><dt>실수령의 40%</dt><dd>주 $${Math.round(net*.4)}</dd></dl>
+  ${rent>0?`<button class="btn sm" type="button" id="rGo" style="margin-top:12px">주 $${Math.round(rent)} 이하 매물 보기</button>`:''}`}
+['#rRate','#rHrs','#rRent'].forEach(s=>$(s).addEventListener('input',rcalc));
+/* suburb table from the loaded listings (last 30 days): count, median rent, distance to the city, jobs within 3 km */
+function renderAreas(){const el=$('#areaRent');if(!el)return;const P_='<p style="padding:14px 18px;margin:0;color:var(--text-2);font-size:14px">';
+  if(!LOADED){el.innerHTML=P_+'매물을 불러오면 계산해요.</p>';return}
+  const g={};for(const h of HOMES){if(!h.ll||isCity(h)||ageOf(h)>OLD_D)continue;const k=ckey(h),x=g[k]=g[k]||{k,name:areaName(h),ll:h.ll,a:[],s:[]};if(h.pw>=80&&h.pw<=3000){x.a.push(h.pw);if(h.room==='single'||h.room==='master')x.s.push(h.pw)}}
+  const rows=Object.values(g).filter(x=>x.a.length>=4).sort((x,y)=>y.a.length-x.a.length).slice(0,16),jl=JOBS.filter(j=>jobBase(j)&&j.ll&&!isCity(j));
+  el.innerHTML=rows.length?`<table class="stack"><thead><tr><th>동네</th><th>매물</th><th>독방 중간값</th><th>전체 중간값</th><th>시티까지</th><th>3km 안 공고</th></tr></thead><tbody>${rows.map(x=>{const p={lat:x.ll[0],lon:x.ll[1]},nj=jl.filter(j=>hav(p,{lat:j.ll[0],lon:j.ll[1]})<=3).length;
+    return `<tr><td data-l="동네"><button type="button" class="linkbtn" data-area="${esc(x.k)}" data-n="${esc(x.name)}" data-ll="${x.ll[0]},${x.ll[1]}">${esc(x.name)}</button></td><td data-l="매물">${x.a.length}</td><td data-l="독방 중간값">${x.s.length>=3?'$'+median(x.s)+'/주':'—'}</td><td data-l="전체 중간값">$${median(x.a)}/주</td><td data-l="시티까지">직선 ${kmTxt(hav(CITY,p))}</td><td data-l="3km 안 공고">${nj}</td></tr>`}).join('')}</tbody></table>`:P_+'계산할 만큼 매물이 모이지 않았어요.</p>'}
 $('#tpls').addEventListener('click',e=>{const b=e.target.closest('[data-tpl]');if(b)copy(TPL[b.dataset.tpl][2],'복사했습니다 — [ ] 부분을 채워 쓰세요')});
 function calc(){const r=+$('#cRate').value||0,cas=$('#cType').value==='casual',h=+$('#cHrs').value||0,reg=$('#cReg').value==='1';
   const min=cas?33.05:26.44,g=r*h,yr=g*52,tax=reg?(yr<=45000?g*.15:null):g*.30,ok=r>=min;
@@ -163,7 +198,7 @@ async function load(pre){const[j,h,g]=await Promise.all(['jobs','homes','geo'].m
   setHome();calcMed();rescore();
   $('#nJobs').textContent=JOBS.length.toLocaleString();$('#nHomes').textContent=HOMES.length.toLocaleString();
   $('#upd').textContent=META.jobs?`${melFmt(META.jobs.generatedAt)} 업데이트 · 매일 자동`:'2026.12.9 스냅샷';
-  renderChips();renderList();renderRoles();
+  renderChips();renderList();renderRoles();renderAreas();
   if(!$('#v-sources').hidden)renderSources();if(!$('#v-me').hidden)renderMe();
   if(pre)return;
   if(PENDING){const id=PENDING;PENDING=null;openItem(id)}else if(!DETAIL)MAP.fit(corePts(),false)}

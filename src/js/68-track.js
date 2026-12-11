@@ -40,7 +40,13 @@ function noteHTML(id,v){return `<div class="note" data-nid="${esc(id)}">
   <div class="nrow"><label class="nf"><span>다음 일정</span><select data-f="dt"><option value="">종류</option>${DTYPES.map(x=>`<option${v.dt===x?' selected':''}>${x}</option>`).join('')}</select></label>
   <label class="nf"><span>날짜</span><input type="date" data-f="d" value="${okD(v.d)?v.d:''}"></label>
   <label class="nf"><span>시간 (멜버른, 선택)</span><input type="time" data-f="tm" value="${okT(v.tm)?v.tm:''}"></label></div>
-  <div class="ncal">${calBtns(id,v)}</div></div>`}
+  <div class="ncal">${calBtns(id,v)}</div>${v.kind==='home'?inspHTML(id,v):''}</div>`}
+/* inspection checklist for a saved home: one '0'/'1' per INSPECT line in v.ck (synced like the memo) */
+const inspN=v=>((v.ck||'').match(/1/g)||[]).length;
+function inspHTML(id,v){const c=v.ck||'';return `<fieldset class="insp"><legend>인스펙션 체크 <small>${inspN(v)}/${INSPECT.length}</small></legend>${INSPECT.map((t,i)=>`<label><input type="checkbox" data-ins="${i}" ${c[i]==='1'?'checked':''}><span>${esc(t)}</span></label>`).join('')}</fieldset>`}
+document.addEventListener('change',e=>{if(!e.target.matches('.note [data-ins]'))return;const box=e.target.closest('.note'),v=saved[box.dataset.nid];if(!v)return;
+  const a=(v.ck||'').padEnd(INSPECT.length,'0').slice(0,INSPECT.length).split('');a[+e.target.dataset.ins]=e.target.checked?'1':'0';v.ck=a.join('');if(!v.ck.includes('1'))delete v.ck;putSaved();
+  box.querySelector('.insp small').textContent=`${inspN(v)}/${INSPECT.length}`;});
 let NT=0;
 function noteSet(el,now){const box=el.closest('.note'),id=box&&box.dataset.nid,v=id&&saved[id];if(!v)return;
   const f=el.dataset.f,val=el.value.trim();
@@ -67,7 +73,7 @@ function itemHTML(id,v,st){const live=id.startsWith('p:')||IDX.has(id),man=isMan
   const href=man?(/^https?:\/\//.test(v.url||'')?U(v.url):''):U(live?v.link:v.url||v.link),ext=man||!live;
   const memo=(v.n||'').split('\n').filter(Boolean).slice(0,2).join(' · ');
   return `<li data-tid="${esc(id)}"><div class="trow"><div class="tmain">${href?`<a href="${href}"${ext?' target="_blank" rel="noopener"':''}>${esc(v.title)}</a>`:`<b>${esc(v.title)}</b>`}
-    <small>${esc(v.sub||'')}${v.t?' · '+esc(v.t):''}${man?' · 직접 추가':live||!LOADED?'':' · 목록에서 내려감 (원문 링크)'}</small>
+    <small>${esc(v.sub||'')}${v.t?' · '+esc(v.t):''}${v.kind==='home'&&v.ck?` · 점검 ${inspN(v)}/${INSPECT.length}`:''}${man?' · 직접 추가':live||!LOADED?'':' · 목록에서 내려감 (원문 링크)'}</small>
     ${d?`<span class="tdate ${d.diff<0?'past':d.diff<=1?'soon':''}">${v.dt?esc(v.dt)+' · ':''}${esc(d.txt)}</span>`:''}${memo?`<p class="tmemo">${esc(memo)}</p>`:''}</div>
     <div class="tact"><select data-id="${esc(id)}" aria-label="진행 상태">${st.map(s=>`<option${v.s===s?' selected':''}>${s}</option>`).join('')}</select>
     <button class="iconbtn" type="button" data-ed="${esc(id)}" aria-label="메모·일정" aria-expanded="${TOPEN.has(id)}">${I.edit||'✎'}</button><button class="iconbtn" type="button" data-del="${esc(id)}" aria-label="목록에서 지우기">${I.x}</button></div></div>
@@ -80,13 +86,25 @@ function maddHTML(){return `<form class="card madd" id="madd"><b>직접 추가</
   <div class="nrow"><label class="nf"><span>진행 상태</span><select name="s">${JSTAT.map(s=>`<option>${s}</option>`).join('')}</select></label></div>
   <label class="nf"><span>메모 (선택)</span><textarea name="n" rows="2" maxlength="1000"></textarea></label>
   <div class="irow"><button class="btn pri sm" type="submit">추가</button><button class="btn sm" type="button" data-mx>취소</button></div></form>`}
+/* saved homes side by side */
+let HCMP=false;
+function cmpHTML(xs){const sj=JOBS.filter(j=>saved[j.id]&&j.ll&&!isCity(j));
+  const rows=xs.map(([id,v])=>{const h=IDX.get(id),t=h&&h.terms||{},p=h&&h.ll&&!isCity(h)?{lat:h.ll[0],lon:h.ll[1]}:null,nj=p&&sj.length?Math.min(...sj.map(j=>hav(p,{lat:j.ll[0],lon:j.ll[1]}))):null;
+    return{id,v,h,pw:h&&h.pw,cells:[h&&h.pw?`$${h.pw}`:'—',h?RM[h.room]||'—':'—',h?esc(areaName(h)):esc(v.sub||'—'),h?(h.tags.includes('bills')?'포함':h.tags.includes('nobills')?'별도':'—'):'—',
+      [t.bond&&'본드 '+t.bond,t.notice&&'노티스 '+t.notice,t.min&&'최소 '+t.min].filter(Boolean).map(esc).join('<br>')||'—',p?kmTxt(hav(CITY,p)):'—',nj!=null?kmTxt(nj):'—',
+      h&&h.flags.some(f=>HFLAGL[f])?h.flags.filter(f=>HFLAGL[f]).map(f=>`<span class="badge w">${HFLAGL[f][0]}</span>`).join(' '):'—',`${inspN(v)}/${INSPECT.length}`,esc(v.s||'')]}});
+  const lo=Math.min(...rows.map(r=>r.pw||1e9)),H=['주 렌트','방','동네','빌','조건','시티까지','가까운 저장 일터','경고','인스펙션','상태'];
+  return `<div class="cmpwrap" tabindex="0" aria-label="저장한 집 비교표 (옆으로 넘겨 보기)"><table class="cmp"><thead><tr><th>매물</th>${H.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>{const ttl=esc(r.v.title.length>28?r.v.title.slice(0,27)+'…':r.v.title),href=r.h?U(r.v.link||'#homes/'+r.id):U(r.v.url||'');
+    return `<tr><th scope="row">${href!=='#'?`<a href="${href}"${r.h?'':' target="_blank" rel="noopener"'}>${ttl}</a>`:ttl}</th>${r.cells.map((c,i)=>`<td${i===0&&r.pw&&r.pw===lo&&rows.length>1?' class="best"':''}>${c}</td>`).join('')}</tr>`}).join('')}</tbody></table></div><p class="cmpnote">거리는 직선거리예요. 가장 싼 렌트는 초록색이에요.</p>`}
+$('#tracker').addEventListener('click',e=>{if(e.target.closest('#cmpBtn')){HCMP=!HCMP;renderTracker()}});
 function renderTracker(){const items=Object.entries(saved);
   const head=`<div id="upc"></div><div class="trhead"><button class="btn sm" type="button" id="maddBtn" aria-expanded="${MADD}">+ 직접 추가</button></div>${MADD?maddHTML():''}`;
   if(!items.length){$('#tracker').innerHTML=head+'<div class="card pane"><p style="margin:0;color:var(--text-2);font-size:14px">아직 저장한 공고나 매물이 없어요. 상세 화면의 저장·진행 상태 버튼을 누르거나, 위의 \'직접 추가\'로 넣으세요.</p></div>';renderUpcoming();return}
   $('#tracker').innerHTML=head+[['job','공고',JSTAT],['place','가게',JSTAT],['home','집',HSTAT]].map(([k,l,st])=>{const xs=items.filter(([,v])=>v.kind===k);if(!xs.length)return'';
     xs.sort((a,b)=>(okD(b[1].d)?1:0)-(okD(a[1].d)?1:0)||(a[1].d||'').localeCompare(b[1].d||'')||(b[1].u||0)-(a[1].u||0));
     const cnt=st.map(s=>[s,xs.filter(([,v])=>v.s===s).length]).filter(x=>x[1]).map(([s,n])=>`${s} ${n}`).join(' · ');
-    return `<div class="card" style="margin-top:12px"><div class="trtop"><b>${l} ${xs.length}</b><span>${cnt}</span></div><ul class="trk">${xs.map(([id,v])=>itemHTML(id,v,st)).join('')}</ul></div>`}).join('');
+    const cb=k==='home'&&xs.length>1;
+    return `<div class="card" style="margin-top:12px"><div class="trtop"><b>${l} ${xs.length}</b><span>${cnt}</span>${cb?`<button class="btn sm" type="button" id="cmpBtn" aria-expanded="${HCMP}">${HCMP?'비교표 닫기':'비교표'}</button>`:''}</div>${cb&&HCMP?cmpHTML(xs):''}<ul class="trk">${xs.map(([id,v])=>itemHTML(id,v,st)).join('')}</ul></div>`}).join('');
   renderUpcoming()}
 $('#tracker').addEventListener('change',e=>{const id=e.target.dataset.id;if(id&&saved[id]&&e.target.tagName==='SELECT'&&!e.target.closest('.note')){saved[id].s=e.target.value;saved[id].t=new Date().toLocaleDateString('ko-KR');putSaved();renderTracker()}});
 $('#tracker').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(b){const id=b.dataset.del,v=saved[id];if(isManual(id)&&!confirm(`'${v.title}'을(를) 지울까요? 직접 추가한 항목은 다시 찾을 수 없어요.`))return;delete saved[id];TOPEN.delete(id);putSaved();renderTracker();toast('지웠어요');return}

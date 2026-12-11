@@ -10,7 +10,7 @@ const localState=()=>({app:'mwh',v:1,saved,del:DEL,hide:HIDE,check:CHECK,checkU:
 /* only the fields the tracker shows, as plain strings/numbers: data from a file or the server is never trusted as markup */
 function cleanItem(v){if(!v||typeof v!=='object'||typeof v.title!=='string')return null;const o={};
   for(const k of ['title','sub','kind','url','link','s','t','dt'])if(typeof v[k]==='string')o[k]=v[k].slice(0,400);
-  if(typeof v.n==='string')o.n=v.n.slice(0,1000);if(/^\d{4}-\d{2}-\d{2}$/.test(v.d||''))o.d=v.d;if(/^\d{2}:\d{2}$/.test(v.tm||''))o.tm=v.tm;
+  if(typeof v.n==='string')o.n=v.n.slice(0,1000);if(/^\d{4}-\d{2}-\d{2}$/.test(v.d||''))o.d=v.d;if(/^\d{2}:\d{2}$/.test(v.tm||''))o.tm=v.tm;if(/^[01]{1,20}$/.test(v.ck||''))o.ck=v.ck;
   if(!['job','place','home'].includes(o.kind))return null;o.u=+v.u||0;return o}
 
 /* item by item: the newer change wins, and a removal newer than the item removes it everywhere */

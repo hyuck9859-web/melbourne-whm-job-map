@@ -27,7 +27,7 @@ NOW = datetime.now(timezone.utc)
 CBD = (-37.8136, 144.9631)
 MAX_KM = 80
 RULES = 6                     # bump when job tagging rules change: cached job posts are re-read
-HOME_RULES = 4                # same for housing posts
+HOME_RULES = 5                # same for housing posts (5: move-in terms, wider warning rules)
 HB_JOB_DAYS, HB_HOME_DAYS = 62, 45
 # hojubada's terms (https://hojubada.com/terms, read 2026-12-10) forbid collecting its posts with crawlers or scripts the
 # company has not allowed. The owner decided (2026-12-11) to collect anyway for personal use, as lightly as possible:
@@ -362,6 +362,8 @@ def hb_collect(kind, days, prev, parse):
             # stored title and opening lines instead of downloading every post again.
             if kind == 'jobs' and o.get('rules') != RULES:
                 o = dict(o, cat=classify(o['title'], o.get('excerpt') or ''), rules=RULES)
+            elif kind == 'housing' and o.get('rules') != HOME_RULES:
+                o = rehome(o)
             got[url] = [o['lastmod'], o]
             out.append(o)
             continue
@@ -479,6 +481,115 @@ def weekly_price(price, text=''):
     return round(v), 'week'
 
 
+KNUM = {'한': 1, '두': 2, '세': 3, '네': 4, '다섯': 5, '여섯': 6}
+_N = r'(\d{1,2}|한|두|세|네|다섯|여섯)'
+_BK = r'(?:본드|디파짓|보증금|bond|deposit)(?:\s*비)?'
+_SEP = r'\s*(?:은|는|:|-|=)?\s*'
+_NOT_AFTER = r'(?!\s*(?:노티스|notice|전|페이|pay))'
+T_BOND_W = [re.compile(_BK + _SEP + _N + r'\s*(?:주|weeks?)\s*(?:치|분)?', re.I),
+            re.compile(_N + r'\s*(?:주|weeks?)\s*(?:치|분)?\s*(?:의\s*)?(?:렌트\s*)?' + _BK, re.I)]
+T_BOND_M = [re.compile(_BK + _SEP + r'(?:' + _N + r'\s*(?:개월|달)|(one|a) month)', re.I),
+            re.compile(_N + r'\s*(?:개월|달)\s*(?:치|분)?\s*(?:의\s*)?(?:렌트\s*)?' + _BK, re.I)]
+T_BOND_D = re.compile(_BK + _SEP + r'(?:\$\s*([\d,]{3,6})|([\d,]{3,6})\s*(?:불|달러|\$))', re.I)
+T_PAY = [re.compile(r'(\d)\s*주\s*(?:씩\s*)?(?:페이|pay|지불|결제)', re.I),
+         re.compile(r'(?:페이|렌트\s*(?:비)?\s*(?:지불|결제))\s*(?:는|:)?\s*(\d)\s*주', re.I)]
+T_NOTICE = [re.compile(r'(?:노티스|notice)\s*(?:기간)?' + _SEP + r'(\d{1,2})\s*(주|일|weeks?|days?)', re.I),
+            re.compile(r'(\d{1,2})\s*(주|일|weeks?|days?)\s*(?:전\s*)?(?:노티스|notice)', re.I)]
+T_MIN = [re.compile(r'(?:미니멈|미니엄|미니먼|최소|minimum)\s*(?:스테이|거주|계약|입주|stay)?\s*(?:기간)?' + _SEP + _N + r'\s*(개월|달|주|months?|weeks?)' + _NOT_AFTER, re.I),
+         re.compile(_N + r'\s*(개월|달)\s*(?:이상\s*)?(?:미니멈|최소|minimum)', re.I),
+         re.compile(_N + r'\s*(개월|달)\s*이상\s*(?:거주|계약|지내|사실|살)', re.I)]
+NO_INSPECT = re.compile(
+    r'(?:인스펙션|inspection|집\s*보기|방\s*보기|뷰잉|viewing).{0,12}(?:불가|안\s*됨|안\s*돼|어렵|not\s+(?:possible|available))'
+    r'|선입금|입금\s*(?:먼저|부터|후\s*(?:인스펙션|방문|입주\s*확정|열쇠|키))'
+    r'|(?:디파짓|본드|보증금|예약금|계약금)\s*(?:을|를)?\s*먼저\s*(?:보내|입금|주시|송금)'
+    r'|(?:사진|영상)\s*(?:으로|만)\s*(?:보고\s*)?(?:계약|입금|송금)'
+    r'|해외에\s*(?:있어|있어서|있습니다|거주).{0,20}(?:열쇠|키|입금|송금)', re.I)
+
+
+def _num(x):
+    return int(x) if x and x.isdigit() else KNUM.get(x or '', 0)
+
+
+def _key_deposit(text, m):
+    return bool(re.search(r'(?:키|열쇠|key)\s*$', text[max(0, m.start() - 6):m.start()], re.I))
+
+
+def home_terms(text, pw):
+    """Move-in terms written in the post (bond, rent cycle, notice, minimum stay) and the warning flags."""
+    terms, ev, flags = {}, {}, []
+    bw = bm = bd = None
+    for rx in T_BOND_W:
+        for m in rx.finditer(text):
+            if not _key_deposit(text, m) and 0 < _num(m.group(1)) <= 12:
+                bw, ev['t:bond'] = _num(m.group(1)), snippet(text, m)
+                break
+        if bw:
+            break
+    if not bw:
+        for rx in T_BOND_M:
+            for m in rx.finditer(text):
+                n = _num(m.group(1)) or (1 if m.lastindex and m.lastindex >= 2 and m.group(2) else 0)
+                if not _key_deposit(text, m) and 0 < n <= 6:
+                    bm, ev['t:bond'] = n, snippet(text, m)
+                    break
+            if bm:
+                break
+    if not (bw or bm):
+        for m in T_BOND_D.finditer(text):
+            v = int((m.group(1) or m.group(2)).replace(',', '') or 0)
+            if not _key_deposit(text, m) and 100 <= v <= 20000:
+                bd, ev['t:bond'] = v, snippet(text, m)
+                break
+    if bw:
+        terms['bond'] = f'{bw}주'
+    elif bm:
+        terms['bond'] = f'{bm}개월'
+    elif bd:
+        terms['bond'] = f'${bd:,}'
+    month = pw * 52 / 12 if pw else None
+    if (pw or 0) <= 900 and ((bw and bw >= 5) or (bm and bm >= 2) or (bd and month and bd > month * 1.05)):
+        flags.append('bond_high')
+        ev['!bond_high'] = ev['t:bond']
+    for rx in T_PAY:
+        m = rx.search(text)
+        if m and 0 < int(m.group(1)) <= 8:
+            terms['pay'] = f'{m.group(1)}주마다'
+            ev['t:pay'] = snippet(text, m)
+            break
+    for rx in T_NOTICE:
+        m = rx.search(text)
+        if m and 0 < int(m.group(1)) <= 60:
+            u = m.group(2).lower()
+            terms['notice'] = m.group(1) + ('일' if u.startswith(('일', 'day')) else '주')
+            ev['t:notice'] = snippet(text, m)
+            break
+    for rx in T_MIN:
+        m = rx.search(text)
+        if m and 0 < _num(m.group(1)) <= 24:
+            u = m.group(2).lower()
+            terms['min'] = f'{_num(m.group(1))}' + ('주' if u.startswith(('주', 'week')) else '개월')
+            ev['t:min'] = snippet(text, m)
+            break
+    m = re.search(r'(\d{1,2})\s*주\s*(?:치\s*)?(?:렌트\s*)?(?:선불|선납|선지급|미리)|(\d)\s*weeks?\s*(?:rent\s*)?in advance', text, re.I)
+    if m and int(m.group(1) or m.group(2)) > 2:
+        flags.append('advance_high')
+        ev['!advance_high'] = snippet(text, m)
+    m = NO_INSPECT.search(text)
+    if m:
+        flags.append('no_inspect')
+        ev['!no_inspect'] = snippet(text, m)
+    return terms, flags, ev
+
+
+def rehome(o):
+    """Stored housing post under new rules: re-read terms and warnings from the stored title and opening lines
+    (no new download). Warnings found earlier in the full text are kept."""
+    terms, flags, ev = home_terms(f"{o.get('title', '')}\n{o.get('excerpt') or ''}", o.get('pw'))
+    old = o.get('flags') or []
+    return dict(o, terms={**terms, **(o.get('terms') or {})}, flags=old + [f for f in flags if f not in old],
+                ev={**ev, **(o.get('ev') or {})}, rules=HOME_RULES)
+
+
 def hb_home(url, page):
     ld = hb_ld(page, 'RealEstateListing')
     if not ld:
@@ -510,26 +621,13 @@ def hb_home(url, page):
     if 'bills' in tags and 'nobills' in tags:
         # "빌 미포함" also matches "빌 포함"? no — but both may appear in long posts; trust the price field
         tags.remove('bills' if re.search(HOME_TAGS['nobills'], price_raw, re.I) else 'nobills')
-    flags = []
-    m = re.search(r'(?:본드|디파짓|보증금|bond|deposit)\s*(?:은|는|:)?\s*(\d{1,2})\s*(?:주|weeks?)', text, re.I)
-    if m:
-        wk = int(m.group(1))
-        if wk >= 5 and (pw or 0) <= 900:
-            flags.append('bond_high')
-            ev['!bond_high'] = snippet(text, m)
-    m = re.search(r'(\d{1,2})\s*주\s*(?:치\s*)?(?:렌트\s*)?(?:선불|선납|선지급|미리)|(\d)\s*weeks?\s*(?:rent\s*)?in advance', text, re.I)
-    if m and int(m.group(1) or m.group(2)) > 2:
-        flags.append('advance_high')
-        ev['!advance_high'] = snippet(text, m)
-    m = re.search(r'(?:인스펙션|inspection|집\s*보기).{0,12}(?:불가|안\s*됨|어렵)|(?:선입금|입금\s*후\s*(?:인스펙션|방문))', text, re.I)
-    if m:
-        flags.append('no_inspect')
-        ev['!no_inspect'] = snippet(text, m)
+    terms, flags, tev = home_terms(text, pw)
+    ev.update(tev)
     addr = ld.get('address') or {}
     return {'src': 'hojubada', 'id': 'hbh:' + url.rsplit('/', 1)[-1], 'url': url, 'title': title,
             'area': addr.get('addressLocality') or '', 'areaKo': after(lines, '지역'),
             'posted': hb_posted(lines), 'price': price_raw, 'pw': pw, 'unit': unit,
-            'avail': after(lines, '입주 가능일')[:40], 'room': room, 'tags': tags, 'flags': flags, 'ev': ev,
+            'avail': after(lines, '입주 가능일')[:40], 'room': room, 'tags': tags, 'terms': terms, 'flags': flags, 'ev': ev,
             'excerpt': excerpt(body), 'rules': HOME_RULES}
 
 
