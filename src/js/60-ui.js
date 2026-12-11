@@ -48,14 +48,16 @@ function renderMe(){const P_=PROF||defProf(),ev=P_.ev||{};
   <div class="card pane"><h4>원하는 일 <span style="font-weight:400;color:var(--text-2);font-size:13px">· 고르지 않으면 모든 직종을 같은 기준으로 봅니다</span></h4><div class="chipset" id="pWant">${Object.keys(JC).filter(k=>k!=='other').map(k=>`<button type="button" class="chip" data-w="${k}" aria-pressed="${P_.want.includes(k)}"><i style="background:${JC[k][1]}"></i>${JC[k][0]}</button>`).join('')}</div></div>
   <div class="card pane"><h4>근무 조건·사는 곳</h4><div class="form">
     <div class="fld"><label for="pHome">사는 곳 (거리 기준)</label><select id="pHome"><option value="">시티 (기본)</option>${geo.map(k=>`<option value="${esc(k)}">${esc(titleCase(k))}</option>`).join('')}</select></div>
+    <div class="fld"><label for="pFrom">일 시작할 수 있는 날</label><input type="date" id="pFrom" min="2026-01-01" max="2030-12-31"></div>
+    <div class="fld"><label for="pDays">원하는 근무</label><select id="pDays"><option value="0">상관없음</option>${[2,3,4,5].map(v=>`<option value="${v}">주 ${v}일 이상</option>`).join('')}</select></div>
     <div class="fld"><label for="pMax">출퇴근 최대 거리 (직선)</label><select id="pMax"><option value="0">제한 없음</option>${[3,5,10,15,25].map(v=>`<option value="${v}">${v}km 이내</option>`).join('')}</select></div></div>
     <div class="cbgrid" style="margin-top:10px"><label class="cbx"><input type="checkbox" id="pWk" ${P_.weekend?'checked':''}><span>주말 근무 가능</span></label><label class="cbx"><input type="checkbox" id="pNt" ${P_.night?'checked':''}><span>야간 근무 가능 (밤 10시 이후)</span></label></div></div>
   <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><a class="btn pri" href="#jobs" id="pGo">${PROF?`맞는 공고 보기 (${JOBS.filter(j=>j._s&&j._s.score>=50).length.toLocaleString()}건)`:'공고 보기'}</a>${PROF?'<button class="btn" type="button" id="pReset">조건 모두 지우기</button>':''}</div>`;
-  $('#pEng').value=P_.eng??1;$('#pHome').value=P_.home||'';$('#pMax').value=P_.maxKm||0;
+  $('#pEng').value=P_.eng??1;$('#pHome').value=P_.home||'';$('#pMax').value=P_.maxKm||0;$('#pFrom').value=P_.from||'';$('#pDays').value=P_.days||0;
   renderRoleRec();renderTracker()}
 $('#profForm').addEventListener('change',e=>{const t=e.target,P_=ensureProf();
   if(t.dataset.sk)P_.sk[t.dataset.sk]=t.checked;else if(t.dataset.lang)P_.lang[t.dataset.lang]=t.checked;
-  else if(t.id==='pEng')P_.eng=+t.value;else if(t.id==='pHome')P_.home=t.value;else if(t.id==='pMax')P_.maxKm=+t.value;
+  else if(t.id==='pEng')P_.eng=+t.value;else if(t.id==='pHome')P_.home=t.value;else if(t.id==='pMax')P_.maxKm=+t.value;else if(t.id==='pFrom')P_.from=/^\d{4}-\d{2}-\d{2}$/.test(t.value)?t.value:'';else if(t.id==='pDays')P_.days=+t.value;
   else if(t.id==='pWk')P_.weekend=t.checked;else if(t.id==='pNt')P_.night=t.checked;
   profChanged();if(t.id==='pHome'||!$('#pGo').textContent.includes('맞는'))renderMe();else $('#pGo').textContent=`맞는 공고 보기 (${JOBS.filter(j=>j._s&&j._s.score>=50).length.toLocaleString()}건)`});
 $('#profForm').addEventListener('click',e=>{const w=e.target.closest('[data-w]');

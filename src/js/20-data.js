@@ -30,7 +30,7 @@ const BOARDG=[
  ['https://mopt.csod.com/ux/ats/careersite/4/home?c=mopt','Melbourne & Olympic Parks','멜버른 파크·AAMI Park 공고'],
  [DN,'Delaware North','MCG·Marvel 경기장 F&B'],
  ['https://museumsvictoria.com.au/careers/','Museums Victoria 채용','멜버른 박물관 등'],
- ['https://www.comedyfestival.com.au/about-us/work-with-us','Comedy Festival 채용','2027 페스티벌 인력']]],
+ ['https://www.comedyfestival.com.au/about-us/work-with-us','Comedy Festival 채용','2027 페스티벌 인력 · 잡 탭에 매일 자동 수집']]],
 ['집 구하기','부동산 탭은 호주바다 숙소·Flatmate Finders 방을 수집. 나머지는 링크만 제공',[
  ['https://www.flatmatefinders.com.au/rooms/melbourne','Flatmate Finders · 멜버른 방','현지 쉐어 방 · 영어 · 부동산 탭에 매일 자동 수집'],
  ['https://flatmates.com.au/rooms/melbourne','Flatmates · 멜버른 방','현지 쉐어 방 · 영어 · 매물이 가장 많음'],
@@ -85,7 +85,7 @@ const SRC=[
 ['https://www.octagon.com/jobs','Octagon 채용: 호주 공고는 시드니 1건 (12/10 확인)'],
 ['https://www.fairwork.gov.au/employment-conditions/awards/awards-summary/ma000080-summary','Fair Work 어워드 요약: Amusement·Live Performance·Hospitality·Restaurant·Retail·Clerks (12/10 확인)'],
 ['https://lunapark.com.au/careers/','Luna Park 채용 안내 (12/10 확인)'],
-['https://www.comedyfestival.com.au/about-us/work-with-us','Melbourne International Comedy Festival 채용 (12/10 확인)'],
+['https://www.comedyfestival.com.au/about-us/work-with-us','Melbourne International Comedy Festival 채용 페이지 → 직무·시작일·종료일·마감 시각, 직무 안내 PDF → 교육일·시급 (매일, 3초 간격, robots.txt 허용 · 12/11 확인)'],
 ['https://nominatim.openstreetmap.org/','동네 중심 좌표 · © OpenStreetMap 기여자'],
 ['https://www.google.com/maps','가게 35곳 이름·주소·전화·평점·좌표·영업시간 (2026.12.9 대조)'],
 [FW_MIN,'2026.7.1 국가 최저시급 $26.44 · 캐주얼 $33.05'],

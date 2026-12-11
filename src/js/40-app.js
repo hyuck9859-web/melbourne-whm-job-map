@@ -2,7 +2,7 @@
 /* ---------- labels ---------- */
 const JC={cafe:['카페','#7b4a26'],hall:['홀·서빙','#c9303a'],kitchen:['주방','#e8710a'],retail:['리테일·캐셔','#df843f'],hotel:['호텔','#0074e2'],cleaning:['청소','#00897b'],beauty:['뷰티·피트니스','#d81b60'],events:['이벤트·공연·전시','#5e35b1'],office:['사무·고객응대','#455a64'],creative:['디자인·콘텐츠','#8e24aa'],logistics:['물류·배달','#8d6e63'],pro:['관리·전문직','#37474f'],care:['케어·교육','#2e7d32'],trades:['기술·현장','#6d4c41'],other:['기타','#757575']};
 const RM={single:'독방',master:'마스터룸',shared:'2인실·쉐어룸',living:'거실',whole:'집 전체',takeover:'테이크오버',other:'방 종류 미기재'};
-const SRCN={hojubada:'호주바다',employmenthero:'Employment Hero',crown:'Crown 채용',artscentre:'Arts Centre Melbourne',ngv:'NGV',adzuna:'Adzuna',ffinders:'Flatmate Finders'};
+const SRCN={hojubada:'호주바다',employmenthero:'Employment Hero',crown:'Crown 채용',artscentre:'Arts Centre Melbourne',ngv:'NGV',adzuna:'Adzuna',ffinders:'Flatmate Finders',micf:'코미디 페스티벌'};
 const SRC_EN=['employmenthero','crown','artscentre','ngv','adzuna'];
 /* Adzuna API terms: every shown ad is labelled "Adzuna" (at least 116 x 23 px) with a link to the local Adzuna site */
 const ADZL=`<a class="adzl" href="https://www.adzuna.com.au" target="_blank" rel="noopener" title="Jobs by Adzuna">Adzuna</a>`;
@@ -141,7 +141,7 @@ function analyze(text){const lines=text.split(/\r?\n|\s[•·▪●]\s/).map(s=>
   for(const k in LANGRX){const l=lines.find(s=>LANGRX[k].test(s));if(l){lang[k]=true;ev[k]=l.slice(0,110)}}
   const e=engLevel(text);if(e)ev.eng=e[1];
   return{sk,lang,eng:e?e[0]:null,ev,n:lines.length}}
-const defProf=()=>({sk:{},lang:{},eng:1,want:[],weekend:true,night:false,home:'',maxKm:0,ev:{},file:'',at:''});
+const defProf=()=>({sk:{},lang:{},eng:1,want:[],weekend:true,night:false,home:'',maxKm:0,from:'',days:0,ev:{},file:'',at:''});
 async function readResume(f){const n=f.name.toLowerCase();
   if(n.endsWith('.txt')||f.type==='text/plain')return await f.text();
   if(n.endsWith('.docx'))return await docxText(await f.arrayBuffer());
@@ -191,6 +191,11 @@ function score(j,P_=PROF){if(!P_)return null;const R=[],sk=P_.sk||{},ev=j.ev||{}
   if(has('night'))P_.night?add(2,'ok','야간 근무 가능',ev.night):add(-8,'mid','야간 근무',ev.night);
   if(has('whv'))add(5,'ok','워홀 언급',ev.whv);
   for(const f of j.flags)if(['below_min','cash','unpaid','abn'].includes(f))add(-8,'no',FLAGL[f][0],ev['!'+f]);
+  const dt=j.dates||{},fr=P_.from||'';
+  if(fr&&dt.end&&dt.end<fr)add(-40,'no',`${KD(dt.end)}에 끝나는 일 — 일 시작 가능일(${KD(fr)}) 전`);
+  else if(fr&&(dt.train&&dt.train[0]||dt.start)&&(dt.train&&dt.train[0]||dt.start)<fr)add(-15,'no',`${KD(dt.train&&dt.train[0]||dt.start)}부터 출근 — 일 시작 가능일(${KD(fr)})보다 빠름`);
+  else if(fr&&dt.start)add(3,'ok',`${KD(dt.start)} 시작 — 일 시작 가능일(${KD(fr)}) 이후`);
+  if(P_.days&&(j.roster||/casual/i.test(j.type||'')))add(-3,'mid',`캐주얼 근무 — 원하는 주 ${P_.days}일이 정해진 자리는 아님`);
   const d=distOf(j);if(d!=null&&P_.maxKm)d>P_.maxKm?add(-20,'no',`${HOME.n}에서 ${kmTxt(d)} — 설정한 ${P_.maxKm}km 초과`):add(3,'ok',`${HOME.n}에서 ${kmTxt(d)}`);
   s=Math.max(0,Math.min(100,Math.round(s)));
   return{score:s,b:s>=70?'b':s>=50?'n':'y',label:s>=70?'잘 맞음':s>=50?'지원 가능':'조건 확인',R}}
@@ -247,6 +252,7 @@ function renderList(){const homes=MODE==='homes',places=!homes&&FJ.places;
   if(v.length<=SHOWN&&LOADED&&!places)html+=moreHTML();
   if(v.length>SHOWN)html+=`<div class="more"><button class="btn" id="moreBtn" type="button">더 보기 (${(v.length-SHOWN).toLocaleString()}${unit} 남음)</button></div>`;
   if(!v.length)html=!LOADED?'<div class="loading">공고와 매물을 불러오는 중…</div>':homes&&!HOMES.length?'<div class="empty">매물 데이터를 불러오지 못했습니다. <a href="https://hojubada.com/housing" target="_blank" rel="noopener">호주바다 숙소</a>에서 직접 확인하세요.</div>':`<div class="empty">조건에 맞는 ${homes?'매물':'공고'}이 없습니다.<br><button class="btn sm" id="resetF" type="button" style="margin-top:10px">필터 초기화</button></div>`;
+  if(LOADED&&!homes&&!places&&!anyFilter()&&SHOWN<=60)html=picksHTML()+html;
   if(LOADED&&!homes&&!places&&!PROF)html=`<div class="cta"><span>이력서를 올리면 맞는 공고부터 보여드려요</span><a href="#me">이력서 올리기</a></div>`+html;
   $('#list').innerHTML=html;
   renderSum();renderSeg();renderSrcLine();renderFsel();renderActive();MAP.setMarkers(markers(v))}
@@ -302,6 +308,38 @@ function markers(v){CL={};
 let KEYID={};function markerOf(id){if(id.startsWith('p:'))return id;const x=IDX.get(id);const k=x&&ckey(x);return k?KEYID[k]||'c:'+k:null}
 function onMapZoom(){if(LOADED&&!(MODE==='jobs'&&FJ.places))MAP.setMarkers(markers(MODE==='homes'?visHomes():visJobs()))}
 
+/* ---------- brief ("볼 만한 공고"): put together only from the posting's own fields and the rule check above ---------- */
+const KD=d=>{const p=String(d||'').slice(0,10).split('-');return p.length===3?`${+p[1]}/${+p[2]}`:''};
+function tzTxt(iso,tz){const f=new Intl.DateTimeFormat('en-US',{timeZone:tz,month:'numeric',day:'numeric',weekday:'short',hour:'numeric',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(iso));
+  const g=t=>(f.find(x=>x.type===t)||{}).value,h=+g('hour'),W={Sun:'일',Mon:'월',Tue:'화',Wed:'수',Thu:'목',Fri:'금',Sat:'토'};
+  return `${g('month')}/${g('day')}(${W[g('weekday')]||''}) ${h<6?'새벽':h<12?'오전':h<18?'오후':'밤'} ${h%12||12}:${g('minute')}`}
+const daysTo=iso=>Math.ceil((Date.parse(iso)-Date.now())/864e5);
+function payKo(j){const m=/^\$(\d{2,3}\.\d{2})(?:–\$(\d{2,3}\.\d{2}))? per hour/.exec(j.pay||'');return m?`시급 A$${m[1]}${m[2]?'~'+m[2]+' (경력에 따라)':''}${/casual loading/.test(j.pay)?'(캐주얼 가산 포함)':''}`:j.pay?esc(payTxt(j.pay)):''}
+function briefOf(j){const s=j._s||j._d,P_=PROF||defProf(),dt=j.dates||{},say=[],warn=[];
+  const good=s?s.R.filter(r=>r.ok==='ok').slice(0,2).map(r=>esc(r.t)):[];
+  const tr=dt.train||[],t0=KD(tr[0]),t1=KD(tr[tr.length-1]),trn=!tr.length?'':tr.length===1?t0:`${t0}~${t1.split('/')[0]===t0.split('/')[0]?t1.split('/')[1]:t1}`;
+  const when=dt.start&&dt.end?`${KD(dt.start)}~${KD(dt.end)} 근무${trn?`(교육 ${trn})`:''}`:'';
+  const facts=[payKo(j),[esc(areaName(j)),when].filter(Boolean).join('에서 ')].filter(Boolean);
+  if(facts.length)say.push(facts.join(', '));
+  if(dt.close&&daysTo(dt.close)>=0)say.push(`<b>${tzTxt(dt.close,'Asia/Seoul')} 한국시간 마감</b> (멜버른 ${tzTxt(dt.close,'Australia/Melbourne')} · D-${daysTo(dt.close)})`);
+  const fr=P_.from||'';if(fr&&dt.start&&Date.parse(dt.start)-Date.parse(fr)>21*864e5)warn.push(`${KD(dt.start)} 시작이라 ${KD(fr)}부터 바로 하는 일은 아니에요`);
+  if(dt.start&&dt.end){const w=Math.round((Date.parse(dt.end)-Date.parse(dt.start))/(7*864e5));if(w<=10)warn.push(`${Math.max(1,w)}주 정도의 단기 일자리예요`)}
+  if(j.roster||/casual/i.test(j.type||''))warn.push(`캐주얼이라 근무일 수가 정해진 자리는 아니에요${P_.days?` (원하는 주 ${P_.days}일 보장 아님)`:''}`);
+  if(j.stay)warn.push('기간 내내 멜버른에 있어야 지원할 수 있어요 (공고 조건)');
+  const no=s?s.R.find(r=>r.ok==='no'):null;if(no)warn.push(esc(no.t));
+  return{good,say,warn}}
+function briefHTML(j,short){const b=briefOf(j);if(!b.say.length&&!b.good.length)return '';
+  const links=[j.pd?`<a href="${U(j.pd)}" target="_blank" rel="noopener">공식 직무 안내(PDF)</a>`:'',j.apply?`<a href="${U(j.apply)}" target="_blank" rel="noopener">지원 양식</a>`:''].filter(Boolean).join(' · ');
+  return `${b.good.length?`<p>잘 맞는 점: ${b.good.join(', ')}</p>`:''}${b.say.length?`<p>${b.say.join('. ')}.</p>`:''}${b.warn.length?`<p class="bw">${b.warn.slice(0,short?2:4).join(' · ')}</p>`:''}${!short&&links?`<p>${links}</p>`:''}`}
+function briefSec(j){const h=briefHTML(j,false);return h?`<section class="sec brief"><h3>${I.check} 한눈에</h3>${h}<p class="bsrc">공고의 날짜·시급·조건과 내 조건만으로 만든 요약이에요. 지원 전 원문을 꼭 확인하세요.${j.payNote?` 시급 기준: ${esc(j.payNote)} (직무 안내 PDF)`:''}</p></section>`:''}
+/* the list's top card: postings with an application deadline still open, then fresh, well-matched ones */
+function picks(){const now=Date.now(),sc=j=>(j._s||j._d)?.score??0;
+  const dl=JOBS.filter(j=>jobBase(j)&&!isHid(j.id)&&j.dates&&j.dates.close&&Date.parse(j.dates.close)>now&&sc(j)>=50).sort((a,b)=>sc(b)-sc(a)||Date.parse(a.dates.close)-Date.parse(b.dates.close));
+  const fresh=JOBS.filter(j=>jobBase(j)&&!isHid(j.id)&&!(j.dates&&j.dates.close)&&ageOf(j)<=2&&sc(j)>=75).sort((a,b)=>sc(b)-sc(a));
+  return[...dl,...fresh].slice(0,2)}
+function picksHTML(){const ps=picks();if(!ps.length)return '';
+  return `<section class="picks" aria-label="볼 만한 공고"><div class="pk-h"><b>볼 만한 공고</b><span>${PROF?'내 조건':'워홀 기본 조건'}과 공고 날짜로 골랐어요</span></div>${ps.map(j=>`<button type="button" class="item pick" data-id="${esc(j.id)}"><div class="ttl"><b>${esc(j.title)}</b> · ${esc(j.org||SRCN[j.src]||'')}</div>${briefHTML(j,true)}<span class="pk-more">자세히 보기 ›</span></button>`).join('')}</section>`}
+
 /* ---------- detail ---------- */
 const evq=(lab,q)=>q?`<q>${lab}: ${esc(q)}</q>`:'';
 function scoreHTML(s){return `<section class="sec"><h3>${I.user} 내 조건과 비교</h3><div class="score"><b>${s.score}</b><div class="meter"><i style="width:${s.score}%"></i></div><span class="badge ${s.b}">${s.label}</span></div>
@@ -317,7 +355,7 @@ function jobDetail(j){const c=JC[j.cat]||JC.other,s=j._s,sv_=saved[j.id],p=j.pla
   return `<div class="dtop"><button class="iconbtn" id="dBack" aria-label="목록으로">${I.back}</button><span class="crumb">${c[0]} · ${esc(SRCN[j.src]||'')}</span><button class="iconbtn" id="dClose" aria-label="상세 닫기">${I.x}</button></div>
   <div class="dhead"><h2>${esc(j.title)}</h2><div class="gc">${esc(j.org||'업체명 미기재')} · ${esc(areaName(j))}</div>
     <div class="tags">${j.type?`<span class="badge n">${esc(j.type)}</span>`:''}${j.level?`<span class="badge n">${esc(j.level)}</span>`:''}<span class="badge s">${agoTxt(ageOf(j))} 게시</span>${j.lang==='en'?'<span class="badge s">영어 공고</span>':''}</div>${j.src==='adzuna'?`<p class="adzp">${ADZL}<span>Adzuna에서 가져온 공고예요. 지원 버튼은 Adzuna를 거쳐 원문으로 가요.</span></p>`:''}</div>
-  ${photosHTML(j)}<div class="acts">
+  ${briefSec(j)}${photosHTML(j)}<div class="acts">
     <a class="act pri" href="${U(j.url)}" target="_blank" rel="noopener"><i>${I.ext.replace(/"14"/g,'"18"')}</i>원문·지원</a>
     <button class="act" id="dSave" aria-pressed="${!!sv_}"><i>${I.save}</i>${sv_?'저장됨':'저장'}</button>
     ${j.ll?`<a class="act" href="${dirTo(j)}" target="_blank" rel="noopener"><i>${I.dir}</i>경로</a>`:`<span class="act dis"><i>${I.dir}</i>경로</span>`}
@@ -487,7 +525,7 @@ function renderSeg(){const el=$('#kseg');el.setAttribute('aria-label',MODE==='ho
   el.innerHTML=[['all','전체'],['ko','한인 글'],['en','현지 글']].map(([k,l])=>`<button type="button" role="radio" data-s="${k}" aria-checked="${FH.src===k}">${l}<b>${LOADED?n[k].toLocaleString():'–'}</b></button>`).join('')+`<span class="kinfo" title="한인 글: 호주바다 숙소 게시판에 한국어로 올라온 방 · 현지 글: Flatmate Finders에 영어로 올라온 쉐어 방">${I.info||'?'}</span>`;return}
   if(MODE!=='jobs'||FJ.places){el.hidden=true;return}el.hidden=false;
   const B=JOBS.filter(jobBase),n={all:B.length,ko:B.filter(isKo).length,en:B.filter(j=>!isKo(j)).length};
-  el.innerHTML=[['all','전체'],['ko','한인 잡'],['en','현지 잡']].map(([k,l])=>`<button type="button" role="radio" data-s="${k}" aria-checked="${FJ.src===k}">${l}<b>${LOADED?n[k].toLocaleString():'–'}</b></button>`).join('')+`<span class="kinfo" title="한인 잡: 호주바다(멜번 한인 커뮤니티)에 한국어로 올라온 공고 · 현지 잡: Employment Hero·Crown·Arts Centre·NGV 채용의 영어 공고">${I.info||'?'}</span>`}
+  el.innerHTML=[['all','전체'],['ko','한인 잡'],['en','현지 잡']].map(([k,l])=>`<button type="button" role="radio" data-s="${k}" aria-checked="${FJ.src===k}">${l}<b>${LOADED?n[k].toLocaleString():'–'}</b></button>`).join('')+`<span class="kinfo" title="한인 잡: 호주바다(멜번 한인 커뮤니티)에 한국어로 올라온 공고 · 현지 잡: Employment Hero·Crown·Arts Centre·NGV·코미디 페스티벌 채용의 영어 공고">${I.info||'?'}</span>`}
 function srcAge(m,k){const s=m&&m.sources&&m.sources[k];return s&&s.checkedAt?melFmt(s.checkedAt):''}
 function renderSrcLine(){const el=$('#srcline');if(!LOADED){el.innerHTML='';return}
   if(MODE==='homes'){const sm=(META.homes&&META.homes.sources)||{},s=sm.hojubada,f=sm.ffinders;

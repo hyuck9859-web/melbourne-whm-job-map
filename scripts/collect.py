@@ -14,7 +14,7 @@ Each record keeps the source URL, the dates, and for every tag or warning the ex
 phrase from the post that triggered it ("ev"). Emails and phone numbers are removed
 from excerpts; the app links to the original post for contact details.
 """
-import hashlib, html, json, math, os, re, sys, time, urllib.parse, urllib.request
+import hashlib, html, json, math, os, re, sys, time, urllib.parse, urllib.request, zlib
 from datetime import datetime, timedelta, timezone
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -1103,6 +1103,219 @@ def arts_careers(base, src, pre, org, area):
     return out
 
 
+# ------------------------------------------------------------------ Melbourne International Comedy Festival jobs
+# robots.txt has no Disallow (checked 2026-12-11). One page lists the open roles with start, end and closing time;
+# each role's Position Description PDF states the training dates, hours, place and rate of pay. Read once a day,
+# 3 s apart; a PDF already read (same address) is not downloaded again.
+MICF = 'https://www.comedyfestival.com.au/about-us/work-with-us'
+MICF_ORG = 'Melbourne International Comedy Festival'
+MONTHS = {m: i for i, m in enumerate(['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august',
+                                      'september', 'october', 'november', 'december'], 1)}
+_DATE = r'(\d{1,2})\s*(January|February|March|April|May|June|July|August|September|October|November|December)\s*(\d{4})'
+
+
+def get_bytes(url, timeout=40):
+    with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': UA}), timeout=timeout) as r:
+        return r.read(4_000_000)
+
+
+def pdf_text(b):
+    """Text of a PDF (stdlib only): inflate the streams and map glyph codes through each font's ToUnicode map.
+    Word spacing is unreliable, so callers match on the text with all white space removed."""
+    obs = {int(m.group(1)): m.group(2) for m in re.finditer(rb'(\d+)\s+0\s+obj(.*?)endobj', b, re.S)}
+
+    def stream(body):
+        m = re.search(rb'stream\r?\n(.*?)\r?\nendstream', body, re.S)
+        if not m:
+            return None
+        try:
+            return zlib.decompress(m.group(1)) if b'FlateDecode' in body[:m.start()] else m.group(1)
+        except zlib.error:
+            return None
+
+    def cmap(data):
+        mp, w = {}, 1
+        for blk in re.findall(rb'beginbfchar(.*?)endbfchar', data, re.S):
+            for a, u in re.findall(rb'<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>', blk):
+                w = len(a) // 2
+                mp[int(a, 16)] = bytes.fromhex(u.decode()).decode('utf-16-be', 'replace')
+        for blk in re.findall(rb'beginbfrange(.*?)endbfrange', data, re.S):
+            for a, z, u in re.findall(rb'<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>', blk):
+                w = len(a) // 2
+                for k in range(int(a, 16), min(int(z, 16), int(a, 16) + 5000) + 1):
+                    mp[k] = chr(int(u, 16) + k - int(a, 16))
+        return mp, w
+
+    fonts, names = {}, {}
+    for n, body in obs.items():
+        m = re.search(rb'/ToUnicode\s+(\d+)\s+0\s+R', body)
+        if m and int(m.group(1)) in obs:
+            st = stream(obs[int(m.group(1))])
+            if st:
+                fonts[n] = cmap(st)
+        for fd in re.findall(rb'/Font\s*<<(.*?)>>', body, re.S):
+            for nm, num in re.findall(rb'/([A-Za-z0-9_.+-]+)\s+(\d+)\s+0\s+R', fd):
+                names[nm] = int(num)
+
+    def dec(raw, cur):
+        mp, w = cur
+        if not mp:
+            return raw.decode('latin-1')
+        return ''.join(mp.get(int.from_bytes(raw[i:i + w], 'big'), '') for i in range(0, len(raw), w))
+
+    def lit(x):
+        x = re.sub(rb'\\([nrtbf()\\])', lambda m: {b'n': b'\n', b'r': b'', b't': b' ', b'b': b'', b'f': b''}.get(m.group(1), m.group(1)), x)
+        return re.sub(rb'\\(\d{1,3})', lambda m: bytes([int(m.group(1), 8) & 255]), x)
+
+    out = []
+    for body in obs.values():
+        st = stream(body)
+        if not st or b'BT' not in st:
+            continue
+        cur = ({}, 1)
+        for t in re.finditer(rb'/([A-Za-z0-9_.+-]+)\s+[\d.]+\s+Tf|\[(.*?)\]\s*TJ|<([0-9A-Fa-f]*)>\s*Tj|\(((?:[^()\\]|\\.)*)\)\s*Tj', st, re.S):
+            if t.group(1):
+                cur = fonts.get(names.get(t.group(1)), ({}, 1))
+            elif t.group(2) is not None:
+                for h, l_, _n in re.findall(rb'<([0-9A-Fa-f]*)>|\(((?:[^()\\]|\\.)*)\)|(-?\d+\.?\d*)', t.group(2)):
+                    out.append(dec(bytes.fromhex(h.decode()), cur) if h else dec(lit(l_), cur) if l_ else '')
+            elif t.group(3) is not None:
+                out.append(dec(bytes.fromhex(t.group(3).decode()), cur))
+            else:
+                out.append(dec(lit(t.group(4)), cur))
+            out.append(' ')
+    return ''.join(out)
+
+
+def micf_date(s):
+    m = re.search(_DATE, s or '', re.I)
+    return f'{int(m.group(3)):04d}-{MONTHS[m.group(2).lower()]:02d}-{int(m.group(1)):02d}' if m else ''
+
+
+def micf_close(s):
+    """'11.59pm AEDT, Sunday 3 January 2027' -> UTC ISO time; '' when the text is not in that form."""
+    d = micf_date(s)
+    t = re.search(r'(\d{1,2})[.:](\d{2})\s*(am|pm)\s*(AEDT|AEST)', s or '', re.I)
+    if not d or not t:
+        return ''
+    h = int(t.group(1)) % 12 + (12 if t.group(3).lower() == 'pm' else 0)
+    tz = timezone(timedelta(hours=11 if t.group(4).upper() == 'AEDT' else 10))
+    y, mo, da = map(int, d.split('-'))
+    return iso(datetime(y, mo, da, h, int(t.group(2)), tzinfo=tz))
+
+
+def micf_pd(text):
+    """Fields of a Position Description; matched on the text without white space (the PDF splits words)."""
+    ns = re.sub(r'\s+', '', text)
+    labels = ['Positiontitle', 'Employer', 'Reportsto', 'Trainingdates', 'Startdate', 'Finishdate', 'Hoursofwork',
+              'Placeofwork', 'RateofPay']
+
+    def field(lab):
+        i = ns.find(lab)
+        if i < 0:
+            return ''
+        rest = ns[i + len(lab):]
+        ends = [rest.find(x) for x in labels + ['MELBOURNEINTERNATIONAL', 'POSITIONSUMMARY'] if x != lab and rest.find(x) > 0]
+        return rest[:min(ends)] if ends else rest[:200]
+    dates = lambda f: [f'{int(y):04d}-{MONTHS[m.lower()]:02d}-{int(d):02d}' for d, m, y in re.findall(_DATE, f, re.I)]
+    # the hourly rate is written in different places by different forms ("Rate of Pay $34.45 base hourly rate",
+    # "Casual as rostered at $39.15 p/h", two levels "@ $38.00 p/h - LPA5 ... @ $39.15 p/h LPA6"); salaried roles state none
+    rates = sorted({float(x) for x in re.findall(r'\$(\d{2,3}\.\d{2})(?:basehourly|hourly|p/h|perhour|anhour)', ns, re.I)})
+    hours = field('Hoursofwork')
+    lvl = re.search(r'LivePerformanceAward(?:\d{4}/\d{4},?)?(Production(?:&|and)SupportStaff)?,?Level(\d)', ns) or re.search(r'LPALevel(\d)()', ns)
+    award = ''
+    if lvl and lvl.re.pattern.startswith('LPA'):
+        lv = sorted(set(re.findall(r'LPALevel(\d)', ns)))
+        award = 'Live Performance Award Level ' + ('~'.join([lv[0], lv[-1]]) if len(lv) > 1 else lv[0])
+    elif lvl:
+        award = 'Live Performance Award' + (' (Production & Support Staff)' if lvl.group(1) else '') + f' Level {lvl.group(2)}'
+    place = field('Placeofwork')
+    return {'train': dates(field('Trainingdates')), 'start': (dates(field('Startdate')) or [''])[0],
+            'end': (dates(field('Finishdate')) or [''])[0],
+            'casual': bool(re.search(r'(?i)casual', hours) or 'Casualasrostered' in ns),
+            'rostered': bool(re.search(r'(?i)rostered', hours) or 'asrostered' in ns),
+            'cbd': bool(re.search(r'MelbourneCBD|MelbourneTownHall', place)),
+            'rate': '–'.join(f'{x:.2f}' for x in (rates[:1] if len(rates) == 1 else [rates[0], rates[-1]])) if rates else '',
+            'loading': 'includingcasualloading' in ns.lower().replace('-', ''),
+            'award': award}
+
+
+def micf_blocks(page):
+    """Role blocks on the page: title, start, end, closing text, description text, PDF and form links."""
+    out = []
+    heads = list(re.finditer(r'<h4>(.*?)</h4>(?=\s*<p>\s*<strong>\s*START DATE)', page, re.S))
+    for k, h in enumerate(heads):
+        body = page[h.end():heads[k + 1].start() if k + 1 < len(heads) else len(page)]
+        body = body.split('Apply now')[0]
+        lines = page_lines(body)
+        val = lambda lab: next((re.sub(r'^[A-Z ]+:\s*', '', l) or (lines[i + 1] if i + 1 < len(lines) else '')
+                                for i, l in enumerate(lines) if l.upper().startswith(lab + ':')), '')
+        desc = [l for l in lines if len(l) > 90 and not re.search(r'(?i)available and based in Melbourne|^applications close|^expression of interest', l)][:4]
+        req = next((l for l in lines if re.search(r'(?i)available and based in Melbourne', l)), '')
+        ci = next((i for i, l in enumerate(lines) if re.match(r'(?i)(?:selection criteria|desired experience):?$', l)), None)
+        crit = []
+        for l in (lines[ci + 1:] if ci is not None else []):
+            if l.endswith('Position Description') or l.startswith('Position Descriptions') or l == 'PDF':
+                break
+            crit.append(l)
+        pdfs = []
+        for a in re.finditer(r'<a href="(https://[^"]+\.pdf)"[^>]*>(.*?)</a>', body, re.S):
+            nm = next((l for l in page_lines(a.group(2)) if l.endswith('Position Description')), '')
+            if nm:   # a PDF is used only with its own label, so a role never gets another role's description
+                pdfs.append((a.group(1), re.sub(r'\s*[-–]\s*Position Description$', '', nm)))
+        form = re.search(r'href="(https://airtable\.com/[^"]+/form)"', body)
+        out.append({'title': page_lines(h.group(1))[-1] if page_lines(h.group(1)) else '',
+                    'start': micf_date(val('START DATE')), 'end': micf_date(val('END DATE')),
+                    'closeTxt': val('APPLICATIONS CLOSE'), 'close': micf_close(val('APPLICATIONS CLOSE')),
+                    'desc': desc, 'req': req, 'crit': crit, 'pdfs': list(dict.fromkeys(pdfs)), 'form': form.group(1) if form else ''})
+    return out
+
+
+def src_micf(prev):
+    old = {r.get('pd'): r for r in prev if r.get('src') == 'micf' and r.get('pd')}
+    page = get(MICF, tries=1)
+    blocks = micf_blocks(page)
+    log(f'micf: {len(blocks)} role groups on the page')
+    out, fetched = [], 0
+    for b in blocks:
+        roles = b['pdfs'] or [('', b['title'])]
+        for pd_url, name in roles:
+            o = old.get(pd_url) if pd_url else None
+            pd = (o or {}).get('pdf')
+            if pd_url and pd is None:
+                time.sleep(3)
+                try:
+                    pd = micf_pd(pdf_text(get_bytes(pd_url)))
+                    fetched += 1
+                except Exception as e:  # noqa: BLE001
+                    log('  micf pdf fail', pd_url, e)      # not stored: tried again tomorrow
+            keep_pd = pd is not None
+            pd = pd or {}
+            start, end = pd.get('start') or b['start'], pd.get('end') or b['end']
+            dates = {k: v for k, v in {'train': pd.get('train') or [], 'start': start, 'end': end,
+                                       'close': b['close'], 'closeTxt': b['closeTxt']}.items() if v}
+            rate = pd.get('rate')
+            pay = '$' + rate.replace('–', '–$') + ' per hour' + (' incl. casual loading' if pd.get('loading') else '') if rate else ''
+            body = '\n'.join(b['desc'] + ([b['req']] if b['req'] else []))
+            slug = re.sub(r'[^a-z0-9]+', '-', (pd_url.rsplit('/', 1)[-1] if pd_url else name).lower()).strip('-')[:60]
+            rec = {'src': 'micf', 'id': 'micf:' + slug, 'url': MICF, 'title': name or b['title'], 'org': MICF_ORG,
+                   'area': 'Melbourne CBD' if pd.get('cbd') else 'Melbourne', 'posted': (o or {}).get('posted') or mel_today(),
+                   'until': b['close'] or None, 'type': 'Casual' if pd.get('casual') or re.search(r'(?i)casual', name) else '',
+                   'pay': pay, 'lang': 'en', 'dates': dates, **({'pdf': pd} if keep_pd and pd_url else {}),
+                   **({'pd': pd_url} if pd_url else {}), **({'apply': b['form']} if b['form'] else {}),
+                   **({'payNote': pd['award']} if pd.get('award') else {}), **({'roster': True} if pd.get('rostered') else {}),
+                   **({'stay': True} if re.search(r'(?i)available and based in Melbourne for the duration', b['req']) else {})}
+            rec = finish_job(rec, f"{b['title']}\n{body}")
+            rec['cat'] = 'events'          # festival venue, box office and crew roles
+            sup = next((x for x in b['crit'] if re.search(r'(?i)experience in (?:staff )?supervision|supervising staff', x)), '')
+            if sup and 'senior' not in rec['tags']:   # the role asks for experience running staff
+                rec['tags'].append('senior')
+                rec['ev']['senior'] = sup[:160]
+            out.append(rec)
+    log(f'micf: {len(out)} roles, {fetched} PDFs read')
+    return out
+
+
 # ------------------------------------------------------------------ Adzuna (official API) — not in use
 # 2026-12-11: after signing up, Adzuna gives only 25 test calls; regular use needs a card and a paid plan. The owner
 # wants no costs, so no keys are set and this source stays off. The code is kept so it works if a plan is ever bought.
@@ -1255,6 +1468,7 @@ def main():
         raw += run_source('crown', lambda: src_crown(pjobs), pjobs, meta)
         raw += run_source('artscentre', src_artscentre, pjobs, meta)
         raw += run_source('ngv', src_ngv, pjobs, meta)
+        raw += run_source('micf', lambda: src_micf(pjobs), pjobs, meta)
         raw += run_source('adzuna', src_adzuna, pjobs, meta) if ADZ_ID and ADZ_KEY else adz_off(meta)
         jobs, seen = [], set()
         for j in raw:
