@@ -801,14 +801,15 @@ def arts_careers(base, src, pre, org, area):
     return out
 
 
-# ------------------------------------------------------------------ Adzuna (official API, free key)
+# ------------------------------------------------------------------ Adzuna (official API) — not in use
+# 2026-12-11: after signing up, Adzuna gives only 25 test calls; regular use needs a card and a paid plan. The owner
+# wants no costs, so no keys are set and this source stays off. The code is kept so it works if a plan is ever bought.
 # Adzuna's API terms allow "Personal job search" and "Publishing Adzuna ad listings". Each shown ad carries the word
 # "Adzuna" (at least 116 x 23 px) linked to adzuna.com.au, and the job link is Adzuna's own redirect_url, so every
 # click goes through Adzuna; we never open the advertisers' pages. Keys come from GitHub Secrets; without them the
 # source is off and no Adzuna data is kept (the terms ask for the data to be removed when use ends).
 ADZ_ID = os.environ.get('ADZUNA_APP_ID', '').strip()
 ADZ_KEY = os.environ.get('ADZUNA_APP_KEY', '').strip()
-ADZ_OFF = 'Adzuna 키가 없어 꺼 둠 — GitHub Secrets에 ADZUNA_APP_ID·ADZUNA_APP_KEY를 넣으면 다음 실행부터 받음'
 ADZ_QUERIES = [   # first-job roles for a working holiday; at most 3 pages each = 9 requests a day
     'barista waiter waitress waitstaff bartender kitchenhand cook chef cafe hospitality',
     'retail cashier housekeeping housekeeper cleaner warehouse picker packer labourer',
@@ -876,7 +877,7 @@ def src_adzuna():
 
 
 def adz_off(meta):
-    meta['adzuna'] = {'ok': False, 'off': True, 'error': ADZ_OFF, 'count': 0}
+    meta.pop('adzuna', None)   # not in use: leave it out of the sources list
     log('adzuna: off (no key)')
     return []
 
