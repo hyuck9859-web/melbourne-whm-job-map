@@ -1300,7 +1300,7 @@ def src_micf(prev):
             slug = re.sub(r'[^a-z0-9]+', '-', (pd_url.rsplit('/', 1)[-1] if pd_url else name).lower()).strip('-')[:60]
             rec = {'src': 'micf', 'id': 'micf:' + slug, 'url': MICF, 'title': name or b['title'], 'org': MICF_ORG,
                    'area': 'Melbourne CBD' if pd.get('cbd') else 'Melbourne', 'posted': (o or {}).get('posted') or mel_today(),
-                   'until': b['close'] or None, 'type': 'Casual' if pd.get('casual') or re.search(r'(?i)casual', name) else '',
+                   'until': b['close'] or None, 'type': '캐주얼' if pd.get('casual') or re.search(r'(?i)casual', name) else '',
                    'pay': pay, 'lang': 'en', 'dates': dates, **({'pdf': pd} if keep_pd and pd_url else {}),
                    **({'pd': pd_url} if pd_url else {}), **({'apply': b['form']} if b['form'] else {}),
                    **({'payNote': pd['award']} if pd.get('award') else {}), **({'roster': True} if pd.get('rostered') else {}),
