@@ -36,6 +36,11 @@ HB_JOB_DAYS, HB_HOME_DAYS = 62, 45
 HOJUBADA = os.environ.get('HOJUBADA') == '1'
 HB_PAUSE = '호주바다 수집을 꺼 둠 (HOJUBADA=1이 아님) — 이전에 모은 글만 표시'
 HB_MAX_FETCH = int(os.environ.get('HB_MAX_FETCH', '900'))
+# hojubada posts we read that are not in the published data (people looking for work or a room, posts that later
+# drop out, deleted posts): {kind: {url: [lastmod, record or null]}}. Without it they would be downloaded again
+# every day. Only rewritten after a successful run.
+HB_SEEN_F = os.path.join(DATA, 'hb_seen.json')
+HB_GOT = {}
 MIN_PT, MIN_CASUAL = 26.44, 33.05   # Fair Work National Minimum Wage from 1 July 2026
 
 
@@ -341,16 +346,23 @@ def hb_posted(lines):
 
 def hb_collect(kind, days, prev, parse):
     old = {r['url']: r for r in prev if r.get('src') == 'hojubada'}
+    seen = load_json(HB_SEEN_F, {}).get(kind, {})
     entries = hb_sitemap(kind, days)
     log(f'hojubada/{kind}: {len(entries)} URLs in sitemap (last {days} days)')
-    out, fetched = [], 0
+    out, fetched, got = [], 0, {}
     for url, lm in entries:
         o = old.get(url)
+        if not o and url in seen and seen[url][0] >= lm:
+            got[url] = seen[url]
+            if not seen[url][1]:
+                continue                # read before, not a usable post: not downloaded again until it changes
+            o = dict(seen[url][1])
         if o and o.get('lastmod', '') >= lm:
             # unchanged post: never fetched again. When the category rules change, re-read the category from the
             # stored title and opening lines instead of downloading every post again.
             if kind == 'jobs' and o.get('rules') != RULES:
                 o = dict(o, cat=classify(o['title'], o.get('excerpt') or ''), rules=RULES)
+            got[url] = [o['lastmod'], o]
             out.append(o)
             continue
         if fetched >= HB_MAX_FETCH:
@@ -366,6 +378,8 @@ def hb_collect(kind, days, prev, parse):
                 # the site is refusing us: stop here (no retries, no workarounds); run_source keeps the last posts
                 raise RuntimeError(f'hojubada refused the request ({e}); stopped') from e
             log('  fail', url, e)
+            if 'HTTP Error 404' in str(e):
+                got[url] = [lm, None]   # deleted but still in the sitemap
             if o:
                 out.append(o)
             continue
@@ -373,8 +387,20 @@ def hb_collect(kind, days, prev, parse):
         if rec:
             rec['lastmod'] = lm
             out.append(rec)
+        got[url] = [lm, rec]
+    HB_GOT[kind] = got
     log(f'hojubada/{kind}: fetched {fetched}, kept {len(out)}')
     return out
+
+
+def hb_save_seen(kind, published):
+    """After a successful run, remember the posts we read that did not make it into the published data."""
+    if kind not in HB_GOT:
+        return
+    allseen = load_json(HB_SEEN_F, {})
+    allseen[kind] = {u: v for u, v in HB_GOT[kind].items() if u not in published}
+    save_json(HB_SEEN_F, allseen)
+    log(f'hojubada/{kind}: remembered {len(allseen[kind])} posts that are read but not shown')
 
 
 def hb_job(url, page):
@@ -767,6 +793,7 @@ def main():
         for j in jobs:
             cats[j['cat']] = cats.get(j['cat'], 0) + 1
         log(f'jobs: wrote {len(jobs)}', json.dumps(cats))
+        hb_save_seen('jobs', {j['url'] for j in jobs if j.get('src') == 'hojubada'})
 
     if 'homes' in which:
         meta = {}
@@ -787,6 +814,7 @@ def main():
         for h in homes:
             rooms[h['room']] = rooms.get(h['room'], 0) + 1
         log(f'homes: wrote {len(homes)}', json.dumps(rooms))
+        hb_save_seen('housing', {h['url'] for h in homes if h.get('src') == 'hojubada'})
 
     save_json(GEO, GEOCACHE, pretty=True)
     return 0
