@@ -766,13 +766,13 @@ def ff_images(page):
 
 
 def ff_fields(lines):
-    """The listing's labelled fields: home-level ones, then one dict per "Bedroom N"."""
+    """The listing's labelled fields: home-level ones, then one dict per "Bedroom N" (or "Room")."""
     head, rooms, cur, lab = {}, [], None, None
     i = lines.index('Home type') if 'Home type' in lines else len(lines)
     for l in lines[i:]:
         if l == 'Home Description':
             break
-        if re.fullmatch(r'Bedroom \d+', l):
+        if re.fullmatch(r'Bedroom \d+|Room', l):      # one-room listings say "Room"
             cur, lab = {}, 'Bedroom'
             rooms.append(cur)
         elif l in FF_LABELS:
