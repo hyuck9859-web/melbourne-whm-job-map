@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-xjHA5BqHSdQv68LFiwgDqoyJeCRVpmPiqZK2O5ZfofI=' https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/; worker-src 'self' blob: https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; frame-src https://www.google.com https://maps.google.com; connect-src 'self' https://hyuck9859-web.github.io https://cdn.jsdelivr.net https://*.supabase.co; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-km1qe/ZTlkfxAIrlJ6OqjzKQ7SbgYg9jwMLSLUDvhdI=' https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/; worker-src 'self' blob: https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; frame-src https://www.google.com https://maps.google.com; connect-src 'self' https://hyuck9859-web.github.io https://cdn.jsdelivr.net https://*.supabase.co; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>멜버른 워홀 잡·집 지도</title>
@@ -1144,7 +1144,7 @@ const DAYS=['월','화','수','목','금','토','일'];
    That key is meant to be public: row level security in supabase/setup.sql lets each signed-in person read and write only
    their own row and the shared space they joined. Never put the service_role / secret key here.
    signup:false = the emailed-code login never creates an account (Google sign-in follows the Supabase 'allow signups' switch). */
-const SB={url:'',key:'',signup:false};
+const SB={url:'https://zfgqwzoitnwehsysvoio.supabase.co',key:'sb_publishable__YOsDiRvvB-apVpNw9Mrkw_H86ukzb8',signup:false};
 /* 가게 35곳: 2026-12-09 구글지도 대조. g:[평점,리뷰수] h:영업시간 월|화|…|일 ('x'=휴무) */
 const P=[
 {id:'onbeauty',cat:'sh',name:'ON:BEAUTY Melbourne',sub:'K-뷰티 살롱',gcat:'뷰티 살롱',lat:-37.8140249,lon:144.9605605,g:[4.9,705],addr:'Suite 3, Level 1/190 Queen St, Melbourne 3000',tel:'+61 421 304 615',web:'https://onbeautymelbourne.as.me/',h:'1000-1900|1000-1900|1000-1900|1000-2000|1000-2000|1000-1700|x',gq:'ON:BEAUTY Melbourne 190 Queen St',chk:'공고 업체명 "온뷰티"(작성자 OnBeautymelbourne) = 구글지도 ON:BEAUTY Melbourne'},
