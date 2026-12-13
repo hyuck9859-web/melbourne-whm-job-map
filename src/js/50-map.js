@@ -96,7 +96,9 @@ const MAP=(()=>{
 const SHEET=(()=>{const v=$('#v-map'),panel=$('#panel'),grab=$('#grab');let state='half';
   const H=()=>v.getBoundingClientRect().height;
   // phones are the main device: half-open shows the first posts, full leaves only the map's category chips above the list
-  const sizes=()=>({peek:Math.min(196,H()*.36),half:Math.round(H()*.58),full:Math.round(H()-56)});
+  // folded: ends just under the summary buttons, so no line of text is cut in half above the tab bar
+  const peekH=()=>{const m=$('#sum'),b=m&&m.offsetHeight?m.offsetTop+m.offsetHeight+14:196;return Math.round(Math.max(150,Math.min(b,H()*.45)))};
+  const sizes=()=>({peek:peekH(),half:Math.round(H()*.58),full:Math.round(H()-56)});
   const h=()=>MOBILE()?sizes()[state]:0;
   function apply(){v.style.setProperty('--sheet',(MOBILE()?sizes()[state]:0)+'px');v.dataset.sheet=MOBILE()?state:''}
   let quiet=0;

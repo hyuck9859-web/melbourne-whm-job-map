@@ -34,6 +34,17 @@ jobs:
           ADZUNA_APP_KEY: ${{ secrets.ADZUNA_APP_KEY }}
         run: python -X utf8 scripts/collect.py
 
+      # Data check (scripts/qa.py): personal contact details, photo hosts, duplicate ids, counts, locations, dates.
+      # A severe finding keeps yesterday's posts online (only the report is published) and fails the run, so GitHub
+      # emails the owner.
+      - name: Check data
+        id: qa
+        run: |
+          if ! python -X utf8 scripts/qa.py; then
+            git checkout -- data/jobs.json data/homes.json data/hb_seen.json
+            echo "failed=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Commit data
         id: commit
         run: |
@@ -52,3 +63,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh api -X POST "repos/${{ github.repository }}/pages/builds" || echo "Pages build request failed; the next push will rebuild"
+
+      - name: Fail when the data check found a severe problem
+        if: steps.qa.outputs.failed == 'true'
+        run: |
+          echo "Data check failed: yesterday's posts stay online. See data/qa.json."
+          exit 1

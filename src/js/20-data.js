@@ -107,6 +107,14 @@ const SRC=[
 [CAV+'starting-and-changing-rental-agreements/different-rental-agreements/subletting','서블렛·헤드 렌터 책임'],
 [CAV+'starting-and-changing-rental-agreements/different-rental-agreements/rooming-house-agreements','루밍하우스'],
 [KT,'멜버른시 코리아타운 가이드'],
+['https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/work-holiday-417/first-working-holiday-417','첫 워홀 비자: 승인 후 12개월 안 입국 · 12개월 체류 · 건강보험 강력 권고 · 약 A$5,000 · 새 여권 등록'],
+['https://www.servicesaustralia.gov.au/when-reciprocal-health-care-agreements-apply-and-you-visit-australia','상호 의료 협정 11개국 (한국 없음)'],
+['https://www.agriculture.gov.au/biosecurity-trade/travelling/to-australia','입국 검역: 음식 신고 · 거짓 신고 최대 $7,280'],
+['https://www.vicroads.vic.gov.au/licences/convert-your-licence/driving-with-your-overseas-licence','해외 면허 운전 6개월 · 영어 번역본 또는 국제운전면허'],
+['https://www.ato.gov.au/individuals-and-families/tax-file-number/apply-for-a-tfn/foreign-passport-holders-permanent-migrants-and-temporary-visitors-tfn-application','TFN 무료 신청 · 28일 안 발급'],
+['https://transport.vic.gov.au/tickets-and-payments/contactless','대중교통 카드·휴대폰 결제'],
+['https://www.infrastructure.gov.au/media-communications/phone/triple-zero','응급 000 · 휴대폰 112'],
+['https://www.0404.go.kr/','외교부 영사콜센터 +82-2-3210-0404 (24시간)'],
 ['https://www.crownresorts.com.au/careers','Crown 지원 요건·임시 비자 캐주얼']];
 /* 가게 메모: 12/9 공식 페이지·공고에서 확인한 사실만 */
 const MEMO={

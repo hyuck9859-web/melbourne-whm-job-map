@@ -79,15 +79,7 @@ const drop=$('#drop');['dragenter','dragover'].forEach(t=>drop.addEventListener(
 drop.addEventListener('drop',e=>takeFile(e.dataTransfer.files[0]));
 $('#pasteGo').onclick=()=>{const t=$('#paste').value.trim();if(!t){toast('내용을 붙여 넣어 주세요');return}applyAnalysis(t,'');$('#paste').value=''};
 /* ---------- guide ---------- */
-const WEEK1=[
-['tfn','TFN(세금 번호) 신청','일을 시작할 때 고용주에게 TFN 신고서를 내고 워홀 비자라고 알립니다.',ATO_WHM,'ATO'],
-['bank','은행 계좌 열기','급여와 렌트를 계좌로 주고받아 기록을 남깁니다.','',''],
-['phone','호주 휴대폰 번호 만들기','지원 문자와 면접 연락을 받을 번호.','',''],
-['resume','영문 이력서·지원 문구 준비','아래 문구를 고쳐 쓰고, 이력서를 올려 맞는 공고를 찾으세요.','#me','내 이력서'],
-['rsa','RSA 준비 (술을 다루는 일이라면)','처음 주류를 다룬 날부터 1개월 안에 이수. 타주 RSA는 리프레셔로 인정받을 수 있습니다.','https://www.vic.gov.au/rsa-training','vic.gov.au'],
-['super','슈퍼 계좌 정보 준비','고용주가 급여와 별도로 12%를 슈퍼로 냅니다. 계좌 정보를 고용주에게 줍니다.','https://www.ato.gov.au/individuals-and-families/super-for-individuals-and-families/super/growing-and-keeping-track-of-your-super/super-from-your-employer','ATO'],
-['rent','집 계약 전 규칙 읽기','본드 한도, RTBA 영수증, 컨디션 리포트.','#guide/rent','아래 규칙'],
-['track','지원 기록 시작','저장·진행 상태 버튼으로 어디에 지원했는지 남깁니다.','#me','진행 상황']];
+/* the first-week list moved to the 준비 checklist (61-prep.js), same CHECK keys */
 const HFIND={bond_high:'본드·디파짓 5주 이상, 2개월 이상, 또는 한 달 치 렌트를 넘는 금액',advance_high:'N주 선불 (3주 이상)',no_inspect:'인스펙션 불가·선입금·디파짓 먼저·사진만 보고 계약·해외에 있어 열쇠를 보낸다는 말',price_low:'시티에서 비슷한 거리(5km 안·5~15km·15km 밖)의 같은 방(독방·마스터룸) 중간값의 55%보다 싼 금액 (자동 계산)'};
 const CAVB='https://www.consumer.vic.gov.au/housing/renting/rent-bond-bills-and-condition-reports/bond/';
 /* housing steps: checked items go to CHECK like the first-week list (synced with sign-in). '!x' = an in-app action button */
@@ -104,11 +96,9 @@ const INSPECT=['방과 집을 직접(또는 영상 통화로) 봤다','렌트·�
 const ckList=L=>L.map(([k,t,d,u,l])=>`<li><label><input type="checkbox" data-ck="${k}" ${CHECK[k]?'checked':''}><span>${t}<small>${esc(d)}${u?(u.startsWith('!')?` <button type="button" class="linkbtn" data-go="${u.slice(1)}">${l}</button>`:` <a href="${u}"${u.startsWith('#')?'':' target="_blank" rel="noopener"'}>${l}</a>`):''}</small></span></label></li>`).join('');
 function renderGuide(){
   $('#flagRows').innerHTML=Object.values(FLAGL).map(([a,b,c,u])=>`<tr><td><span class="badge ${a==='트라이얼 있음'?'b':'w'}">${a}</span></td><td>${esc(b)}</td><td>${esc(c)}${u?` <a href="${u}" target="_blank" rel="noopener">근거</a>`:''}</td></tr>`).join('')+Object.entries(HFLAGL).map(([k,[a,c,u]])=>`<tr><td><span class="badge w">${a}</span></td><td>${HFIND[k]||''}</td><td>${esc(c)}${u?` <a href="${u}" target="_blank" rel="noopener">근거</a>`:''}</td></tr>`).join('');
-  $('#week1').innerHTML=WEEK1.map(([k,t,d,u,l])=>`<li><label><input type="checkbox" data-ck="${k}" ${CHECK[k]?'checked':''}><span>${t}<small>${esc(d)}${u?` <a href="${u}"${u.startsWith('#')?'':' target="_blank" rel="noopener"'}>${l}</a>`:''}</small></span></label></li>`).join('');
   $('#hsteps').innerHTML=ckList(HSTEPS);$('#inspList').innerHTML=INSPECT.map(t=>`<li>${esc(t)}</li>`).join('');rcalc();renderAreas();
   $('#tpls').innerHTML=Object.entries(TPL).map(([k,[t,d,body]])=>`<div class="tpl card"><h4>${t}</h4><p>${d}</p><pre>${esc(body)}</pre><button class="btn sm" type="button" data-tpl="${k}">복사</button></div>`).join('');
-  calc()}
-$('#week1').addEventListener('change',e=>{const k=e.target.dataset.ck;if(k){CHECK[k]=e.target.checked;LS.set('mwh.check',CHECK);LS.set('mwh.checkU',Date.now());onLocalChange()}});
+  calc();renderPrep()}
 $('#hsteps').addEventListener('change',e=>{const k=e.target.dataset.ck;if(k){CHECK[k]=e.target.checked;LS.set('mwh.check',CHECK);LS.set('mwh.checkU',Date.now());onLocalChange()}});
 /* from the guide to the housing map with a filter: short stays, one suburb, or a rent ceiling */
 function goHomes(o){Object.assign(FH,{short:!!o.short,area:o.area||null,areaN:o.areaN||'',max:o.max||FH.max,old:false,hid:false});SHOWN=60;location.hash='#homes';
@@ -139,9 +129,13 @@ function calc(){const r=+$('#cRate').value||0,cas=$('#cType').value==='casual',h
 ['cRate','cType','cHrs','cReg'].forEach(id=>$('#'+id).addEventListener('input',calc));
 
 /* ---------- sources ---------- */
+let QA=null,QA_ASKED=false;
+function qaCard(){if(!QA)return '';const w=(QA.warn||[]).reduce((a,r)=>a+r.count,0),bad=(QA.severe||[]).length;
+  return `<div class="card"><b>자동 데이터 점검 · 매일</b><span class="${bad?'bad':'ok'}">${bad?'문제 발견: 어제 자료 유지 중':'통과'}${w?` · 확인 필요 ${w}건`:''}</span><span>${melFmt(QA.checkedAt)} · 개인 연락처가 남았는지, 사진 주소, 중복, 위치, 마감일, 금액 등을 공개 전에 자동으로 확인합니다.${(QA.warn||[]).length?' 확인 필요: '+QA.warn.map(r=>esc(r.label)+' '+r.count+'건').join(', '):''}</span></div>`}
 function renderSources(){
+  if(!QA_ASKED){QA_ASKED=true;getJSON('data/qa.json').then(q=>{if(q&&q.checkedAt){QA=q;if(!$('#v-sources').hidden)renderSources()}})}
   const rows=[];for(const[kind,m]of[['공고',META.jobs],['매물',META.homes]]){if(!m||!m.sources)continue;for(const[k,s]of Object.entries(m.sources))rows.push(`<div class="card"><b>${esc(SRCN[k]||k)} · ${kind}</b><span class="${s.ok?'ok':s.off?'':'bad'}">${s.off?'꺼짐':s.paused?'수집 멈춤':s.ok?'정상':'실패 — 이전 데이터 유지'} · ${(s.count||0).toLocaleString()}건</span><span>${s.paused||s.off?esc(s.error||'')+(s.lastAt?` · 마지막 수집 ${melFmt(s.lastAt)}`:''):s.checkedAt?melFmt(s.checkedAt)+' 확인 (멜버른)':''}</span></div>`)}
-  $('#srcStat').innerHTML=rows.length?rows.join(''):`<div class="card"><b>자동 데이터 없음</b><span>${LOADED?'이 화면에서는 데이터 파일을 읽지 못해 12/9에 직접 확인한 공고만 보여줍니다.':'불러오는 중…'}</span></div>`;
+  $('#srcStat').innerHTML=rows.length?qaCard()+rows.join(''):`<div class="card"><b>자동 데이터 없음</b><span>${LOADED?'이 화면에서는 데이터 파일을 읽지 못해 12/9에 직접 확인한 공고만 보여줍니다.':'불러오는 중…'}</span></div>`;
   $('#noRows').innerHTML=NOCOLLECT.map(([a,b])=>`<tr><td><b>${esc(a)}</b></td><td>${esc(b)}</td></tr>`).join('');
   $('#boardList').innerHTML=BOARDG.map(([g,gd,xs])=>`<div class="bgrp"><h4>${esc(g)}<span>${esc(gd)}</span></h4><div class="boards">${xs.map(([u,n,d])=>`<a class="card" href="${u}" target="_blank" rel="noopener"><b>${esc(n)} ${I.ext}</b><span>${esc(d)}</span></a>`).join('')}</div></div>`).join('');
   $('#gTable').innerHTML=P.map(p=>`<tr><td><b>${esc(p.name)}</b></td><td>${esc(p.addr)}</td><td>${esc(p.tel||'—')}</td><td>${p.g?`${p.g[0]} (${p.g[1].toLocaleString('en-US')})`:'—'}</td><td>${esc(p.chk)}</td></tr>`).join('');
@@ -179,16 +173,17 @@ $('#roleCards').addEventListener('click',e=>{const o=e.target.closest('[data-ope
 
 /* ---------- router ---------- */
 function route(){let h=decodeURIComponent(location.hash.replace(/^#/,''))||MODE;
-  if(h==='map')h='jobs';else if(h.startsWith('map/'))h='jobs/p:'+h.slice(4);else if(h==='roles')h='me';else if(h==='rules')h='guide';
+  if(h==='map')h='jobs';else if(h.startsWith('map/'))h='jobs/p:'+h.slice(4);else if(h==='roles')h='me';else if(h==='rules')h='guide';else if(h==='guide/week1')h='prep';
   const i=h.indexOf('/'),v=i<0?h:h.slice(0,i),id=i<0?'':h.slice(i+1);
-  const view=['me','guide','sources'].includes(v)?v:'map';
+  const view=['me','guide','sources','prep'].includes(v)?v:'map';
   $$('main.view').forEach(m=>m.hidden=m.id!=='v-'+view);
   $$('[data-v]').forEach(a=>a.dataset.v===view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   if(view==='map'){const m=v==='homes'?'homes':'jobs';if(m!==MODE)setMode(m,!!id);
     requestAnimationFrame(()=>{MAP.draw();MAP.ensure();if(id){if(LOADED||id.startsWith('p:'))openItem(id);else PENDING=id}else if(DETAIL)closeDetail()})}
   else if(view==='me'){renderMe();if(id==='track')requestAnimationFrame(()=>$('#track').scrollIntoView({block:'start'}))}
   else if(view==='guide'){const el=id&&(id.startsWith('roles-')?$('#role-'+id.slice(6)):$('#g-'+id));if(el)requestAnimationFrame(()=>el.scrollIntoView({block:'start'}))}
-  else if(view==='sources')renderSources()}
+  else if(view==='sources')renderSources();
+  else if(view==='prep'){renderPrep();const el=id&&$('#pp-'+id);if(el){el.open=true;requestAnimationFrame(()=>el.scrollIntoView({block:'start'}))}}}
 addEventListener('hashchange',route);
 
 /* ---------- init ---------- */

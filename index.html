@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-kjykkmi4DTQV3EXXd6TugjSao8BVOpIBxuxv8ik2gjM=' https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/; worker-src 'self' blob: https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; frame-src https://www.google.com https://maps.google.com; connect-src 'self' https://hyuck9859-web.github.io https://cdn.jsdelivr.net https://*.supabase.co; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NNQWSwE5udPgaUTIQJZNkN0JS4hZRnrzzmFIJ1whagI=' https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/; worker-src 'self' blob: https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; frame-src https://www.google.com https://maps.google.com; connect-src 'self' https://hyuck9859-web.github.io https://cdn.jsdelivr.net https://*.supabase.co; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>멜버른 워홀 잡·집 지도</title>
@@ -827,6 +827,40 @@ a.ja-title:hover{text-decoration:underline}
   .ja-tabs button{padding-inline:8px}.ja-link{min-height:34px}
 }
 .dsrc{margin:8px 0 0;font-size:12px;line-height:1.5;color:var(--text-3)}
+
+/* iPhone zooms the page when a field under 16px gets focus; tap areas for small text links */
+@media (max-width:820px){.fsel select,.ja-search input{font-size:16px}
+  .srcline a{display:inline-block;padding:10px 2px;margin:-10px 0}
+  .lb-top a{padding:12px 6px}}
+
+/* 준비 checklist */
+.prep{max-width:760px}
+.ptop{padding:16px 18px;margin-bottom:14px}
+.ptop-row{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.ptop-row b{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
+.ptop-row>span{color:var(--text-2);font-size:14px}
+.pdate{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-2)}
+.pdate input{height:36px;padding:0 8px;border:1px solid var(--border-2);border-radius:var(--r-el);background:var(--surface);color:var(--text);font:inherit;font-size:16px}
+.pbar{height:8px;border-radius:var(--r-full);background:var(--muted);overflow:hidden;margin:12px 0 10px}
+.pbar i{display:block;height:100%;width:0;background:var(--ok);border-radius:inherit;transition:width .3s}
+.pnow{margin:0;font-size:14px;color:var(--text-2)}
+.pph{margin-bottom:10px;overflow:hidden}
+.pph summary{display:flex;align-items:center;gap:10px;padding:14px 18px;cursor:pointer;list-style:none;min-height:52px}
+.pph summary::-webkit-details-marker{display:none}
+.pph summary::after{content:'';width:8px;height:8px;border-right:2px solid var(--text-3);border-bottom:2px solid var(--text-3);transform:rotate(45deg);margin:-4px 2px 0 4px;transition:transform .2s;flex:none}
+.pph[open] summary::after{transform:rotate(225deg);margin-top:4px}
+.pp-t{font-weight:600;font-size:16px;display:flex;align-items:center;gap:6px}
+.pp-now{display:none;font-size:11px;font-weight:600;padding:1px 7px;border-radius:var(--r-full);background:var(--accent);color:var(--on-accent)}
+.pph.now .pp-now{display:inline-block}
+.pp-w{color:var(--text-3);font-size:13px}
+.pp-n{margin-left:auto;font-size:13px;font-weight:600;color:var(--text-2);font-variant-numeric:tabular-nums}
+.pph.done .pp-n{color:var(--ok)}
+.pph .ck{border-top:1px solid var(--border)}
+.ck small a,.ck small .linkbtn{display:inline-block;padding:6px 0}
+.prep .note{font-size:12px;color:var(--text-3);margin:14px 2px 0}
+@media (max-width:560px){.ptop{padding:14px}.pdate{margin-left:0;width:100%;justify-content:space-between;margin-top:8px}.pph summary{padding:13px 14px;flex-wrap:wrap;row-gap:2px}.pp-w{order:3;width:100%}.pph .ck li{padding:10px 14px}}
+/* narrow laptops (821-1080px): five tabs, so the install button shows its icon only and the long tab label drops its tail */
+@media (min-width:821px) and (max-width:1080px){.top .tabs .lg{display:none}.brand>div{display:none}.brand .ihbtn{padding:0 9px}.brand .ihbtn>span{display:none}}
 </style>
 </head>
 <body>
@@ -845,6 +879,7 @@ a.ja-title:hover{text-decoration:underline}
   </div>
   <nav class="tabs" aria-label="화면">
     <a href="#jobs" data-v="map">지도·목록</a>
+    <a href="#prep" data-v="prep">준비</a>
     <a href="#me" data-v="me">내 이력서<span class="lg">&nbsp;·&nbsp;지원 관리</span></a>
     <a href="#guide" data-v="guide">워홀 가이드</a>
     <a href="#sources" data-v="sources">출처</a>
@@ -904,12 +939,26 @@ a.ja-title:hover{text-decoration:underline}
   </div>
 </main>
 
+<main class="view page" id="v-prep" hidden>
+  <div class="wrap prep">
+    <h2>워홀 준비 체크리스트</h2>
+    <p class="lead">출국 전부터 귀국까지 챙길 것을 단계별로 모았어요. 규칙과 숫자는 공식 기관 페이지에서 확인한 내용이고 항목마다 출처를 달았어요. <span class="pill">실전 팁</span> 표시는 규정이 아닌 조언이에요. 체크한 내용은 이 기기에 저장돼요.</p>
+    <section class="card ptop" aria-label="진행">
+      <div class="ptop-row"><b id="prepNum">0 / 0</b><span>완료</span><label class="pdate">호주 도착일 <input type="date" id="prepDate" min="2026-01-01" max="2030-12-31"></label></div>
+      <div class="pbar" aria-hidden="true"><i id="prepBar"></i></div>
+      <p class="pnow" id="prepNow"></p>
+    </section>
+    <div id="prepList"></div>
+    <p class="note">2026년 12월 13일에 각 기관 페이지에서 확인했어요. 규정은 바뀔 수 있으니 중요한 결정 전에는 출처를 열어 보세요.</p>
+  </div>
+</main>
+
 <main class="view page" id="v-guide" hidden>
   <div class="wrap">
     <h2>워홀 가이드</h2>
     <p class="lead">숫자와 규칙은 공식 기관 페이지에서 확인한 내용이고, 각 항목에 출처를 달았습니다. <span class="pill">실전 팁</span> 표시는 공식 규정이 아닌 조언입니다.</p>
     <div class="card instcard"><img src="icons/icon-192.png" alt="" width="40" height="40"><div><b>휴대폰·PC에 앱으로 받기</b><span>아이폰·안드로이드·PC 모두 받을 수 있어요. 지금 기기에 맞는 방법을 보여 드려요.</span></div><button class="btn sm" type="button" id="instOpen">앱 다운로드</button></div>
-    <nav class="toc" aria-label="가이드 목차"><a href="#guide/roles">직무 찾기</a><a href="#guide/pay">시급·세금 계산</a><a href="#guide/rules">일할 때 규칙</a><a href="#guide/flags">공고 경고 표시</a><a href="#guide/week1">도착 첫 주</a><a href="#guide/tpl">지원 문구</a><a href="#guide/home">집 구하기 순서</a><a href="#guide/budget">렌트 계산</a><a href="#guide/areas">동네별 시세</a><a href="#guide/inspect">인스펙션</a><a href="#guide/rent">집 구할 때 규칙</a></nav>
+    <nav class="toc" aria-label="가이드 목차"><a href="#guide/roles">직무 찾기</a><a href="#guide/pay">시급·세금 계산</a><a href="#guide/rules">일할 때 규칙</a><a href="#guide/flags">공고 경고 표시</a><a href="#prep">준비 체크리스트</a><a href="#guide/tpl">지원 문구</a><a href="#guide/home">집 구하기 순서</a><a href="#guide/budget">렌트 계산</a><a href="#guide/areas">동네별 시세</a><a href="#guide/inspect">인스펙션</a><a href="#guide/rent">집 구할 때 규칙</a></nav>
 
     <h3 class="h" id="g-roles">직무 찾기 — 다섯 분야</h3>
     <p class="lead">워홀로 지원하기 좋은 직무를 다섯 분야로 묶었습니다. 분야마다 지금 수집된 공고(제목 기준), 공고에 적힌 시급, 채용하는 곳(공식 채용 페이지 확인), 관련 어워드를 보여줍니다. 어떤 어워드가 적용되는지는 고용주의 업종에 따라 달라서, 계약서에 적힌 어워드로 <a href="https://calculate.fairwork.gov.au/" target="_blank" rel="noopener">Fair Work 급여 계산기</a>에서 확인하세요.</p>
@@ -945,8 +994,7 @@ a.ja-title:hover{text-decoration:underline}
     <div class="card tablecard"><table class="stack"><thead><tr><th>표시</th><th>찾는 말</th><th>확인할 것</th></tr></thead><tbody id="flagRows"></tbody></table></div>
 
     <h3 class="h" id="g-week1">도착 첫 주 체크리스트</h3>
-    <p class="lead">체크하면 이 브라우저에 저장됩니다.</p>
-    <ul class="ck card" id="week1"></ul>
+    <p class="lead">출국 전부터 귀국까지 단계별 체크리스트를 <a href="#prep">준비 화면</a>으로 옮겼어요. 전에 체크한 항목은 그대로 있어요.</p>
 
     <h3 class="h" id="g-tpl">지원·문의 문구</h3>
     <p class="lead">[ ] 부분만 바꿔 쓰세요. 복사 버튼을 누르면 클립보드에 들어갑니다.</p>
@@ -1031,9 +1079,10 @@ a.ja-title:hover{text-decoration:underline}
 
 <nav class="bnav" aria-label="화면">
   <a href="#jobs" data-v="map"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 20l-6-2V4l6 2 6-2 6 2v14l-6-2-6 2zM9 6v14M15 4v14"/></svg>지도</a>
+  <a href="#prep" data-v="prep"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v4H9z"/><path d="M9 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-3"/><path d="m9 14 2 2 4-4"/></svg>준비</a>
   <a href="#me" data-v="me"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>내 이력서</a>
   <a href="#guide" data-v="guide"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>가이드</a>
-  <a href="#sources" data-v="sources"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>출처</a>
+  <a href="#sources" data-v="sources"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>출처</a>
 </nav>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="inst" id="inst" role="region" aria-label="앱 설치 안내" hidden></div>
@@ -1245,6 +1294,14 @@ const SRC=[
 [CAV+'starting-and-changing-rental-agreements/different-rental-agreements/subletting','서블렛·헤드 렌터 책임'],
 [CAV+'starting-and-changing-rental-agreements/different-rental-agreements/rooming-house-agreements','루밍하우스'],
 [KT,'멜버른시 코리아타운 가이드'],
+['https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/work-holiday-417/first-working-holiday-417','첫 워홀 비자: 승인 후 12개월 안 입국 · 12개월 체류 · 건강보험 강력 권고 · 약 A$5,000 · 새 여권 등록'],
+['https://www.servicesaustralia.gov.au/when-reciprocal-health-care-agreements-apply-and-you-visit-australia','상호 의료 협정 11개국 (한국 없음)'],
+['https://www.agriculture.gov.au/biosecurity-trade/travelling/to-australia','입국 검역: 음식 신고 · 거짓 신고 최대 $7,280'],
+['https://www.vicroads.vic.gov.au/licences/convert-your-licence/driving-with-your-overseas-licence','해외 면허 운전 6개월 · 영어 번역본 또는 국제운전면허'],
+['https://www.ato.gov.au/individuals-and-families/tax-file-number/apply-for-a-tfn/foreign-passport-holders-permanent-migrants-and-temporary-visitors-tfn-application','TFN 무료 신청 · 28일 안 발급'],
+['https://transport.vic.gov.au/tickets-and-payments/contactless','대중교통 카드·휴대폰 결제'],
+['https://www.infrastructure.gov.au/media-communications/phone/triple-zero','응급 000 · 휴대폰 112'],
+['https://www.0404.go.kr/','외교부 영사콜센터 +82-2-3210-0404 (24시간)'],
 ['https://www.crownresorts.com.au/careers','Crown 지원 요건·임시 비자 캐주얼']];
 /* 가게 메모: 12/9 공식 페이지·공고에서 확인한 사실만 */
 const MEMO={
@@ -1407,6 +1464,7 @@ const HFLAGL={
  bond_high:['본드가 1개월치를 넘을 수 있음','주 렌트 $900 이하라면 본드는 대부분 1개월치 렌트까지입니다. 루밍하우스는 고정 기간 28일 치, 그 외 14일 치까지.',CAV+'rent-bond-bills-and-condition-reports/bond/bond-amounts-and-paying-a-bond'],
  advance_high:['선불 렌트가 많음','주 단위로 낸다면 선불은 14일 치까지만 요구할 수 있습니다.',CAV+'rent-bond-bills-and-condition-reports/rent/rent-payments-and-rent-in-advance'],
  no_inspect:['보기 전 입금 요구 가능성','집을 직접 보거나 계약 내용을 받기 전에는 돈을 보내지 마세요. 정부 사기 신고 사이트(Scamwatch)도 볼 수 없는 집에는 돈을 내지 말라고 안내합니다.',SCAMW],
+ price_check:['금액 표기 확인 필요','주 $100 미만으로 계산돼요. 원문 금액 칸에 주·월 단위를 잘못 적었을 수 있으니 원문에서 금액을 꼭 확인하세요.',''],
  price_low:['시세보다 많이 쌈','시티에서 비슷한 거리의 같은 방(독방·마스터룸) 중간값의 55%보다 쌉니다. 단기·가족 집·금액 오기일 수도 있지만, 사기 매물은 흔히 시세보다 싸게 올라옵니다. 집을 직접 보기 전에는 돈을 보내지 마세요.',SCAMW]};
 const HTERM={bond:'본드',pay:'렌트 내는 주기',notice:'나갈 때 노티스',min:'최소 거주'},HTERM_S={bond:'본드',notice:'노티스',min:'최소'};
 const termsTxt=h=>{const t=h.terms||{};return['bond','notice','min'].filter(k=>t[k]).map(k=>`${HTERM_S[k]} ${esc(t[k])}`).join(' · ')};
@@ -1455,7 +1513,9 @@ const ageOf=x=>x.when?Math.max(0,Math.floor((Date.now()-x.when)/864e5)):null;
 /* first working holiday: experienced-only, professional and citizen/PR-only jobs are hidden by default (the toggle turns it off) */
 const OLD_D=30,STALE_D=21,isCity=x=>!!(x.ll&&x.ll[2]==='city'),isSenior=j=>j.cat==='pro'||j.tags.includes('senior')||j.tags.includes('visa')||/^(?:Mid-level Senior|Director|Executive)$/.test(j.level||'');
 const JT={part:['캐주얼','파트타임','임시'],full:['풀타임'],contract:['계약','인턴','임시']};
-const jobBase=j=>FJ.hid?isHid(j.id):!isHid(j.id)&&!(FJ.lvl&&isSenior(j))&&!(FJ.type&&!JT[FJ.type].includes(j.type))&&!(!FJ.old&&!saved[j.id]&&ageOf(j)>OLD_D);
+const melDay=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Australia/Melbourne'}).format(new Date());
+const ended=j=>{const u=j.until;if(!u||typeof u!=='string')return false;return /^\d{4}-\d{2}-\d{2}$/.test(u)?u<melDay():Date.parse(u)<Date.now()};
+const jobBase=j=>FJ.hid?isHid(j.id):!isHid(j.id)&&!(ended(j)&&!saved[j.id])&&!(FJ.lvl&&isSenior(j))&&!(FJ.type&&!JT[FJ.type].includes(j.type))&&!(!FJ.old&&!saved[j.id]&&ageOf(j)>OLD_D);
 const homeBase=h=>FH.hid?isHid(h.id):!isHid(h.id)&&!(!FH.old&&!saved[h.id]&&!h.cur&&ageOf(h)>OLD_D);
 const hAgo=h=>agoTxt(ageOf(h))+(h.cur?' 첫 확인':'');
 const agoTxt=n=>n==null?'':n===0?'오늘':n===1?'어제':n+'일 전';
@@ -1493,7 +1553,7 @@ let RMED={};const BANDN={a:'시티 5km 안',b:'시티 5~15km',c:'시티 15km 밖
 const bandOf=h=>{if(!h.ll||isCity(h))return'a';const d=hav(CITY,{lat:h.ll[0],lon:h.ll[1]});return d<5?'a':d<15?'b':'c'},rkey=h=>h.room+'|'+bandOf(h);
 function calcRoomMed(){const r={};for(const h of HOMES)if(h.pw>=80&&h.pw<=3000&&(h.room==='single'||h.room==='master'))(r[rkey(h)]=r[rkey(h)]||[]).push(h.pw);
   RMED={};for(const k in r)RMED[k]={m:median(r[k]),n:r[k].length};
-  for(const h of HOMES){h.flags=h.flags.filter(f=>f!=='price_low');const m=h.pw&&(h.room==='single'||h.room==='master')&&RMED[rkey(h)];if(m&&m.n>=10&&h.pw<m.m*.55)h.flags.push('price_low')}}
+  for(const h of HOMES){h.flags=h.flags.filter(f=>f!=='price_low'&&f!=='price_check');if(h.pw&&h.pw<100)h.flags.push('price_check');const m=h.pw&&(h.room==='single'||h.room==='master')&&RMED[rkey(h)];if(m&&m.n>=10&&h.pw<m.m*.55)h.flags.push('price_low')}}
 
 /* ---------- resume → profile ---------- */
 const SK={
@@ -2053,7 +2113,9 @@ const MAP=(()=>{
 const SHEET=(()=>{const v=$('#v-map'),panel=$('#panel'),grab=$('#grab');let state='half';
   const H=()=>v.getBoundingClientRect().height;
   // phones are the main device: half-open shows the first posts, full leaves only the map's category chips above the list
-  const sizes=()=>({peek:Math.min(196,H()*.36),half:Math.round(H()*.58),full:Math.round(H()-56)});
+  // folded: ends just under the summary buttons, so no line of text is cut in half above the tab bar
+  const peekH=()=>{const m=$('#sum'),b=m&&m.offsetHeight?m.offsetTop+m.offsetHeight+14:196;return Math.round(Math.max(150,Math.min(b,H()*.45)))};
+  const sizes=()=>({peek:peekH(),half:Math.round(H()*.58),full:Math.round(H()-56)});
   const h=()=>MOBILE()?sizes()[state]:0;
   function apply(){v.style.setProperty('--sheet',(MOBILE()?sizes()[state]:0)+'px');v.dataset.sheet=MOBILE()?state:''}
   let quiet=0;
@@ -2150,15 +2212,7 @@ const drop=$('#drop');['dragenter','dragover'].forEach(t=>drop.addEventListener(
 drop.addEventListener('drop',e=>takeFile(e.dataTransfer.files[0]));
 $('#pasteGo').onclick=()=>{const t=$('#paste').value.trim();if(!t){toast('내용을 붙여 넣어 주세요');return}applyAnalysis(t,'');$('#paste').value=''};
 /* ---------- guide ---------- */
-const WEEK1=[
-['tfn','TFN(세금 번호) 신청','일을 시작할 때 고용주에게 TFN 신고서를 내고 워홀 비자라고 알립니다.',ATO_WHM,'ATO'],
-['bank','은행 계좌 열기','급여와 렌트를 계좌로 주고받아 기록을 남깁니다.','',''],
-['phone','호주 휴대폰 번호 만들기','지원 문자와 면접 연락을 받을 번호.','',''],
-['resume','영문 이력서·지원 문구 준비','아래 문구를 고쳐 쓰고, 이력서를 올려 맞는 공고를 찾으세요.','#me','내 이력서'],
-['rsa','RSA 준비 (술을 다루는 일이라면)','처음 주류를 다룬 날부터 1개월 안에 이수. 타주 RSA는 리프레셔로 인정받을 수 있습니다.','https://www.vic.gov.au/rsa-training','vic.gov.au'],
-['super','슈퍼 계좌 정보 준비','고용주가 급여와 별도로 12%를 슈퍼로 냅니다. 계좌 정보를 고용주에게 줍니다.','https://www.ato.gov.au/individuals-and-families/super-for-individuals-and-families/super/growing-and-keeping-track-of-your-super/super-from-your-employer','ATO'],
-['rent','집 계약 전 규칙 읽기','본드 한도, RTBA 영수증, 컨디션 리포트.','#guide/rent','아래 규칙'],
-['track','지원 기록 시작','저장·진행 상태 버튼으로 어디에 지원했는지 남깁니다.','#me','진행 상황']];
+/* the first-week list moved to the 준비 checklist (61-prep.js), same CHECK keys */
 const HFIND={bond_high:'본드·디파짓 5주 이상, 2개월 이상, 또는 한 달 치 렌트를 넘는 금액',advance_high:'N주 선불 (3주 이상)',no_inspect:'인스펙션 불가·선입금·디파짓 먼저·사진만 보고 계약·해외에 있어 열쇠를 보낸다는 말',price_low:'시티에서 비슷한 거리(5km 안·5~15km·15km 밖)의 같은 방(독방·마스터룸) 중간값의 55%보다 싼 금액 (자동 계산)'};
 const CAVB='https://www.consumer.vic.gov.au/housing/renting/rent-bond-bills-and-condition-reports/bond/';
 /* housing steps: checked items go to CHECK like the first-week list (synced with sign-in). '!x' = an in-app action button */
@@ -2175,11 +2229,9 @@ const INSPECT=['방과 집을 직접(또는 영상 통화로) 봤다','렌트·�
 const ckList=L=>L.map(([k,t,d,u,l])=>`<li><label><input type="checkbox" data-ck="${k}" ${CHECK[k]?'checked':''}><span>${t}<small>${esc(d)}${u?(u.startsWith('!')?` <button type="button" class="linkbtn" data-go="${u.slice(1)}">${l}</button>`:` <a href="${u}"${u.startsWith('#')?'':' target="_blank" rel="noopener"'}>${l}</a>`):''}</small></span></label></li>`).join('');
 function renderGuide(){
   $('#flagRows').innerHTML=Object.values(FLAGL).map(([a,b,c,u])=>`<tr><td><span class="badge ${a==='트라이얼 있음'?'b':'w'}">${a}</span></td><td>${esc(b)}</td><td>${esc(c)}${u?` <a href="${u}" target="_blank" rel="noopener">근거</a>`:''}</td></tr>`).join('')+Object.entries(HFLAGL).map(([k,[a,c,u]])=>`<tr><td><span class="badge w">${a}</span></td><td>${HFIND[k]||''}</td><td>${esc(c)}${u?` <a href="${u}" target="_blank" rel="noopener">근거</a>`:''}</td></tr>`).join('');
-  $('#week1').innerHTML=WEEK1.map(([k,t,d,u,l])=>`<li><label><input type="checkbox" data-ck="${k}" ${CHECK[k]?'checked':''}><span>${t}<small>${esc(d)}${u?` <a href="${u}"${u.startsWith('#')?'':' target="_blank" rel="noopener"'}>${l}</a>`:''}</small></span></label></li>`).join('');
   $('#hsteps').innerHTML=ckList(HSTEPS);$('#inspList').innerHTML=INSPECT.map(t=>`<li>${esc(t)}</li>`).join('');rcalc();renderAreas();
   $('#tpls').innerHTML=Object.entries(TPL).map(([k,[t,d,body]])=>`<div class="tpl card"><h4>${t}</h4><p>${d}</p><pre>${esc(body)}</pre><button class="btn sm" type="button" data-tpl="${k}">복사</button></div>`).join('');
-  calc()}
-$('#week1').addEventListener('change',e=>{const k=e.target.dataset.ck;if(k){CHECK[k]=e.target.checked;LS.set('mwh.check',CHECK);LS.set('mwh.checkU',Date.now());onLocalChange()}});
+  calc();renderPrep()}
 $('#hsteps').addEventListener('change',e=>{const k=e.target.dataset.ck;if(k){CHECK[k]=e.target.checked;LS.set('mwh.check',CHECK);LS.set('mwh.checkU',Date.now());onLocalChange()}});
 /* from the guide to the housing map with a filter: short stays, one suburb, or a rent ceiling */
 function goHomes(o){Object.assign(FH,{short:!!o.short,area:o.area||null,areaN:o.areaN||'',max:o.max||FH.max,old:false,hid:false});SHOWN=60;location.hash='#homes';
@@ -2210,9 +2262,13 @@ function calc(){const r=+$('#cRate').value||0,cas=$('#cType').value==='casual',h
 ['cRate','cType','cHrs','cReg'].forEach(id=>$('#'+id).addEventListener('input',calc));
 
 /* ---------- sources ---------- */
+let QA=null,QA_ASKED=false;
+function qaCard(){if(!QA)return '';const w=(QA.warn||[]).reduce((a,r)=>a+r.count,0),bad=(QA.severe||[]).length;
+  return `<div class="card"><b>자동 데이터 점검 · 매일</b><span class="${bad?'bad':'ok'}">${bad?'문제 발견: 어제 자료 유지 중':'통과'}${w?` · 확인 필요 ${w}건`:''}</span><span>${melFmt(QA.checkedAt)} · 개인 연락처가 남았는지, 사진 주소, 중복, 위치, 마감일, 금액 등을 공개 전에 자동으로 확인합니다.${(QA.warn||[]).length?' 확인 필요: '+QA.warn.map(r=>esc(r.label)+' '+r.count+'건').join(', '):''}</span></div>`}
 function renderSources(){
+  if(!QA_ASKED){QA_ASKED=true;getJSON('data/qa.json').then(q=>{if(q&&q.checkedAt){QA=q;if(!$('#v-sources').hidden)renderSources()}})}
   const rows=[];for(const[kind,m]of[['공고',META.jobs],['매물',META.homes]]){if(!m||!m.sources)continue;for(const[k,s]of Object.entries(m.sources))rows.push(`<div class="card"><b>${esc(SRCN[k]||k)} · ${kind}</b><span class="${s.ok?'ok':s.off?'':'bad'}">${s.off?'꺼짐':s.paused?'수집 멈춤':s.ok?'정상':'실패 — 이전 데이터 유지'} · ${(s.count||0).toLocaleString()}건</span><span>${s.paused||s.off?esc(s.error||'')+(s.lastAt?` · 마지막 수집 ${melFmt(s.lastAt)}`:''):s.checkedAt?melFmt(s.checkedAt)+' 확인 (멜버른)':''}</span></div>`)}
-  $('#srcStat').innerHTML=rows.length?rows.join(''):`<div class="card"><b>자동 데이터 없음</b><span>${LOADED?'이 화면에서는 데이터 파일을 읽지 못해 12/9에 직접 확인한 공고만 보여줍니다.':'불러오는 중…'}</span></div>`;
+  $('#srcStat').innerHTML=rows.length?qaCard()+rows.join(''):`<div class="card"><b>자동 데이터 없음</b><span>${LOADED?'이 화면에서는 데이터 파일을 읽지 못해 12/9에 직접 확인한 공고만 보여줍니다.':'불러오는 중…'}</span></div>`;
   $('#noRows').innerHTML=NOCOLLECT.map(([a,b])=>`<tr><td><b>${esc(a)}</b></td><td>${esc(b)}</td></tr>`).join('');
   $('#boardList').innerHTML=BOARDG.map(([g,gd,xs])=>`<div class="bgrp"><h4>${esc(g)}<span>${esc(gd)}</span></h4><div class="boards">${xs.map(([u,n,d])=>`<a class="card" href="${u}" target="_blank" rel="noopener"><b>${esc(n)} ${I.ext}</b><span>${esc(d)}</span></a>`).join('')}</div></div>`).join('');
   $('#gTable').innerHTML=P.map(p=>`<tr><td><b>${esc(p.name)}</b></td><td>${esc(p.addr)}</td><td>${esc(p.tel||'—')}</td><td>${p.g?`${p.g[0]} (${p.g[1].toLocaleString('en-US')})`:'—'}</td><td>${esc(p.chk)}</td></tr>`).join('');
@@ -2250,16 +2306,17 @@ $('#roleCards').addEventListener('click',e=>{const o=e.target.closest('[data-ope
 
 /* ---------- router ---------- */
 function route(){let h=decodeURIComponent(location.hash.replace(/^#/,''))||MODE;
-  if(h==='map')h='jobs';else if(h.startsWith('map/'))h='jobs/p:'+h.slice(4);else if(h==='roles')h='me';else if(h==='rules')h='guide';
+  if(h==='map')h='jobs';else if(h.startsWith('map/'))h='jobs/p:'+h.slice(4);else if(h==='roles')h='me';else if(h==='rules')h='guide';else if(h==='guide/week1')h='prep';
   const i=h.indexOf('/'),v=i<0?h:h.slice(0,i),id=i<0?'':h.slice(i+1);
-  const view=['me','guide','sources'].includes(v)?v:'map';
+  const view=['me','guide','sources','prep'].includes(v)?v:'map';
   $$('main.view').forEach(m=>m.hidden=m.id!=='v-'+view);
   $$('[data-v]').forEach(a=>a.dataset.v===view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   if(view==='map'){const m=v==='homes'?'homes':'jobs';if(m!==MODE)setMode(m,!!id);
     requestAnimationFrame(()=>{MAP.draw();MAP.ensure();if(id){if(LOADED||id.startsWith('p:'))openItem(id);else PENDING=id}else if(DETAIL)closeDetail()})}
   else if(view==='me'){renderMe();if(id==='track')requestAnimationFrame(()=>$('#track').scrollIntoView({block:'start'}))}
   else if(view==='guide'){const el=id&&(id.startsWith('roles-')?$('#role-'+id.slice(6)):$('#g-'+id));if(el)requestAnimationFrame(()=>el.scrollIntoView({block:'start'}))}
-  else if(view==='sources')renderSources()}
+  else if(view==='sources')renderSources();
+  else if(view==='prep'){renderPrep();const el=id&&$('#pp-'+id);if(el){el.open=true;requestAnimationFrame(()=>el.scrollIntoView({block:'start'}))}}}
 addEventListener('hashchange',route);
 
 /* ---------- init ---------- */
@@ -2296,6 +2353,82 @@ addEventListener('pageshow',e=>{if(e.persisted)refreshData()});
 setInterval(()=>{if(document.visibilityState==='visible')refreshData()},5*60e3);
 setInterval(()=>{if(LOADED&&!$('#v-map').hidden&&!DETAIL&&!FJ.places){}else if(LOADED&&FJ.places&&!DETAIL&&!$('#v-map').hidden)renderList()},60000);
 const hint=$('#maphint');try{if(!localStorage.getItem('mwh.hint')){setTimeout(()=>hint.classList.add('show'),900);setTimeout(()=>hint.classList.remove('show'),4200);localStorage.setItem('mwh.hint','1')}}catch(e){}
+/* ---------- 준비 (WHV checklist, departure to going home) ----------
+   Rules and numbers checked on each agency's page on 2026-12-13; every official item links its source.
+   Items marked tip are practical advice, not rules. Ticks live in CHECK with the guide's lists (same keys for the
+   first-week and housing items), so they sync between devices after sign-in. The arrival date stays on this device. */
+const HA417='https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/work-holiday-417/first-working-holiday-417',
+  HA417B='https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/work-holiday-417/',
+  RHCA='https://www.servicesaustralia.gov.au/when-reciprocal-health-care-agreements-apply-and-you-visit-australia',
+  DAFF='https://www.agriculture.gov.au/biosecurity-trade/travelling/to-australia',
+  VICR='https://www.vicroads.vic.gov.au/licences/convert-your-licence/driving-with-your-overseas-licence',
+  TFNAPP='https://www.ato.gov.au/individuals-and-families/tax-file-number/apply-for-a-tfn/foreign-passport-holders-permanent-migrants-and-temporary-visitors-tfn-application',
+  TAPGO='https://transport.vic.gov.au/tickets-and-payments/contactless',
+  TZERO='https://www.infrastructure.gov.au/media-communications/phone/triple-zero',
+  MOFA='https://www.0404.go.kr/',
+  DASP='https://www.ato.gov.au/individuals-and-families/super-for-individuals-and-families/super/temporary-residents-and-superannuation/departing-australia-superannuation-payment-dasp',
+  SUPER_EMP='https://www.ato.gov.au/individuals-and-families/super-for-individuals-and-families/super/growing-and-keeping-track-of-your-super/super-from-your-employer';
+const hsRow=k=>{const r=HSTEPS.find(x=>x[0]===k);return [r[0],r[1],r[2].replace(/\s*\(실전 팁\)/,''),r[3]?[[r[3],r[4]]]:[],/실전 팁/.test(r[2])]};
+/* [key, title, text, [[link, label]...], tip] */
+const PREP=[
+ {id:'pre',t:'출국 전',w:'한국에서',items:[
+  ['pv_visa','비자 승인 메일 보관, 첫 입국 기한 확인','첫 워홀 비자는 승인일부터 12개월 안에 호주에 처음 들어가야 해요. 들어온 날부터 12개월 머물 수 있고, 그동안 나갔다 들어오는 건 자유예요. 해외에 있던 기간만큼 늘어나지는 않아요.',[[HA417,'Home Affairs']]],
+  ['pv_passport','여권을 새로 받으면 비자에 등록','비자는 여권에 연결돼 있어요. 승인 뒤 새 여권을 받으면 Home Affairs에 새 여권 정보를 알려야 하고, 안 하면 출국 공항에서 탑승이 막힐 수 있어요.',[[HA417,'Home Affairs']]],
+  ['pv_ins','건강보험 들기','Home Affairs는 건강보험 가입을 강력히 권고해요. 한국은 호주와 상호 의료 협정을 맺은 11개국에 없어서, 이 협정으로 메디케어(공공 의료) 혜택을 받을 수 없어요.',[[HA417,'Home Affairs'],[RHCA,'Services Australia · 협정 국가']]],
+  ['pv_money','첫 생활비 준비','처음 머무는 동안 쓸 돈으로 보통 약 A$5,000, 그리고 호주를 떠날 항공권 값(또는 항공권)이 있어야 해요.',[[HA417,'Home Affairs']]],
+  ['resume','영문 이력서·지원 문구 준비','이력서를 올리면 맞는 공고부터 보여 드려요.',[['#me','내 이력서'],['#guide/tpl','지원 문구']],1],
+  'hs1',
+  ['pv_drive','운전할 계획이면 면허 챙기기','유효한 해외 면허로는 빅토리아에 산 지 6개월이 안 됐을 때만 운전할 수 있어요. 면허가 영어가 아니면 영어 번역본이나 영문 국제운전면허증도 같이 가지고 다녀야 해요. 6개월 넘게 운전하려면 빅토리아 면허로 바꿔야 해요.',[[VICR,'VicRoads']]],
+  ['pv_food','짐 쌀 때: 음식은 신고 대상','음식·동물성 제품·식물(나무 제품 포함)은 도착할 때 신고서에 적어 신고하거나 공항 폐기함에 버려야 해요. 거짓으로 신고하면 최대 $7,280 벌금을 받을 수 있고 비자가 취소될 수도 있어요.',[[DAFF,'농림부 검역 안내']]]]},
+ {id:'arrive',t:'도착 첫 주',w:'도착 1~7일',items:[
+  ['phone','호주 휴대폰 번호 만들기','지원 문자와 면접 연락을 받을 번호예요.',[],1],
+  ['pa_sos','긴급 번호 저장','응급 상황은 000 (휴대폰에서는 112도 같은 곳으로 연결돼요). 여권 분실 같은 일은 외교부 영사콜센터 +82-2-3210-0404 (24시간, 유료 전화).',[[TZERO,'Triple Zero'],[MOFA,'영사콜센터']]],
+  ['pa_transit','교통: 카드나 휴대폰을 찍고 타기','기차·트램·버스에서 Mastercard·Visa 카드, 휴대폰, 스마트워치를 찍어 탈 수 있고, 내릴 때도 같은 것으로 찍어요. myki 카드도 쓸 수 있어요. 외국 카드가 되는지는 공식 안내에 나와 있지 않아요.',[[TAPGO,'Transport Victoria']]],
+  ['bank','은행 계좌 열기','급여와 렌트를 계좌로 주고받아 기록을 남기세요.',[],1],
+  ['tfn','TFN(세금 번호) 신청','호주에 도착한 뒤 온라인으로 무료로 신청하고, 보통 28일 안에 받아요. 일을 시작할 때 고용주에게 TFN 신고서를 내고 워홀 비자라고 알리세요.',[[TFNAPP,'ATO · TFN 신청'],[ATO_WHM,'ATO · 워홀']]]]},
+ {id:'work',t:'일 구하기·일 시작',w:'첫 달',items:[
+  ['track','지원 기록 시작','저장·진행 상태 버튼으로 어디에 지원했는지 남겨요.',[['#me/track','진행 상황']],1],
+  ['pw_pay','첫 시프트 전에 시급·트라이얼 확인','국가 최저시급은 $26.44, 캐주얼은 $33.05예요 (2026.7.1부터). 기술을 보여주는 짧은 트라이얼만 무급이고, 그보다 길거나 실제 일을 하면 시급을 받아야 해요.',[['#guide/rules','일할 때 규칙']]],
+  ['rsa','RSA (술을 다루는 일이라면)','처음 주류를 다룬 날부터 1개월 안에 이수해야 해요.',[['https://www.vic.gov.au/rsa-training','vic.gov.au']]],
+  ['super','슈퍼 계좌 정보 주기','고용주가 급여와 별도로 12%를 슈퍼(퇴직연금)로 내요. 계좌 정보를 고용주에게 알려 주세요.',[[SUPER_EMP,'ATO']]],
+  ['pw_slip','급여명세서 받고 모아 두기','현금으로 받더라도 고용주는 급여일 후 1영업일 안에 급여명세서를 줘야 해요. 세금과 슈퍼가 맞게 들어갔는지 확인하세요.',[[FW_SLIP,'Fair Work']]],
+  ['pw_8547','한 고용주 최대 6개월','같은 고용주 밑에서는 6개월까지 일할 수 있어요 (조건 8547). 더 일하자는 제안을 받으면 예외와 허가 신청을 확인하세요.',[[HA417B+'6-month-work-limitation','Home Affairs']]],
+  ['pw_2nd','세컨 비자를 원하면 지정 근무 확인','지정 근무 3개월이 필요해요. 멜버른 시내 카페·식당 일은 해당하지 않으니 업종과 우편번호를 먼저 확인하세요.',[[HA417B+'specified-work','Home Affairs']]]]},
+ {id:'home',t:'집 구하기',w:'도착 후 1~3주',items:['hs2','hs3','hs4','hs5','hs6','hs7']},
+ {id:'leave',t:'떠나기 전',w:'귀국 1~2개월 전',items:[
+  'hs8',
+  ['pl_tax','세금 신고가 필요한지 확인','호주 회계연도는 7월 1일부터 다음 해 6월 30일까지예요. 워홀로 받은 급여만 있고 그해 과세 소득이 $45,001 미만이면 신고하지 않아도 돼요. 공제를 받으려면 신고해야 해요.',[[ATO_WHM,'ATO · 워홀']]],
+  ['pl_dasp','슈퍼 돌려받기 (DASP) 준비','신청서 제출은 호주를 떠나고 비자가 끝난 뒤에만 되지만, 온라인 신청서는 떠나기 전에 시작해 저장해 둘 수 있어요. 워홀러 세율은 65%예요.',[[DASP,'ATO · DASP']]],
+  ['pl_close','휴대폰·인터넷·공과금 해지','마지막 요금과 위약금이 있는지 미리 확인하세요.',[],1]]}];
+const prepItems=p=>p.items.map(x=>typeof x==='string'?hsRow(x):x);
+const DAY=864e5;
+function prepWhen(){const a=LS.get('mwh.arrive','');if(!/^\d{4}-\d{2}-\d{2}$/.test(a))return null;
+  const d=Math.round((Date.parse(a+'T00:00:00Z')-Date.parse(melDay()+'T00:00:00Z'))/DAY);return {a,d}}
+/* the stage to look at now: by the arrival date when there is one, else the first stage with something left */
+function prepNow(){const w=prepWhen(),open=PREP.filter(p=>prepItems(p).some(r=>!CHECK[r[0]]));
+  if(w){if(w.d>0)return 'pre';const n=-w.d;if(n<7)return 'arrive';if(n>=300)return 'leave';
+    const o=open.find(p=>p.id==='work'||p.id==='home');return o?o.id:'leave'}
+  return (open[0]||PREP[PREP.length-1]).id}
+function prepLine(){const w=prepWhen();if(!w)return '호주 도착일을 넣으면 지금 할 단계를 골라 드려요.';
+  if(w.d>0)return `출국 준비 중 · 도착까지 D-${w.d}`;
+  const n=-w.d,left=Math.round((Date.parse(w.a+'T00:00:00Z')+365*DAY-Date.parse(melDay()+'T00:00:00Z'))/DAY);
+  return `도착 ${n+1}일째 · 입국 후 12개월까지 약 ${Math.max(0,left)}일 (정확한 날짜는 VEVO에서 확인)`}
+function prepItemHTML([k,t,d,L,tip]){
+  return `<li><label><input type="checkbox" data-ck="${k}" ${CHECK[k]?'checked':''}><span>${esc(t)}${tip?'<span class="pill">실전 팁</span>':''}<small>${esc(d)}${(L||[]).map(([u,l])=>u.startsWith('!')?` <button type="button" class="linkbtn" data-go="${u.slice(1)}">${esc(l)}</button>`:` <a href="${u}"${u.startsWith('#')?'':' target="_blank" rel="noopener"'}>${esc(l)}</a>`).join(' ·')}</small></span></label></li>`}
+function prepCount(){let all=0,done=0;for(const p of PREP)for(const r of prepItems(p)){all++;if(CHECK[r[0]])done++}return {all,done}}
+function prepHead(){const {all,done}=prepCount();
+  $('#prepNum').textContent=`${done} / ${all}`;$('#prepBar').style.width=(all?done/all*100:0)+'%';$('#prepNow').textContent=prepLine();
+  const now=prepNow();for(const p of PREP){const its=prepItems(p),n=its.filter(r=>CHECK[r[0]]).length,el=$('#pp-'+p.id);if(!el)continue;
+    el.querySelector('.pp-n').textContent=`${n}/${its.length}`;el.classList.toggle('done',n===its.length);el.classList.toggle('now',p.id===now)}}
+let PREP_DRAWN=false;
+function renderPrep(){if(!$('#prepList'))return;
+  $('#prepDate').value=LS.get('mwh.arrive','');const now=prepNow();
+  $('#prepList').innerHTML=PREP.map(p=>{const its=prepItems(p);
+    return `<details class="pph card" id="pp-${p.id}"${p.id===now?' open':''}><summary><span class="pp-t">${esc(p.t)}<span class="pp-now">지금</span></span><span class="pp-w">${esc(p.w)}</span><span class="pp-n"></span></summary><ul class="ck">${its.map(prepItemHTML).join('')}</ul></details>`}).join('');
+  PREP_DRAWN=true;prepHead()}
+$('#prepList').addEventListener('change',e=>{const k=e.target.dataset.ck;if(!k)return;CHECK[k]=e.target.checked;LS.set('mwh.check',CHECK);LS.set('mwh.checkU',Date.now());onLocalChange();prepHead()});
+$('#prepList').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){e.preventDefault();goHomes({short:g.dataset.go==='short'})}});
+$('#prepDate').addEventListener('change',e=>{const v=e.target.value;LS.set('mwh.arrive',/^\d{4}-\d{2}-\d{2}$/.test(v)?v:'');renderPrep()});
 /* ---------- install as an app (PWA): GitHub Pages only, not inside the Claude artifact ----------
    One sheet with the steps for each kind of device, opened from the header button, the bottom banner, the guide card,
    or a link ending in ?install=1 (the QR code and the "open in browser" hand-off use it).

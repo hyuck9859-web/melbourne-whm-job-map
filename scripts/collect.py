@@ -699,7 +699,8 @@ FF_SKIP = re.compile(r'^(?::|Disabled bedroom \(hidden\)|Enable This Bedroom|(?:
 # this drops some harmless sentences too ("straight to the city"), which is the safe side
 FF_PERSONAL = re.compile(r'(?i)\b(?:gay|lesbian|queer|lgbt\w*|lgbtiq\w*|bi|bisexual|straight|trans|transgender|non[- ]?binary|'
                          r'pan(?:sexual)?|asexual|sexuality|orientation|pronouns?|she/her|he/him|they/them|'
-                         r'\d{2}\s*(?:yo|y/o|years?[\s-]old|yrs?)|(?:early|mid|late)[\s-]?\d0s|in (?:my|our|their) \d0s|aged?\s*\d{2})\b')
+                         r'\d{2}\s*(?:yo|y/o|years?[\s-]old|yrs?)|(?:early|mid|late)[\s-]?\d0s|in (?:my|our|their) \d0s|aged?\s*\d{2}|'
+                         r'age\s*(?:groups?|ranges?|limits?|between|preferences?)|any\s+age)\b')
 
 
 def ff_clean(text):

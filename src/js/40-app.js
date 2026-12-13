@@ -21,6 +21,7 @@ const HFLAGL={
  bond_high:['본드가 1개월치를 넘을 수 있음','주 렌트 $900 이하라면 본드는 대부분 1개월치 렌트까지입니다. 루밍하우스는 고정 기간 28일 치, 그 외 14일 치까지.',CAV+'rent-bond-bills-and-condition-reports/bond/bond-amounts-and-paying-a-bond'],
  advance_high:['선불 렌트가 많음','주 단위로 낸다면 선불은 14일 치까지만 요구할 수 있습니다.',CAV+'rent-bond-bills-and-condition-reports/rent/rent-payments-and-rent-in-advance'],
  no_inspect:['보기 전 입금 요구 가능성','집을 직접 보거나 계약 내용을 받기 전에는 돈을 보내지 마세요. 정부 사기 신고 사이트(Scamwatch)도 볼 수 없는 집에는 돈을 내지 말라고 안내합니다.',SCAMW],
+ price_check:['금액 표기 확인 필요','주 $100 미만으로 계산돼요. 원문 금액 칸에 주·월 단위를 잘못 적었을 수 있으니 원문에서 금액을 꼭 확인하세요.',''],
  price_low:['시세보다 많이 쌈','시티에서 비슷한 거리의 같은 방(독방·마스터룸) 중간값의 55%보다 쌉니다. 단기·가족 집·금액 오기일 수도 있지만, 사기 매물은 흔히 시세보다 싸게 올라옵니다. 집을 직접 보기 전에는 돈을 보내지 마세요.',SCAMW]};
 const HTERM={bond:'본드',pay:'렌트 내는 주기',notice:'나갈 때 노티스',min:'최소 거주'},HTERM_S={bond:'본드',notice:'노티스',min:'최소'};
 const termsTxt=h=>{const t=h.terms||{};return['bond','notice','min'].filter(k=>t[k]).map(k=>`${HTERM_S[k]} ${esc(t[k])}`).join(' · ')};
@@ -69,7 +70,9 @@ const ageOf=x=>x.when?Math.max(0,Math.floor((Date.now()-x.when)/864e5)):null;
 /* first working holiday: experienced-only, professional and citizen/PR-only jobs are hidden by default (the toggle turns it off) */
 const OLD_D=30,STALE_D=21,isCity=x=>!!(x.ll&&x.ll[2]==='city'),isSenior=j=>j.cat==='pro'||j.tags.includes('senior')||j.tags.includes('visa')||/^(?:Mid-level Senior|Director|Executive)$/.test(j.level||'');
 const JT={part:['캐주얼','파트타임','임시'],full:['풀타임'],contract:['계약','인턴','임시']};
-const jobBase=j=>FJ.hid?isHid(j.id):!isHid(j.id)&&!(FJ.lvl&&isSenior(j))&&!(FJ.type&&!JT[FJ.type].includes(j.type))&&!(!FJ.old&&!saved[j.id]&&ageOf(j)>OLD_D);
+const melDay=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Australia/Melbourne'}).format(new Date());
+const ended=j=>{const u=j.until;if(!u||typeof u!=='string')return false;return /^\d{4}-\d{2}-\d{2}$/.test(u)?u<melDay():Date.parse(u)<Date.now()};
+const jobBase=j=>FJ.hid?isHid(j.id):!isHid(j.id)&&!(ended(j)&&!saved[j.id])&&!(FJ.lvl&&isSenior(j))&&!(FJ.type&&!JT[FJ.type].includes(j.type))&&!(!FJ.old&&!saved[j.id]&&ageOf(j)>OLD_D);
 const homeBase=h=>FH.hid?isHid(h.id):!isHid(h.id)&&!(!FH.old&&!saved[h.id]&&!h.cur&&ageOf(h)>OLD_D);
 const hAgo=h=>agoTxt(ageOf(h))+(h.cur?' 첫 확인':'');
 const agoTxt=n=>n==null?'':n===0?'오늘':n===1?'어제':n+'일 전';
@@ -107,7 +110,7 @@ let RMED={};const BANDN={a:'시티 5km 안',b:'시티 5~15km',c:'시티 15km 밖
 const bandOf=h=>{if(!h.ll||isCity(h))return'a';const d=hav(CITY,{lat:h.ll[0],lon:h.ll[1]});return d<5?'a':d<15?'b':'c'},rkey=h=>h.room+'|'+bandOf(h);
 function calcRoomMed(){const r={};for(const h of HOMES)if(h.pw>=80&&h.pw<=3000&&(h.room==='single'||h.room==='master'))(r[rkey(h)]=r[rkey(h)]||[]).push(h.pw);
   RMED={};for(const k in r)RMED[k]={m:median(r[k]),n:r[k].length};
-  for(const h of HOMES){h.flags=h.flags.filter(f=>f!=='price_low');const m=h.pw&&(h.room==='single'||h.room==='master')&&RMED[rkey(h)];if(m&&m.n>=10&&h.pw<m.m*.55)h.flags.push('price_low')}}
+  for(const h of HOMES){h.flags=h.flags.filter(f=>f!=='price_low'&&f!=='price_check');if(h.pw&&h.pw<100)h.flags.push('price_check');const m=h.pw&&(h.room==='single'||h.room==='master')&&RMED[rkey(h)];if(m&&m.n>=10&&h.pw<m.m*.55)h.flags.push('price_low')}}
 
 /* ---------- resume → profile ---------- */
 const SK={
