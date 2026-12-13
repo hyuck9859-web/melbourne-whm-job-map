@@ -93,17 +93,22 @@ const MAP=(()=>{
 })();
 
 /* ---------- mobile bottom sheet ---------- */
-const SHEET=(()=>{const v=$('#v-map'),panel=$('#panel'),grab=$('#grab');let state='peek';
+const SHEET=(()=>{const v=$('#v-map'),panel=$('#panel'),grab=$('#grab');let state='half';
   const H=()=>v.getBoundingClientRect().height;
-  const sizes=()=>({peek:Math.min(212,H()*.42),half:Math.round(H()*.52),full:Math.round(H()-56)});
+  // phones are the main device: half-open shows the first posts, full leaves only the map's category chips above the list
+  const sizes=()=>({peek:Math.min(196,H()*.36),half:Math.round(H()*.58),full:Math.round(H()-56)});
   const h=()=>MOBILE()?sizes()[state]:0;
-  function apply(){v.style.setProperty('--sheet',(MOBILE()?sizes()[state]:0)+'px')}
-  function set(s){state=s;apply()}
+  function apply(){v.style.setProperty('--sheet',(MOBILE()?sizes()[state]:0)+'px');v.dataset.sheet=MOBILE()?state:''}
+  let quiet=0;
+  function set(s){state=s;quiet=performance.now()+450;apply()}
   let y0=0,h0=0,drag=false;
   grab.addEventListener('pointerdown',e=>{drag=true;y0=e.clientY;h0=sizes()[state];grab.setPointerCapture(e.pointerId);panel.classList.add('dragging')});
   grab.addEventListener('pointermove',e=>{if(!drag)return;const nh=Math.max(120,Math.min(H()-40,h0+(y0-e.clientY)));v.style.setProperty('--sheet',nh+'px')});
   grab.addEventListener('pointerup',e=>{if(!drag)return;drag=false;panel.classList.remove('dragging');const nh=h0+(y0-e.clientY),s=sizes();
     if(Math.abs(y0-e.clientY)<6){set(state==='peek'?'half':state==='half'?'full':'peek');return}
     const best=Object.entries(s).sort((a,b)=>Math.abs(a[1]-nh)-Math.abs(b[1]-nh))[0][0];set(best)});
+  // scrolling the list in a half-open sheet opens it to full height, so the posts get the whole screen
+  panel.addEventListener('scroll',()=>{if(MOBILE()&&state!=='full'&&!drag&&panel.scrollTop>12&&performance.now()>quiet)set('full')},{passive:true});
+  $('#toMap').addEventListener('click',()=>set(DETAIL?'half':'peek'));
   addEventListener('resize',apply);apply();
   return{set,h,peekIfHalf(){if(state==='full')set('half')},state:()=>state}})();

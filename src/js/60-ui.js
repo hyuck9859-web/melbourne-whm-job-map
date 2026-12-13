@@ -2,12 +2,12 @@
 /* ---------- actions ---------- */
 const ACT={pick(id){
   if(id.startsWith('m:')){const c=CL[id];if(!c)return;MAP.fit(c.parts.map(p=>({lat:p.lat,lon:p.lon})));return}
-  if(id.startsWith('c:')){const c=CL[id];if(!c)return;if(c.items.length===1){openItem(c.items[0].id);return}
+  if(id.startsWith('c:')){const c=CL[id];if(!c)return;if(c.items.length===1){openItem(c.items[0].id,{map:1});return}
     const F_=MODE==='jobs'?FJ:FH;F_.area=c.k;F_.areaN=c.name;SHOWN=60;if(DETAIL)closeDetail(true);renderList();MAP.select(id);
-    MAP.flyTo(c.lat,c.lon,Math.max(MAP.z(),14));if(MOBILE())SHEET.set('half');$('#list').scrollTop=0;return}
-  openItem(id)}};
+    MAP.flyTo(c.lat,c.lon,Math.max(MAP.z(),14));if(MOBILE())SHEET.set('half');LSC().scrollTop=0;return}
+  openItem(id,{map:1})}};
 $('#list').addEventListener('click',e=>{const b=e.target.closest('.item');if(b){openItem(b.dataset.id);return}
-  if(e.target.id==='moreBtn'){SHOWN+=100;const st=$('#list').scrollTop;renderList();$('#list').scrollTop=st;return}
+  if(e.target.id==='moreBtn'){SHOWN+=100;const st=LSC().scrollTop;renderList();LSC().scrollTop=st;return}
   if(e.target.id==='resetF'){Object.assign(MODE==='jobs'?FJ:FH,MODE==='jobs'?{cat:null,src:'all',area:null,q:'',new:false,fit:false,saved:false,places:false,role:null}:{src:'all',room:null,area:null,q:'',max:0,gender:'all',recent:false,bills:false,saved:false,short:false});$('#q').value='';$('#qx').hidden=true;renderChips();renderList();MAP.fit(corePts())}});
 $('#list').addEventListener('pointerover',e=>{const b=e.target.closest('.item');if(b){const m=markerOf(b.dataset.id);m&&MAP.hl(m,true)}});
 $('#list').addEventListener('pointerout',e=>{const b=e.target.closest('.item');if(b){const m=markerOf(b.dataset.id);m&&MAP.hl(m,false)}});
@@ -19,9 +19,9 @@ $('#sum').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 $('#fsel').addEventListener('change',e=>{const t=e.target;
   if(t.id==='fMax')FH.max=+t.value;else if(t.id==='fGen')FH.gender=t.value;else if(t.id==='fType'){FJ.type=t.value;renderChips()}
   else if(t.id==='fSort'){if(MODE==='jobs')SORTJ=t.value;else{const[a,b]=t.value.split(/:(.*)/);SORTH=a;if(a==='dist')HORIGIN=b||'home'}}
-  SHOWN=60;renderList();$('#list').scrollTop=0;if(t.id!=='fSort')MAP.fit(corePts())});
+  SHOWN=60;renderList();LSC().scrollTop=0;if(t.id!=='fSort')MAP.fit(corePts())});
 $('#fsel').addEventListener('click',e=>{const b=e.target.closest('.ftog');if(!b)return;const F_=MODE==='jobs'?FJ:FH,k=b.dataset.t;F_[k]=!F_[k];if(k==='lvl')LS.set('mwh.whv',FJ.lvl);
-  SHOWN=60;if(MODE==='jobs')renderChips();renderList();$('#list').scrollTop=0;if(!F_.noloc)MAP.fit(corePts())});
+  SHOWN=60;if(MODE==='jobs')renderChips();renderList();LSC().scrollTop=0;if(!F_.noloc)MAP.fit(corePts())});
 $('#activef').addEventListener('click',e=>{const b=e.target.closest('.tag');if(!b)return;const F_=MODE==='jobs'?FJ:FH;
   if(b.dataset.x==='area'){F_.area=null;F_.areaN='';MAP.select(null)}else if(b.dataset.x==='role'){FJ.role=null}else{F_.q='';$('#q').value='';$('#qx').hidden=true}
   SHOWN=60;renderList();MAP.fit(corePts())});
@@ -150,7 +150,7 @@ function renderSources(){
   $$('table.stack').forEach(t=>{const hs=[...t.tHead.rows[0].cells].map(c=>c.textContent);t.querySelectorAll('tbody tr').forEach(r=>[...r.cells].forEach((c,i)=>c.dataset.l=hs[i]||''))})}
 
 /* ---------- 한인/현지 toggle, chip bar ---------- */
-$('#kseg').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;if(MODE==='homes'){FH.src=b.dataset.s;LS.set('mwh.hsrc',FH.src)}else{FJ.src=b.dataset.s;LS.set('mwh.src',FJ.src)}SHOWN=60;if(DETAIL)closeDetail(true);renderList();$('#list').scrollTop=0;MAP.fit(corePts())});
+$('#kseg').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;if(MODE==='homes'){FH.src=b.dataset.s;LS.set('mwh.hsrc',FH.src)}else{FJ.src=b.dataset.s;LS.set('mwh.src',FJ.src)}SHOWN=60;if(DETAIL)closeDetail(true);renderList();LSC().scrollTop=0;MAP.fit(corePts())});
 {const c=$('#chips');c.addEventListener('scroll',()=>chipEdges(),{passive:true});new ResizeObserver(()=>chipEdges()).observe(c);
   $('#cPrev').onclick=()=>c.scrollBy({left:-c.clientWidth*.7,behavior:'smooth'});$('#cNext').onclick=()=>c.scrollBy({left:c.clientWidth*.7,behavior:'smooth'});
   c.addEventListener('wheel',e=>{if(c.scrollWidth<=c.clientWidth)return;const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;c.scrollLeft+=d*(e.deltaMode===1?33:1);e.preventDefault();e.stopPropagation()},{passive:false})}

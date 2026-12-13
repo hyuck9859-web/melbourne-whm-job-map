@@ -57,6 +57,8 @@ const FH={src:LS.get('mwh.hsrc','all'),room:null,area:null,areaN:'',q:'',max:0,g
 let SORTJ='rec',SORTH='new',HORIGIN='home',SEL=null,DETAIL=false,SHOWN=60,PENDING=null;
 let JOBS=[],HOMES=[],GEO={},META={},LOADED=false,IDX=new Map(),MED={},CL={};
 const MOBILE=()=>matchMedia('(max-width:820px)').matches;
+/* on phones the whole sheet scrolls (header, then posts); on wider screens only the list does */
+const LSC=()=>MOBILE()?$('#panel'):$('#list');let LIST_Y=0;
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),2600)}
 const expired=j=>Date.now()>MEL(j.until+'T23:59:59+11:00');
 const jobsAt=id=>JOBS.filter(j=>j.place===id);
@@ -338,7 +340,7 @@ function picks(){const now=Date.now(),sc=j=>(j._s||j._d)?.score??0;
   const fresh=JOBS.filter(j=>jobBase(j)&&!isHid(j.id)&&!(j.dates&&j.dates.close)&&ageOf(j)<=2&&sc(j)>=75).sort((a,b)=>sc(b)-sc(a));
   return[...dl,...fresh].slice(0,2)}
 function picksHTML(){const ps=picks();if(!ps.length)return '';
-  return `<section class="picks" aria-label="볼 만한 공고"><div class="pk-h"><b>볼 만한 공고</b><span>${PROF?'내 조건':'워홀 기본 조건'}과 공고 날짜로 골랐어요</span></div>${ps.map(j=>`<button type="button" class="item pick" data-id="${esc(j.id)}"><div class="ttl"><b>${esc(j.title)}</b> · ${esc(j.org||SRCN[j.src]||'')}</div>${briefHTML(j,true)}<span class="pk-more">자세히 보기 ›</span></button>`).join('')}</section>`}
+  return `<section class="picks" aria-label="볼 만한 공고"><div class="pk-h"><b>볼 만한 공고</b><span>${PROF?'내 조건':'워홀 기본 조건'}과 공고 날짜로 골랐어요</span></div><div class="pk-row">${ps.map(j=>`<button type="button" class="item pick" data-id="${esc(j.id)}"><div class="ttl"><b>${esc(j.title)}</b> · ${esc(j.org||SRCN[j.src]||'')}</div>${briefHTML(j,true)}<span class="pk-more">자세히 보기 ›</span></button>`).join('')}</div></section>`}
 
 /* ---------- detail ---------- */
 const evq=(lab,q)=>q?`<q>${lab}: ${esc(q)}</q>`:'';
@@ -427,12 +429,13 @@ function openItem(id,opt={}){const f=findItem(id);if(!f){if(LOADED)toast('이 �
   if(MODE!==want)setMode(want,true);
   if(f.kind==='place'&&!FJ.places){FJ.places=true;FJ.cat=null;renderChips();renderList()}
   else if(f.kind==='job'&&FJ.places){FJ.places=false;renderChips();renderList()}
+  if(!DETAIL)LIST_Y=LSC().scrollTop;
   closeLB();SEL=id;DETAIL=true;const x=f.x,d=$('#detail');
-  d.innerHTML=f.kind==='place'?placeDetail(x):f.kind==='home'?homeDetail(x):jobDetail(x);d.hidden=false;$('#list').hidden=true;$('.phead').hidden=true;if(!opt.keep)d.scrollTop=0;
+  d.innerHTML=f.kind==='place'?placeDetail(x):f.kind==='home'?homeDetail(x):jobDetail(x);d.hidden=false;$('#list').hidden=true;$('.phead').hidden=true;if(!opt.keep){d.scrollTop=0;if(MOBILE())$('#panel').scrollTop=0}
   bindDetail(id,f);
   MAP.select(markerOf(id));
   const ll=f.kind==='place'?[x.lat,x.lon]:x.ll;
-  if(!opt.keep){if(MOBILE())SHEET.set('half');if(ll&&!opt.nofly)MAP.flyTo(ll[0],ll[1],Math.max(MAP.z(),f.kind==='place'?16:14))}
+  if(!opt.keep){if(MOBILE())SHEET.set(opt.map?'half':'full');if(ll&&!opt.nofly)MAP.flyTo(ll[0],ll[1],Math.max(MAP.z(),f.kind==='place'?16:14))}
   const h='#'+MODE+'/'+id;if(location.hash!==h)history.replaceState(null,'',h);
   $$('.item').forEach(e=>e.classList.toggle('on',e.dataset.id===id))}
 function bindDetail(id,f){const x=f.x,kind=f.kind;
@@ -450,10 +453,10 @@ function bindDetail(id,f){const x=f.x,kind=f.kind;
 function closeDetail(clearSel){closeLB();DETAIL=false;$('#detail').hidden=true;$('#list').hidden=false;$('.phead').hidden=false;
   if(clearSel){SEL=null;MAP.select(null)}
   const h='#'+MODE;if(location.hash!==h&&/^#(jobs|homes)/.test(location.hash))history.replaceState(null,'',h);
-  renderList();if(SEL){const e=[...$$('.item')].find(e=>e.dataset.id===SEL);e&&e.scrollIntoView({block:'nearest'})}}
+  renderList();LSC().scrollTop=LIST_Y;if(SEL){const e=[...$$('.item')].find(e=>e.dataset.id===SEL);e&&e.scrollIntoView({block:'nearest'})}}
 function setMode(m,quiet){MODE=m;LS.set('mwh.mode',m);SHOWN=60;
   if(DETAIL&&!quiet){DETAIL=false;SEL=null;$('#detail').hidden=true;$('#list').hidden=false;$('.phead').hidden=false;MAP.select(null)}
-  applyMode();renderChips();renderList();if(!quiet&&LOADED)MAP.fit(corePts())}
+  applyMode();renderChips();renderList();if(!quiet)LSC().scrollTop=0;if(!quiet&&LOADED)MAP.fit(corePts())}
 function applyMode(){const F_=MODE==='jobs'?FJ:FH;$('#q').value=F_.q;$('#qx').hidden=!F_.q;
   $('#q').placeholder=MODE==='jobs'?'직무·업체·동네 검색 (예: 카페, 바리스타)':'동네·조건 검색 (예: 시티, 마스터룸)';
   $$('.mode a').forEach(a=>a.setAttribute('aria-selected',String(a.dataset.m===MODE)));
