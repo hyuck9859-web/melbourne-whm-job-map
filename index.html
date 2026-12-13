@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-km1qe/ZTlkfxAIrlJ6OqjzKQ7SbgYg9jwMLSLUDvhdI=' https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/; worker-src 'self' blob: https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; frame-src https://www.google.com https://maps.google.com; connect-src 'self' https://hyuck9859-web.github.io https://cdn.jsdelivr.net https://*.supabase.co; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-3RaJ6yfXNflUdPwI++kXu4XwEKAY1fuUZj8SYrVjxL8=' https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/; worker-src 'self' blob: https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; frame-src https://www.google.com https://maps.google.com; connect-src 'self' https://hyuck9859-web.github.io https://cdn.jsdelivr.net https://*.supabase.co; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>멜버른 워홀 잡·집 지도</title>
@@ -863,8 +863,8 @@ a.ja-title:hover{text-decoration:underline}
 @media (min-width:821px) and (max-width:1080px){.top .tabs .lg{display:none}.brand>div{display:none}.brand .ihbtn{padding:0 9px}.brand .ihbtn>span{display:none}}
 
 /* 같이 관리 · 변경 기록 */
-.acct .gbtn{display:inline-flex;align-items:center;gap:10px;height:42px;padding:0 16px;border:1px solid var(--border-2);border-radius:var(--r-full);background:var(--surface);color:var(--text);font:600 14px/1 var(--font);cursor:pointer}
-.acct .gbtn:hover{background:var(--hover)}
+.gbtn{display:inline-flex;align-items:center;gap:10px;height:42px;padding:0 16px;border:1px solid var(--border-2);border-radius:var(--r-full);background:var(--surface);color:var(--text);font:600 14px/1 var(--font);cursor:pointer}
+.gbtn:hover{background:var(--hover)}
 .acct .amail summary{font-size:13px;color:var(--text-2);cursor:pointer;padding:6px 0}
 .acct .amail .aform{margin-top:6px}
 .acct .space{display:flex;flex-direction:column;gap:8px;border:1px solid var(--border);border-radius:var(--r-el);padding:12px;background:var(--muted)}
@@ -884,6 +884,25 @@ a.ja-title:hover{text-decoration:underline}
 .note .nlog>b{font-size:13px}
 .tlast{margin:3px 0 0;font-size:12px;color:var(--text-3)}
 .ckby{display:block;font-style:normal;font-size:12px;color:var(--ok);margin-top:2px}
+
+/* account button in the header and its menu */
+.acct-btn{position:relative;min-width:36px;justify-content:center;margin-left:0;padding:0 7px}
+.acct-btn svg{display:block}
+.acct-av{width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font:700 11.5px/1 var(--font)}
+.acct-dot{position:absolute;right:2px;bottom:2px;width:9px;height:9px;border-radius:50%;background:var(--ok);border:2px solid var(--surface)}
+.acct-dot.err{background:var(--t-yellow)}
+.acct-pop{position:absolute;top:calc(100% + 6px);right:10px;width:min(300px,calc(100vw - 20px));background:var(--surface);color:var(--text);border:1px solid var(--border-2);border-radius:14px;box-shadow:var(--sh-high);padding:14px;display:flex;flex-direction:column;gap:10px;z-index:30}
+.acct-pop[hidden]{display:none}
+.acct-pop .am-who{display:flex;flex-direction:column;gap:3px;padding:0 2px}
+.acct-pop .am-who b{font-size:14px;overflow-wrap:anywhere}
+.acct-pop .am-who span{font-size:12.5px;color:var(--text-2);line-height:1.45}
+.acct-pop .am-acts{display:flex;flex-direction:column;gap:2px;border-top:1px solid var(--border);padding-top:8px}
+.acct-pop .am-acts>button:not(.gbtn),.acct-pop .am-acts>a{display:flex;align-items:center;min-height:42px;padding:0 10px;border:0;border-radius:10px;background:transparent;color:var(--text);font:500 14px/1.2 var(--font);text-align:left;text-decoration:none;cursor:pointer}
+.acct-pop .am-acts>button:not(.gbtn):hover,.acct-pop .am-acts>a:hover{background:var(--hover)}
+.acct-pop .am-acts>button:disabled{color:var(--text-3);cursor:default}
+.acct-pop .am-out{color:var(--bad)}
+.acct-pop .gbtn{justify-content:center;margin-bottom:4px}
+@media(max-width:560px){.acct-btn{height:36px;padding:0 6px}.acct-pop{right:8px}}
 </style>
 </head>
 <body>
@@ -908,6 +927,8 @@ a.ja-title:hover{text-decoration:underline}
     <a href="#sources" data-v="sources">출처</a>
   </nav>
   <button class="ihbtn job-alert-button" id="jobAlertsBtn" type="button" aria-haspopup="dialog" aria-label="채용 알림"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0"/></svg><span class="job-alert-label">알림</span><span id="jobAlertsCount" class="job-alert-count" hidden></span></button>
+  <button class="ihbtn acct-btn" id="acctBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="acctPop" aria-label="계정"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></button>
+  <div class="acct-pop" id="acctPop" hidden></div>
 </header>
 
 <main class="view" id="v-map">
@@ -2366,7 +2387,7 @@ function route(){let h=decodeURIComponent(location.hash.replace(/^#/,''))||MODE;
   $$('[data-v]').forEach(a=>a.dataset.v===view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   if(view==='map'){const m=v==='homes'?'homes':'jobs';if(m!==MODE)setMode(m,!!id);
     requestAnimationFrame(()=>{MAP.draw();MAP.ensure();if(id){if(LOADED||id.startsWith('p:'))openItem(id);else PENDING=id}else if(DETAIL)closeDetail()})}
-  else if(view==='me'){renderMe();if(id==='track')requestAnimationFrame(()=>$('#track').scrollIntoView({block:'start'}))}
+  else if(view==='me'){renderMe();if(id==='track'||id==='acct')requestAnimationFrame(()=>$('#'+id).scrollIntoView({block:'start'}))}
   else if(view==='guide'){const el=id&&(id.startsWith('roles-')?$('#role-'+id.slice(6)):$('#g-'+id));if(el)requestAnimationFrame(()=>el.scrollIntoView({block:'start'}))}
   else if(view==='sources')renderSources();
   else if(view==='prep'){renderPrep();const el=id&&$('#pp-'+id);if(el){el.open=true;requestAnimationFrame(()=>el.scrollIntoView({block:'start'}))}}}
@@ -3114,7 +3135,38 @@ function spaceHTML(){const nm=esc(SYNC.nm||SPACE&&SPACE.me||SESS.name||'');
       :`<span>상대가 로그인한 뒤 '초대 코드로 참여'에 이 코드를 넣으면 돼요. 둘이 모이면 코드는 더 쓸 수 없어요.</span><div class="scode"><code>${esc(SPACE.code)}</code><button class="btn sm" type="button" data-a="copycode">복사</button><button class="btn sm ghost" type="button" data-a="newcode">새 코드</button></div>`}
     ${recent.length?`<details class="srecent"><summary>최근 변경 ${recent.length}건</summary><ul class="lgl">${recent.map(e=>logLI(e,1)).join('')}</ul></details>`:''}
     <div class="aacts"><button class="btn sm ghost" type="button" data-a="rename">내 이름 바꾸기</button><button class="btn sm ghost" type="button" data-a="leave">같이 관리 나가기</button></div></div>`}
-function renderAcct(){const el=$('#acct');if(!el)return;let h='';
+/* the account button in the header (right of the alert bell): who is signed in, and a short menu */
+const PERSON_ICO='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>';
+function renderAcctBtn(){const b=$('#acctBtn');if(!b)return;const on=SB_ON&&SESS;
+  const nm=on?String(SPACE&&SPACE.me||SESS.name||SESS.email||'?').trim():'';
+  b.innerHTML=on?`<span class="acct-av">${esc([...nm][0]||'?').toUpperCase()}</span><span class="acct-dot${SYNC.err?' err':''}"></span>`:PERSON_ICO;
+  b.classList.toggle('on',!!on);b.setAttribute('aria-label',on?'계정: 로그인됨'+(SPACE?', 같이 관리 중':''):'계정: 로그인 안 됨');
+  if(!$('#acctPop').hidden)$('#acctPop').innerHTML=acctMenuHTML()}
+function acctMenuHTML(){
+  if(SB_ON&&SESS){const others=SPACE?SPACE.members.filter(m=>m.uid!==SESS.uid).map(m=>m.name):[];
+    return `<div class="am-who"><b>${esc(SESS.email||'로그인됨')}</b><span>${SYNC.busy?'동기화 중…':SYNC.err?'동기화 실패 — '+esc(SYNC.err):SYNC.at?'마지막 동기화 '+agoMin(SYNC.at):'아직 동기화 전'}</span>`
+      +`<span>${SPACE?'같이 관리 중 · '+esc(SPACE.me)+(others.length?' · '+others.map(esc).join(' · '):' · 상대 초대 전'):'같이 관리: 아직 시작 안 함'}</span></div>`
+      +`<div class="am-acts"><button type="button" data-am="sync"${SYNC.busy?' disabled':''}>지금 동기화</button><button type="button" data-am="manage">${SPACE?'같이 관리·변경 기록':'같이 관리 시작하기'}</button>`
+      +`<button type="button" data-am="out" class="am-out">로그아웃</button></div>`}
+  if(SB_ON&&CAN)return `<div class="am-who"><b>로그인 안 됨</b><span>로그인하면 휴대폰·컴퓨터끼리 지원 현황이 맞춰지고, 둘이 같이 관리할 수 있어요.</span></div>`
+    +`<div class="am-acts"><button class="gbtn" type="button" data-am="google"${SYNC.busy?' disabled':''}>${GLOGO}<span>Google로 로그인</span></button><button type="button" data-am="mail">이메일 코드로 로그인</button></div>`;
+  if(SB_ON)return `<div class="am-who"><b>로그인은 GitHub 페이지에서</b><span>이 미리보기 창에서는 로그인할 수 없어요.</span></div><div class="am-acts"><a href="${PAGES}#me/acct" target="_blank" rel="noopener">GitHub 페이지 열기</a></div>`;
+  return `<div class="am-who"><b>이 기기에만 저장 중</b><span>로그인 동기화가 아직 켜지지 않았어요.</span></div><div class="am-acts"><button type="button" data-am="manage">백업 파일로 옮기기</button></div>`}
+function acctMenu(open){const p=$('#acctPop'),b=$('#acctBtn');if(open===undefined)open=p.hidden;
+  if(open)p.innerHTML=acctMenuHTML();p.hidden=!open;b.setAttribute('aria-expanded',String(open));if(open){const f=p.querySelector('button,a');f&&f.focus()}}
+$('#acctBtn').addEventListener('click',e=>{e.stopPropagation();acctMenu()});
+document.addEventListener('click',e=>{if(!$('#acctPop').hidden&&!e.target.closest('#acctPop'))acctMenu(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#acctPop').hidden){acctMenu(false);$('#acctBtn').focus()}});
+$('#acctPop').addEventListener('click',e=>{const b=e.target.closest('[data-am]');if(!b)return;const a=b.dataset.am;
+  if(a==='google'){googleLogin().catch(err=>toast('로그인을 시작하지 못했어요: '+(err.message||err)));return}
+  acctMenu(false);
+  if(a==='sync')syncNow(true);
+  else if(a==='out')signOut();
+  else{if(a==='mail'){SYNC.mail=true;renderAcct()}location.hash='#me/acct';
+    setTimeout(()=>{$('#acct').scrollIntoView({block:'start'});const i=a==='mail'&&$('#aEmail');i&&i.focus({preventScroll:true})},150)}});   // again after the page has drawn
+async function signOut(){try{await sbFetch('/auth/v1/logout',{method:'POST'})}catch(_){}
+  SESS=null;SPACE=null;LS.set('mwh.sb',null);LS.set('mwh.space',null);renderAcct();renderTracker();toast('로그아웃했어요. 이 기기의 기록은 그대로 있어요')}
+function renderAcct(){renderAcctBtn();const el=$('#acct');if(!el)return;let h='';
   if(SB_ON&&SESS)h=`<div class="arow"><span class="adot ok"></span><div><b>${esc(SESS.email)}</b><span>${SYNC.busy?'동기화 중…':SYNC.err?'동기화 실패 — '+esc(SYNC.err):SYNC.at?'마지막 동기화 '+agoMin(SYNC.at):'아직 동기화 전'} · 로그인한 기기끼리 지원 현황·체크리스트가 맞춰져요</span></div></div>
     ${spaceHTML()}
     <div class="aacts"><button class="btn sm pri" type="button" data-a="sync"${SYNC.busy?' disabled':''}>지금 동기화</button><button class="btn sm" type="button" data-a="out">로그아웃</button><button class="btn sm" type="button" data-a="wipe">계정과 서버 기록 삭제</button></div>`;
@@ -3155,7 +3207,7 @@ $('#acct').addEventListener('click',async e=>{const b=e.target.closest('button[d
       SPACE.me=nm;const me=SPACE.members.find(m=>m.uid===SESS.uid);if(me)me.name=nm;LS.set('mwh.space',SPACE);renderAcct();toast('이름을 바꿨어요. 앞으로의 기록에 쓰여요')}catch(err){toast(spErr(err))}}
   else if(a==='leave'){if(!confirm('같이 관리에서 나갈까요? 이 기기의 지원 현황과 기록은 그대로 남고, 상대 기기와는 더 이상 맞춰지지 않아요. 마지막 사람이 나가면 공유 기록이 서버에서 지워져요.'))return;
     try{await rpc('leave_space');SPACE=null;LS.set('mwh.space',null);renderAcct();renderTracker();toast('같이 관리에서 나왔어요')}catch(err){toast(spErr(err))}}
-  else if(a==='out'){try{await sbFetch('/auth/v1/logout',{method:'POST'})}catch(_){}SESS=null;SPACE=null;LS.set('mwh.sb',null);LS.set('mwh.space',null);renderAcct();renderTracker();toast('로그아웃했어요. 이 기기의 기록은 그대로 있어요')}
+  else if(a==='out')signOut();
   else if(a==='wipe'){if(!confirm('서버에 저장된 내 지원 기록과 로그인 계정을 지웁니다. 같이 관리 중이면 그 공간에서도 빠지고, 남은 사람이 없으면 공유 기록도 지워져요. 이 기기의 기록은 남아요. 되돌릴 수 없어요. 계속할까요?'))return;
     try{await rpc('delete_me');SESS=null;SPACE=null;LS.set('mwh.sb',null);LS.set('mwh.space',null);toast('계정과 서버 기록을 지웠어요')}catch(err){toast('삭제 실패: '+(err.message||err))}renderAcct();renderTracker()}
   else if(a==='export')exportBackup()});

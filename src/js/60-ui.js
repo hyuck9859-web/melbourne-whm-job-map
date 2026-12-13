@@ -180,7 +180,7 @@ function route(){let h=decodeURIComponent(location.hash.replace(/^#/,''))||MODE;
   $$('[data-v]').forEach(a=>a.dataset.v===view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   if(view==='map'){const m=v==='homes'?'homes':'jobs';if(m!==MODE)setMode(m,!!id);
     requestAnimationFrame(()=>{MAP.draw();MAP.ensure();if(id){if(LOADED||id.startsWith('p:'))openItem(id);else PENDING=id}else if(DETAIL)closeDetail()})}
-  else if(view==='me'){renderMe();if(id==='track')requestAnimationFrame(()=>$('#track').scrollIntoView({block:'start'}))}
+  else if(view==='me'){renderMe();if(id==='track'||id==='acct')requestAnimationFrame(()=>$('#'+id).scrollIntoView({block:'start'}))}
   else if(view==='guide'){const el=id&&(id.startsWith('roles-')?$('#role-'+id.slice(6)):$('#g-'+id));if(el)requestAnimationFrame(()=>el.scrollIntoView({block:'start'}))}
   else if(view==='sources')renderSources();
   else if(view==='prep'){renderPrep();const el=id&&$('#pp-'+id);if(el){el.open=true;requestAnimationFrame(()=>el.scrollIntoView({block:'start'}))}}}

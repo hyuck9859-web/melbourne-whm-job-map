@@ -150,7 +150,38 @@ function spaceHTML(){const nm=esc(SYNC.nm||SPACE&&SPACE.me||SESS.name||'');
       :`<span>상대가 로그인한 뒤 '초대 코드로 참여'에 이 코드를 넣으면 돼요. 둘이 모이면 코드는 더 쓸 수 없어요.</span><div class="scode"><code>${esc(SPACE.code)}</code><button class="btn sm" type="button" data-a="copycode">복사</button><button class="btn sm ghost" type="button" data-a="newcode">새 코드</button></div>`}
     ${recent.length?`<details class="srecent"><summary>최근 변경 ${recent.length}건</summary><ul class="lgl">${recent.map(e=>logLI(e,1)).join('')}</ul></details>`:''}
     <div class="aacts"><button class="btn sm ghost" type="button" data-a="rename">내 이름 바꾸기</button><button class="btn sm ghost" type="button" data-a="leave">같이 관리 나가기</button></div></div>`}
-function renderAcct(){const el=$('#acct');if(!el)return;let h='';
+/* the account button in the header (right of the alert bell): who is signed in, and a short menu */
+const PERSON_ICO='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>';
+function renderAcctBtn(){const b=$('#acctBtn');if(!b)return;const on=SB_ON&&SESS;
+  const nm=on?String(SPACE&&SPACE.me||SESS.name||SESS.email||'?').trim():'';
+  b.innerHTML=on?`<span class="acct-av">${esc([...nm][0]||'?').toUpperCase()}</span><span class="acct-dot${SYNC.err?' err':''}"></span>`:PERSON_ICO;
+  b.classList.toggle('on',!!on);b.setAttribute('aria-label',on?'계정: 로그인됨'+(SPACE?', 같이 관리 중':''):'계정: 로그인 안 됨');
+  if(!$('#acctPop').hidden)$('#acctPop').innerHTML=acctMenuHTML()}
+function acctMenuHTML(){
+  if(SB_ON&&SESS){const others=SPACE?SPACE.members.filter(m=>m.uid!==SESS.uid).map(m=>m.name):[];
+    return `<div class="am-who"><b>${esc(SESS.email||'로그인됨')}</b><span>${SYNC.busy?'동기화 중…':SYNC.err?'동기화 실패 — '+esc(SYNC.err):SYNC.at?'마지막 동기화 '+agoMin(SYNC.at):'아직 동기화 전'}</span>`
+      +`<span>${SPACE?'같이 관리 중 · '+esc(SPACE.me)+(others.length?' · '+others.map(esc).join(' · '):' · 상대 초대 전'):'같이 관리: 아직 시작 안 함'}</span></div>`
+      +`<div class="am-acts"><button type="button" data-am="sync"${SYNC.busy?' disabled':''}>지금 동기화</button><button type="button" data-am="manage">${SPACE?'같이 관리·변경 기록':'같이 관리 시작하기'}</button>`
+      +`<button type="button" data-am="out" class="am-out">로그아웃</button></div>`}
+  if(SB_ON&&CAN)return `<div class="am-who"><b>로그인 안 됨</b><span>로그인하면 휴대폰·컴퓨터끼리 지원 현황이 맞춰지고, 둘이 같이 관리할 수 있어요.</span></div>`
+    +`<div class="am-acts"><button class="gbtn" type="button" data-am="google"${SYNC.busy?' disabled':''}>${GLOGO}<span>Google로 로그인</span></button><button type="button" data-am="mail">이메일 코드로 로그인</button></div>`;
+  if(SB_ON)return `<div class="am-who"><b>로그인은 GitHub 페이지에서</b><span>이 미리보기 창에서는 로그인할 수 없어요.</span></div><div class="am-acts"><a href="${PAGES}#me/acct" target="_blank" rel="noopener">GitHub 페이지 열기</a></div>`;
+  return `<div class="am-who"><b>이 기기에만 저장 중</b><span>로그인 동기화가 아직 켜지지 않았어요.</span></div><div class="am-acts"><button type="button" data-am="manage">백업 파일로 옮기기</button></div>`}
+function acctMenu(open){const p=$('#acctPop'),b=$('#acctBtn');if(open===undefined)open=p.hidden;
+  if(open)p.innerHTML=acctMenuHTML();p.hidden=!open;b.setAttribute('aria-expanded',String(open));if(open){const f=p.querySelector('button,a');f&&f.focus()}}
+$('#acctBtn').addEventListener('click',e=>{e.stopPropagation();acctMenu()});
+document.addEventListener('click',e=>{if(!$('#acctPop').hidden&&!e.target.closest('#acctPop'))acctMenu(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#acctPop').hidden){acctMenu(false);$('#acctBtn').focus()}});
+$('#acctPop').addEventListener('click',e=>{const b=e.target.closest('[data-am]');if(!b)return;const a=b.dataset.am;
+  if(a==='google'){googleLogin().catch(err=>toast('로그인을 시작하지 못했어요: '+(err.message||err)));return}
+  acctMenu(false);
+  if(a==='sync')syncNow(true);
+  else if(a==='out')signOut();
+  else{if(a==='mail'){SYNC.mail=true;renderAcct()}location.hash='#me/acct';
+    setTimeout(()=>{$('#acct').scrollIntoView({block:'start'});const i=a==='mail'&&$('#aEmail');i&&i.focus({preventScroll:true})},150)}});   // again after the page has drawn
+async function signOut(){try{await sbFetch('/auth/v1/logout',{method:'POST'})}catch(_){}
+  SESS=null;SPACE=null;LS.set('mwh.sb',null);LS.set('mwh.space',null);renderAcct();renderTracker();toast('로그아웃했어요. 이 기기의 기록은 그대로 있어요')}
+function renderAcct(){renderAcctBtn();const el=$('#acct');if(!el)return;let h='';
   if(SB_ON&&SESS)h=`<div class="arow"><span class="adot ok"></span><div><b>${esc(SESS.email)}</b><span>${SYNC.busy?'동기화 중…':SYNC.err?'동기화 실패 — '+esc(SYNC.err):SYNC.at?'마지막 동기화 '+agoMin(SYNC.at):'아직 동기화 전'} · 로그인한 기기끼리 지원 현황·체크리스트가 맞춰져요</span></div></div>
     ${spaceHTML()}
     <div class="aacts"><button class="btn sm pri" type="button" data-a="sync"${SYNC.busy?' disabled':''}>지금 동기화</button><button class="btn sm" type="button" data-a="out">로그아웃</button><button class="btn sm" type="button" data-a="wipe">계정과 서버 기록 삭제</button></div>`;
@@ -191,7 +222,7 @@ $('#acct').addEventListener('click',async e=>{const b=e.target.closest('button[d
       SPACE.me=nm;const me=SPACE.members.find(m=>m.uid===SESS.uid);if(me)me.name=nm;LS.set('mwh.space',SPACE);renderAcct();toast('이름을 바꿨어요. 앞으로의 기록에 쓰여요')}catch(err){toast(spErr(err))}}
   else if(a==='leave'){if(!confirm('같이 관리에서 나갈까요? 이 기기의 지원 현황과 기록은 그대로 남고, 상대 기기와는 더 이상 맞춰지지 않아요. 마지막 사람이 나가면 공유 기록이 서버에서 지워져요.'))return;
     try{await rpc('leave_space');SPACE=null;LS.set('mwh.space',null);renderAcct();renderTracker();toast('같이 관리에서 나왔어요')}catch(err){toast(spErr(err))}}
-  else if(a==='out'){try{await sbFetch('/auth/v1/logout',{method:'POST'})}catch(_){}SESS=null;SPACE=null;LS.set('mwh.sb',null);LS.set('mwh.space',null);renderAcct();renderTracker();toast('로그아웃했어요. 이 기기의 기록은 그대로 있어요')}
+  else if(a==='out')signOut();
   else if(a==='wipe'){if(!confirm('서버에 저장된 내 지원 기록과 로그인 계정을 지웁니다. 같이 관리 중이면 그 공간에서도 빠지고, 남은 사람이 없으면 공유 기록도 지워져요. 이 기기의 기록은 남아요. 되돌릴 수 없어요. 계속할까요?'))return;
     try{await rpc('delete_me');SESS=null;SPACE=null;LS.set('mwh.sb',null);LS.set('mwh.space',null);toast('계정과 서버 기록을 지웠어요')}catch(err){toast('삭제 실패: '+(err.message||err))}renderAcct();renderTracker()}
   else if(a==='export')exportBackup()});
