@@ -23,9 +23,11 @@ function openLB(ps,i,x,from){closeLB();const el=document.createElement('div');el
   const go=k=>tr.scrollTo({left:Math.max(0,Math.min(ps.length-1,k))*tr.clientWidth,behavior:'smooth'});
   tr.addEventListener('scroll',()=>requestAnimationFrame(show),{passive:true});
   tr.addEventListener('error',e=>{const f=e.target.closest&&e.target.closest('figure');if(f)f.innerHTML='<span class="lb-err">이 사진은 불러오지 못했어요</span>'},true);
-  el.querySelector('.lb-x').onclick=closeLB;const p=el.querySelector('.lb-prev');if(p){p.onclick=()=>go(cur()-1);el.querySelector('.lb-next').onclick=()=>go(cur()+1)}
-  LB={el,go,cur,from};tr.scrollLeft=i*tr.clientWidth;show();el.querySelector('.lb-x').focus()}
-function closeLB(){if(!LB)return;const f=LB.from;LB.el.remove();LB=null;if(f&&f.isConnected)f.focus()}
+  el.querySelector('.lb-x').onclick=()=>closeLB();const p=el.querySelector('.lb-prev');if(p){p.onclick=()=>go(cur()-1);el.querySelector('.lb-next').onclick=()=>go(cur()+1)}
+  LB={el,go,cur,from};history.pushState({...(history.state||{}),lb:1},'');tr.scrollLeft=i*tr.clientWidth;show();el.querySelector('.lb-x').focus()}
+function closeLB(popped){if(!LB)return;const f=LB.from;LB.el.remove();LB=null;if(f&&f.isConnected)f.focus();
+  if(popped!==true&&history.state&&history.state.lb)history.back()}
+addEventListener('popstate',()=>{if(LB)closeLB(true)});
 addEventListener('keydown',e=>{if(!LB)return;const k=e.key;
   if(k==='Escape'){e.stopPropagation();closeLB()}else if(k==='ArrowRight'||k==='ArrowLeft'){e.preventDefault();LB.go(LB.cur()+(k==='ArrowRight'?1:-1))}
   else if(k==='Tab'){const f=[...LB.el.querySelectorAll('a,button')].filter(b=>b.offsetParent),a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}},true);

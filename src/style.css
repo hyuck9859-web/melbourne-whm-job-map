@@ -640,6 +640,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;height:100%;overflow:hi
   .pk-row>.pick:only-child{flex-basis:100%}
   .cbgrid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px}
   .cbx{padding:10px;font-size:13.5px;gap:8px}
+  #detail p>a,#detail .linkbtn,#detail .foot a,.cta a{display:inline-block;padding:9px 0}
   #v-map[data-sheet=full] .ctl,#v-map[data-sheet=full] .attr,#v-map[data-sheet=full] .maphint{visibility:hidden}
   .tomap{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:7px;height:44px;padding:0 18px;border:0;border-radius:var(--r-full);background:#1b1b1b;color:#fff;font:inherit;font-size:14px;font-weight:600;box-shadow:var(--sh-high);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
   #v-map[data-sheet=full] .tomap{opacity:1;pointer-events:auto}
@@ -802,3 +803,4 @@ a.ja-title:hover{text-decoration:underline}
   .ja-header,.ja-controls,.ja-list,.ja-meta{padding-inline:14px}
   .ja-tabs button{padding-inline:8px}.ja-link{min-height:34px}
 }
+.dsrc{margin:8px 0 0;font-size:12px;line-height:1.5;color:var(--text-3)}

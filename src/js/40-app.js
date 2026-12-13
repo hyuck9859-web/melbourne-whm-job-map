@@ -249,7 +249,8 @@ function placeItem(p){const hs=hire(p),st=openState(p),js=jobsAt(p.id),sv_=saved
 function renderList(){const homes=MODE==='homes',places=!homes&&FJ.places;
   const v=homes?sortHomes(visHomes()):places?P.filter(placeMatch):sortJobs(visJobs());
   const unit=homes?'개':places?'곳':'건';
-  $('#count').textContent=LOADED?`${v.length.toLocaleString()}${unit} · ${navigator.onLine===false?'오프라인 · 저장된 데이터':'멜버른 '+melNow().hm}`:'불러오는 중';
+  const tot=homes?HOMES.length:places?0:JOBS.length,gen=(homes?META.homes:META.jobs)?.generatedAt;
+  $('#count').textContent=LOADED?`${v.length.toLocaleString()}${unit}${tot>v.length?` (전체 ${tot.toLocaleString()}${unit} 중)`:''} · ${navigator.onLine===false?'오프라인 · 저장된 데이터':gen?melFmt(gen)+' 수집':'멜버른 '+melNow().hm}`:'불러오는 중';
   let html=v.slice(0,SHOWN).map(homes?homeItem:places?placeItem:jobItem).join('');
   if(v.length<=SHOWN&&LOADED&&!places)html+=moreHTML();
   if(v.length>SHOWN)html+=`<div class="more"><button class="btn" id="moreBtn" type="button">더 보기 (${(v.length-SHOWN).toLocaleString()}${unit} 남음)</button></div>`;
@@ -343,6 +344,8 @@ function picksHTML(){const ps=picks();if(!ps.length)return '';
   return `<section class="picks" aria-label="볼 만한 공고"><div class="pk-h"><b>볼 만한 공고</b><span>${PROF?'내 조건':'워홀 기본 조건'}과 공고 날짜로 골랐어요</span></div><div class="pk-row">${ps.map(j=>`<button type="button" class="item pick" data-id="${esc(j.id)}"><div class="ttl"><b>${esc(j.title)}</b> · ${esc(j.org||SRCN[j.src]||'')}</div>${briefHTML(j,true)}<span class="pk-more">자세히 보기 ›</span></button>`).join('')}</div></section>`}
 
 /* ---------- detail ---------- */
+function srcNote(x,home){const m=home?META.homes:META.jobs,s=m&&m.sources&&m.sources[x.src];if(!m)return '';
+  return `<p class="dsrc">출처 ${esc(SRCN[x.src]||x.src)} · ${melFmt(s&&s.checkedAt||m.generatedAt)} 자동 수집${s&&s.ok===false?' · <span class="stale">마지막 수집 실패, 이전 자료</span>':''} · 지원·계약 전 원문 확인</p>`}
 const evq=(lab,q)=>q?`<q>${lab}: ${esc(q)}</q>`:'';
 function scoreHTML(s){return `<section class="sec"><h3>${I.user} 내 조건과 비교</h3><div class="score"><b>${s.score}</b><div class="meter"><i style="width:${s.score}%"></i></div><span class="badge ${s.b}">${s.label}</span></div>
   <ul class="rs">${s.R.map(r=>`<li class="${r.ok}"><i>${r.ok==='ok'?'✓':r.ok==='no'?'✕':'!'}</i><span>${esc(r.t)}${evq('공고',r.q)}${evq('내 이력서',r.qq)}</span></li>`).join('')||'<li class="mid"><i>·</i><span>공고에서 비교할 조건을 찾지 못했습니다.</span></li>'}</ul>
@@ -356,7 +359,7 @@ function jobDetail(j){const c=JC[j.cat]||JC.other,s=j._s,sv_=saved[j.id],p=j.pla
   const geo=!j.ll?'위치 정보 없음':j.ll[2]==='place'?'구글지도로 대조한 가게 위치':j.ll[2]==='city'?'멜버른 (동네 미기재 · 지도에는 표시하지 않음)':'동네 중심 좌표 (정확한 주소는 원문)';
   return `<div class="dtop"><button class="iconbtn" id="dBack" aria-label="목록으로">${I.back}</button><span class="crumb">${c[0]} · ${esc(SRCN[j.src]||'')}</span><button class="iconbtn" id="dClose" aria-label="상세 닫기">${I.x}</button></div>
   <div class="dhead"><h2>${esc(j.title)}</h2><div class="gc">${esc(j.org||'업체명 미기재')} · ${esc(areaName(j))}</div>
-    <div class="tags">${j.type?`<span class="badge n">${esc(j.type)}</span>`:''}${j.level?`<span class="badge n">${esc(j.level)}</span>`:''}<span class="badge s">${agoTxt(ageOf(j))} 게시</span>${j.lang==='en'?'<span class="badge s">영어 공고</span>':''}</div>${j.src==='adzuna'?`<p class="adzp">${ADZL}<span>Adzuna에서 가져온 공고예요. 지원 버튼은 Adzuna를 거쳐 원문으로 가요.</span></p>`:''}</div>
+    <div class="tags">${j.type?`<span class="badge n">${esc(j.type)}</span>`:''}${j.level?`<span class="badge n">${esc(j.level)}</span>`:''}<span class="badge s">${agoTxt(ageOf(j))} 게시</span>${j.lang==='en'?'<span class="badge s">영어 공고</span>':''}</div>${srcNote(j)}${j.src==='adzuna'?`<p class="adzp">${ADZL}<span>Adzuna에서 가져온 공고예요. 지원 버튼은 Adzuna를 거쳐 원문으로 가요.</span></p>`:''}</div>
   ${briefSec(j)}${photosHTML(j)}<div class="acts">
     <a class="act pri" href="${U(j.url)}" target="_blank" rel="noopener"><i>${I.ext.replace(/"14"/g,'"18"')}</i>원문·지원</a>
     <button class="act" id="dSave" aria-pressed="${!!sv_}"><i>${I.save}</i>${sv_?'저장됨':'저장'}</button>
@@ -380,7 +383,7 @@ function homeDetail(h){const sv_=saved[h.id],k=ckey(h),mA=k&&MED[k],mR=k&&MED[k+
   const cmp=(m,lab)=>m&&m.n>=3&&h.pw?`<li><span class="badge n">${lab}</span><span>중앙값 <b>$${m.m}</b>/주 (${m.n}건) · 이 매물 ${h.pw>=m.m?'+':''}${Math.round((h.pw-m.m)/m.m*100)}%</span></li>`:'';
   const near=JOBS.filter(j=>saved[j.id]&&j.ll&&h.ll).map(j=>`<li><span class="badge n">${esc(shortName(j))}</span><span>직선 ${kmTxt(hav({lat:j.ll[0],lon:j.ll[1]},{lat:h.ll[0],lon:h.ll[1]}))} · <a href="${dirTo(j,{lat:h.ll[0],lon:h.ll[1]})}" target="_blank" rel="noopener">대중교통 경로</a></span></li>`).join('');
   return `<div class="dtop"><button class="iconbtn" id="dBack" aria-label="목록으로">${I.back}</button><span class="crumb">${RM[h.room]||'기타'} · ${esc(SRCN[h.src]||h.src)}</span><button class="iconbtn" id="dClose" aria-label="상세 닫기">${I.x}</button></div>
-  <div class="dhead">${priceHTML(h,1)}<div class="gc">원문 금액 칸: ${esc(h.price||'없음')}</div><h2 style="font-size:18px;margin-top:8px">${esc(h.title)}</h2><div class="gc">${esc(areaName(h))}${h.area&&h.areaKo?` (${esc(h.area)})`:''}${h.avail?` · 입주 ${esc(h.avail)}`:''} · ${h.cur?hAgo(h):agoTxt(ageOf(h))+' 게시'}</div></div>
+  <div class="dhead">${priceHTML(h,1)}<div class="gc">원문 금액 칸: ${esc(h.price||'없음')}</div><h2 style="font-size:18px;margin-top:8px">${esc(h.title)}</h2><div class="gc">${esc(areaName(h))}${h.area&&h.areaKo?` (${esc(h.area)})`:''}${h.avail?` · 입주 ${esc(h.avail)}`:''} · ${h.cur?hAgo(h):agoTxt(ageOf(h))+' 게시'}</div>${srcNote(h,1)}</div>
   ${photosHTML(h)}<div class="acts">
     <a class="act pri" href="${U(h.url)}" target="_blank" rel="noopener"><i>${I.ext.replace(/"14"/g,'"18"')}</i>원문·연락</a>
     <button class="act" id="dSave" aria-pressed="${!!sv_}"><i>${I.save}</i>${sv_?'저장됨':'저장'}</button>
@@ -429,17 +432,17 @@ function openItem(id,opt={}){const f=findItem(id);if(!f){if(LOADED)toast('이 �
   if(MODE!==want)setMode(want,true);
   if(f.kind==='place'&&!FJ.places){FJ.places=true;FJ.cat=null;renderChips();renderList()}
   else if(f.kind==='job'&&FJ.places){FJ.places=false;renderChips();renderList()}
-  if(!DETAIL)LIST_Y=LSC().scrollTop;
+  const wasD=DETAIL;if(!DETAIL)LIST_Y=LSC().scrollTop;
   closeLB();SEL=id;DETAIL=true;const x=f.x,d=$('#detail');
   d.innerHTML=f.kind==='place'?placeDetail(x):f.kind==='home'?homeDetail(x):jobDetail(x);d.hidden=false;$('#list').hidden=true;$('.phead').hidden=true;if(!opt.keep){d.scrollTop=0;if(MOBILE())$('#panel').scrollTop=0}
   bindDetail(id,f);
   MAP.select(markerOf(id));
   const ll=f.kind==='place'?[x.lat,x.lon]:x.ll;
   if(!opt.keep){if(MOBILE())SHEET.set(opt.map?'half':'full');if(ll&&!opt.nofly)MAP.flyTo(ll[0],ll[1],Math.max(MAP.z(),f.kind==='place'?16:14))}
-  const h='#'+MODE+'/'+id;if(location.hash!==h)history.replaceState(null,'',h);
+  const h='#'+MODE+'/'+id;if(location.hash!==h){if(wasD)history.replaceState(history.state,'',h);else history.pushState({d:1},'',h)}
   $$('.item').forEach(e=>e.classList.toggle('on',e.dataset.id===id))}
 function bindDetail(id,f){const x=f.x,kind=f.kind;
-  $('#dBack').onclick=()=>closeDetail();$('#dClose').onclick=()=>closeDetail(true);
+  $('#dBack').onclick=()=>backOrClose();$('#dClose').onclick=()=>backOrClose(true);
   const snap=()=>kind==='place'?{title:x.name,sub:x.addr,kind,link:'#jobs/'+id}:kind==='job'?{title:x.title,sub:[x.org,areaName(x)].filter(Boolean).join(' · '),kind,url:x.url,link:'#jobs/'+id}:{title:x.title,sub:[x.pw?'$'+x.pw+'/주':'',areaName(x)].filter(Boolean).join(' · '),kind,url:x.url,link:'#homes/'+id};
   const setS=s=>{if(!s)delete saved[id];else saved[id]={...snap(),s,t:new Date().toLocaleDateString('ko-KR')};putSaved();openItem(id,{keep:1,nofly:1});renderSum()};
   const hb=$('#dHide');if(hb)hb.onclick=()=>{const on=!isHid(id);putHide(id,on);const F_=MODE==='jobs'?FJ:FH;if(F_.hid&&!(MODE==='jobs'?JOBS:HOMES).some(x=>isHid(x.id)))F_.hid=false;if(on){closeDetail(true);toast('숨겼어요 — 목록의 \'숨긴 글\'에서 다시 볼 수 있어요')}else{openItem(id,{keep:1,nofly:1});toast('다시 목록에 보여요')}SHOWN=60;renderChips();renderList()};
@@ -450,7 +453,12 @@ function bindDetail(id,f){const x=f.x,kind=f.kind;
   const c=$('#dCopy');if(c)c.onclick=()=>copy(x.addr,'주소를 복사했습니다');
   if(kind!=='place')bindPhotos(x);
   $('#detail').querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openItem(b.dataset.open))}
-function closeDetail(clearSel){closeLB();DETAIL=false;$('#detail').hidden=true;$('#list').hidden=false;$('.phead').hidden=false;
+let BACK_CLEAR=false;
+// the detail's back and close buttons: a detail opened from the list has its own history entry, so they go back to the list
+// (the phone's back gesture does the same; route() then runs closeDetail)
+function backOrClose(clear){if(history.state&&history.state.d&&/^#(jobs|homes)\//.test(location.hash)){BACK_CLEAR=!!clear;history.back()}else closeDetail(clear)}
+function closeDetail(clearSel){
+  clearSel=clearSel||BACK_CLEAR;BACK_CLEAR=false;closeLB();DETAIL=false;$('#detail').hidden=true;$('#list').hidden=false;$('.phead').hidden=false;
   if(clearSel){SEL=null;MAP.select(null)}
   const h='#'+MODE;if(location.hash!==h&&/^#(jobs|homes)/.test(location.hash))history.replaceState(null,'',h);
   renderList();LSC().scrollTop=LIST_Y;if(SEL){const e=[...$$('.item')].find(e=>e.dataset.id===SEL);e&&e.scrollIntoView({block:'nearest'})}}

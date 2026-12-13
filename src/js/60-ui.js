@@ -26,7 +26,7 @@ $('#activef').addEventListener('click',e=>{const b=e.target.closest('.tag');if(!
   if(b.dataset.x==='area'){F_.area=null;F_.areaN='';MAP.select(null)}else if(b.dataset.x==='role'){FJ.role=null}else{F_.q='';$('#q').value='';$('#qx').hidden=true}
   SHOWN=60;renderList();MAP.fit(corePts())});
 let qt=0;$('#q').addEventListener('input',e=>{$('#qx').hidden=!e.target.value;clearTimeout(qt);qt=setTimeout(()=>{(MODE==='jobs'?FJ:FH).q=e.target.value.trim();SHOWN=60;if(DETAIL)closeDetail(true);renderList()},220)});
-$('#q').addEventListener('focus',()=>{if(MOBILE()&&SHEET.state()==='peek')SHEET.set('full')});
+$('#q').addEventListener('focus',()=>{if(MOBILE()&&SHEET.state()!=='full')SHEET.set('full')});
 $('#q').addEventListener('keydown',e=>{if(e.key==='Enter'){MAP.fit(corePts());e.target.blur()}});
 $('#qx').onclick=()=>{$('#q').value='';(MODE==='jobs'?FJ:FH).q='';$('#qx').hidden=true;renderList();$('#q').focus()};
 $('#fitAll').onclick=()=>MAP.fit(corePts());
