@@ -1,5 +1,6 @@
 /* ---------- login / sync settings ----------
-   Fill in after creating the Supabase project (see docs/LOGIN_SETUP.md). The anon key is meant to be public:
-   row level security in supabase/setup.sql lets each signed-in person read and write only their own row.
-   signup:false = only emails the owner adds in the Supabase dashboard can sign in. */
+   Fill in after creating the Supabase project (see docs/LOGIN_SETUP.md): the Project URL and the publishable (or anon) key.
+   That key is meant to be public: row level security in supabase/setup.sql lets each signed-in person read and write only
+   their own row and the shared space they joined. Never put the service_role / secret key here.
+   signup:false = the emailed-code login never creates an account (Google sign-in follows the Supabase 'allow signups' switch). */
 const SB={url:'',key:'',signup:false};

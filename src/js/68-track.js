@@ -40,7 +40,7 @@ function noteHTML(id,v){return `<div class="note" data-nid="${esc(id)}">
   <div class="nrow"><label class="nf"><span>다음 일정</span><select data-f="dt"><option value="">종류</option>${DTYPES.map(x=>`<option${v.dt===x?' selected':''}>${x}</option>`).join('')}</select></label>
   <label class="nf"><span>날짜</span><input type="date" data-f="d" value="${okD(v.d)?v.d:''}"></label>
   <label class="nf"><span>시간 (멜버른, 선택)</span><input type="time" data-f="tm" value="${okT(v.tm)?v.tm:''}"></label></div>
-  <div class="ncal">${calBtns(id,v)}</div>${v.kind==='home'?inspHTML(id,v):''}</div>`}
+  <div class="ncal">${calBtns(id,v)}</div>${v.kind==='home'?inspHTML(id,v):''}${logHTML(id)}</div>`}
 /* inspection checklist for a saved home: one '0'/'1' per INSPECT line in v.ck (synced like the memo) */
 const inspN=v=>((v.ck||'').match(/1/g)||[]).length;
 function inspHTML(id,v){const c=v.ck||'';return `<fieldset class="insp"><legend>인스펙션 체크 <small>${inspN(v)}/${INSPECT.length}</small></legend>${INSPECT.map((t,i)=>`<label><input type="checkbox" data-ins="${i}" ${c[i]==='1'?'checked':''}><span>${esc(t)}</span></label>`).join('')}</fieldset>`}
@@ -74,7 +74,7 @@ function itemHTML(id,v,st){const live=id.startsWith('p:')||IDX.has(id),man=isMan
   const memo=(v.n||'').split('\n').filter(Boolean).slice(0,2).join(' · ');
   return `<li data-tid="${esc(id)}"><div class="trow"><div class="tmain">${href?`<a href="${href}"${ext?' target="_blank" rel="noopener"':''}>${esc(v.title)}</a>`:`<b>${esc(v.title)}</b>`}
     <small>${esc(v.sub||'')}${v.t?' · '+esc(v.t):''}${v.kind==='home'&&v.ck?` · 점검 ${inspN(v)}/${INSPECT.length}`:''}${man?' · 직접 추가':live||!LOADED?'':' · 목록에서 내려감 (원문 링크)'}</small>
-    ${d?`<span class="tdate ${d.diff<0?'past':d.diff<=1?'soon':''}">${v.dt?esc(v.dt)+' · ':''}${esc(d.txt)}</span>`:''}${memo?`<p class="tmemo">${esc(memo)}</p>`:''}</div>
+    ${d?`<span class="tdate ${d.diff<0?'past':d.diff<=1?'soon':''}">${v.dt?esc(v.dt)+' · ':''}${esc(d.txt)}</span>`:''}${memo?`<p class="tmemo">${esc(memo)}</p>`:''}${lastHTML(id)}</div>
     <div class="tact"><select data-id="${esc(id)}" aria-label="진행 상태">${st.map(s=>`<option${v.s===s?' selected':''}>${s}</option>`).join('')}</select>
     <button class="iconbtn" type="button" data-ed="${esc(id)}" aria-label="메모·일정" aria-expanded="${TOPEN.has(id)}">${I.edit||'✎'}</button><button class="iconbtn" type="button" data-del="${esc(id)}" aria-label="목록에서 지우기">${I.x}</button></div></div>
     ${TOPEN.has(id)?noteHTML(id,v):''}</li>`}

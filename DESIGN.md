@@ -146,14 +146,21 @@ components:
 - 첫 화면은 시티 반경 12km 안 표시에 맞추고, 필터·'전체 보기'는 해당 표시 전부에 맞춘다.
 - 미리보기 환경(claude.ai 아티팩트)은 외부 iframe을 막으므로 안내 카드와 GitHub Pages 링크를 띄운다.
 
-## 계정·동기화
+## 계정·동기화·같이 관리
 
-- 설정: `src/js/05-config.js`의 `SB={url,key,signup}`. 비어 있으면 로그인 칸 대신 '이 기기에만 저장 중'과 백업 버튼만 보인다.
-- 로그인: Supabase Auth REST를 라이브러리 없이 호출 — `POST /auth/v1/otp`(코드 메일, `create_user`=signup) → `POST /auth/v1/verify`(type email) → 세션 `mwh.sb`{at, rt, exp, email, uid}, 만료 1분 전 `grant_type=refresh_token`으로 갱신, 401이면 한 번 갱신 후 재시도.
-- 저장: `user_state(user_id pk, data jsonb, updated_at)` 한 사람 한 행, RLS로 자기 행만. `data`={app, v, saved(메모 n·일정 d·tm·dt 포함), del, hide, check, checkU}.
-- 병합: `putSaved()`가 바뀐 항목에 `u`(시각)를, 지운 항목에 `DEL[id]`(시각)를 남긴다. `mergeState()`는 항목마다 더 최근 변경을 고르고, 항목보다 최근의 삭제가 있으면 지운다. 체크리스트는 `checkU`가 최근인 쪽 전체. 4개월 지난 삭제 기록은 버린다. 서버·파일에서 온 항목은 `cleanItem()`으로 문자열 필드만 남긴다.
-- 동기화 시점: 로그인 직후, 페이지 열 때, 변경 1.5초 뒤, 다시 화면에 돌아올 때(30초 간격). 순서는 내려받기 → 병합 → 올리기(upsert).
-- 백업 파일: 같은 `data` 형식의 JSON을 내려받고, 불러오면 같은 병합 규칙으로 합친다.
+- 설정: `src/js/05-config.js`의 `SB={url,key,signup}`. 비어 있으면 로그인 칸 대신 '이 기기에만 저장 중'과 백업 버튼만 보인다. 로그인은 GitHub 페이지(`CAN`)에서만.
+- 구글 로그인(PKCE, 라이브러리 없음): 64자 무작위 verifier를 `mwh.pkce`에 두고 SHA-256(base64url) challenge로 `/auth/v1/authorize?provider=google&redirect_to=<페이지 주소>&code_challenge_method=s256`. 돌아온 `?code=`를 `POST /auth/v1/token?grant_type=pkce`{auth_code, code_verifier}로 세션과 바꾸고 주소에서 지운다(토큰이 주소창·해시에 남지 않아 해시 라우터와 안 부딪힘). verifier는 15분 지나면 버린다.
+- 이메일 코드(예비): `POST /auth/v1/otp`(`create_user`=signup) → `POST /auth/v1/verify`(type email).
+- 세션 `mwh.sb`{at, rt, exp, email, uid, name}, 만료 1분 전 `grant_type=refresh_token`으로 갱신, 401이면 한 번 갱신 후 재시도.
+- 개인 행: `user_state(user_id pk, data)` — `data`={app, v:2, saved, del, hide, check, checkT, checkU}. 숨긴 글(hide)은 개인 행에만.
+- 같이 관리: `spaces`(초대 코드) · `space_members`(한 사람 한 공간, 이름 1~20자) · `space_state`(rev, data={saved, del, check, checkT}) · `space_log`. 만들기·참여·새 코드·나가기는 security definer 함수(`create_space`, `join_space` 두 명까지, `new_invite_code`, `leave_space` 마지막 사람이 나가면 공간 삭제)로만. RLS는 `is_member()`로 자기 공간만.
+- 공유 쓰기: `space_state`를 읽고 병합한 뒤 `PATCH ...&rev=eq.<읽은 rev>`로 rev+1과 함께 쓴다. 그 사이 상대가 썼으면 0행이 돌아오고 다시 읽어 병합(최대 4번). 내용이 같으면 쓰지 않는다.
+- 병합: `putSaved()`가 바뀐 항목에 `u`(시각)를, 지운 항목에 `DEL[id]`(시각)를 남긴다. `mergeState()`는 항목마다 더 최근 변경을 고르고, 항목보다 최근의 삭제가 있으면 지운다. 체크리스트는 항목마다 `CHECKT[k]`가 최근인 쪽(예전 데이터는 `checkU` 한 시각을 모든 항목에 씀). 4개월 지난 삭제 기록은 버린다. 서버·파일에서 온 항목은 `cleanItem()`으로 문자열 필드만 남긴다.
+- 변경 기록: `putSaved()`가 직전 사본(`PREVS`)과 비교해 `logDiff()` → 항목 `{i, at, item, title, kind, act(add·del·status·memo·date·insp·check·uncheck), from, to, by, u}`를 `mwh.log`(600개)에. 아직 안 올린 같은 사람·같은 항목·같은 종류는 묶는다(상태·일정 2분, 메모 1분, 인스펙션 5분; 처음 값으로 돌아오면 지움). 서버에서 합쳐진 변경은 기록하지 않는다(상대의 기록은 `space_log`에서 옴). 체크리스트는 `setCheck()`.
+- 기록 올리기: 공간에 있을 때만 `space_log`에 id 기준 중복 무시로 올리고(메모는 마지막 수정 1분 뒤), 최근 300개를 받아 id로 합친다. 서버에서 온 기록은 `cleanLog()`로 알려진 종류·문자열만 남기고 화면에는 모두 `esc()`.
+- 화면: '내 이력서'의 계정 칸(로그인 → 같이 관리 시작/코드로 참여 → 멤버·초대 코드·최근 변경 8건·이름 바꾸기·나가기), 지원 현황 카드에 마지막 변경 한 줄(같이 관리 중일 때), 메모 편집기 아래 '변경 기록'(이전 메모 보기), 준비 체크리스트 항목에 체크한 사람.
+- 동기화 시점: 로그인 직후, 페이지 열 때, 변경 1.5초 뒤, 다시 화면에 돌아올 때(30초 간격), 같이 관리 중이고 화면이 켜져 있으면 2분마다. 순서는 공간 확인 → 개인 행 병합 → 공유 상태 병합·쓰기 → 기록 → 개인 행 올리기.
+- 백업 파일: 같은 `data` 형식에 `log`를 더한 JSON. 불러오면 같은 병합 규칙으로 합친다.
 
 ## 앱 설치 (PWA)
 

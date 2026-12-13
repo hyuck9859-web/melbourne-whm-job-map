@@ -59,7 +59,7 @@ function prepLine(){const w=prepWhen();if(!w)return '호주 도착일을 넣으�
   const n=-w.d,left=Math.round((Date.parse(w.a+'T00:00:00Z')+365*DAY-Date.parse(melDay()+'T00:00:00Z'))/DAY);
   return `도착 ${n+1}일째 · 입국 후 12개월까지 약 ${Math.max(0,left)}일 (정확한 날짜는 VEVO에서 확인)`}
 function prepItemHTML([k,t,d,L,tip]){
-  return `<li><label><input type="checkbox" data-ck="${k}" ${CHECK[k]?'checked':''}><span>${esc(t)}${tip?'<span class="pill">실전 팁</span>':''}<small>${esc(d)}${(L||[]).map(([u,l])=>u.startsWith('!')?` <button type="button" class="linkbtn" data-go="${u.slice(1)}">${esc(l)}</button>`:` <a href="${u}"${u.startsWith('#')?'':' target="_blank" rel="noopener"'}>${esc(l)}</a>`).join(' ·')}</small></span></label></li>`}
+  return `<li><label><input type="checkbox" data-ck="${k}" ${CHECK[k]?'checked':''}><span>${esc(t)}${tip?'<span class="pill">실전 팁</span>':''}${ckBy(k)}<small>${esc(d)}${(L||[]).map(([u,l])=>u.startsWith('!')?` <button type="button" class="linkbtn" data-go="${u.slice(1)}">${esc(l)}</button>`:` <a href="${u}"${u.startsWith('#')?'':' target="_blank" rel="noopener"'}>${esc(l)}</a>`).join(' ·')}</small></span></label></li>`}
 function prepCount(){let all=0,done=0;for(const p of PREP)for(const r of prepItems(p)){all++;if(CHECK[r[0]])done++}return {all,done}}
 function prepHead(){const {all,done}=prepCount();
   $('#prepNum').textContent=`${done} / ${all}`;$('#prepBar').style.width=(all?done/all*100:0)+'%';$('#prepNow').textContent=prepLine();
@@ -71,6 +71,10 @@ function renderPrep(){if(!$('#prepList'))return;
   $('#prepList').innerHTML=PREP.map(p=>{const its=prepItems(p);
     return `<details class="pph card" id="pp-${p.id}"${p.id===now?' open':''}><summary><span class="pp-t">${esc(p.t)}<span class="pp-now">지금</span></span><span class="pp-w">${esc(p.w)}</span><span class="pp-n"></span></summary><ul class="ck">${its.map(prepItemHTML).join('')}</ul></details>`}).join('');
   PREP_DRAWN=true;prepHead()}
-$('#prepList').addEventListener('change',e=>{const k=e.target.dataset.ck;if(!k)return;CHECK[k]=e.target.checked;LS.set('mwh.check',CHECK);LS.set('mwh.checkU',Date.now());onLocalChange();prepHead()});
+$('#prepList').addEventListener('change',e=>{const k=e.target.dataset.ck;if(!k)return;setCheck(k,e.target.checked);prepHead();
+  const li=e.target.closest('li'),b=li&&li.querySelector('.ckby');if(b)b.remove();if(e.target.checked&&SPACE){const s=li.querySelector('small');s&&s.insertAdjacentHTML('afterend',ckBy(k))}});
+function ckTitle(k){for(const p of PREP)for(const r of prepItems(p))if(r[0]===k)return r[1];return k}
+/* who ticked it, when two people share the list */
+function ckBy(k){if(!SPACE||!CHECK[k])return '';const e=[...LOG].reverse().find(x=>x.item==='ck:'+k);return e&&e.act==='check'&&e.by?`<em class="ckby">${esc(e.by)} · ${esc(logWhen(e.at))}</em>`:''}
 $('#prepList').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){e.preventDefault();goHomes({short:g.dataset.go==='short'})}});
 $('#prepDate').addEventListener('change',e=>{const v=e.target.value;LS.set('mwh.arrive',/^\d{4}-\d{2}-\d{2}$/.test(v)?v:'');renderPrep()});

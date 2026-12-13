@@ -99,7 +99,7 @@ function renderGuide(){
   $('#hsteps').innerHTML=ckList(HSTEPS);$('#inspList').innerHTML=INSPECT.map(t=>`<li>${esc(t)}</li>`).join('');rcalc();renderAreas();
   $('#tpls').innerHTML=Object.entries(TPL).map(([k,[t,d,body]])=>`<div class="tpl card"><h4>${t}</h4><p>${d}</p><pre>${esc(body)}</pre><button class="btn sm" type="button" data-tpl="${k}">복사</button></div>`).join('');
   calc();renderPrep()}
-$('#hsteps').addEventListener('change',e=>{const k=e.target.dataset.ck;if(k){CHECK[k]=e.target.checked;LS.set('mwh.check',CHECK);LS.set('mwh.checkU',Date.now());onLocalChange()}});
+$('#hsteps').addEventListener('change',e=>{const k=e.target.dataset.ck;if(k)setCheck(k,e.target.checked)});
 /* from the guide to the housing map with a filter: short stays, one suburb, or a rent ceiling */
 function goHomes(o){Object.assign(FH,{short:!!o.short,area:o.area||null,areaN:o.areaN||'',max:o.max||FH.max,old:false,hid:false});SHOWN=60;location.hash='#homes';
   setTimeout(()=>{renderList();if(o.ll){const[a,b]=o.ll.split(',').map(Number);MAP.flyTo(a,b,14)}else MAP.fit(corePts())},80)}

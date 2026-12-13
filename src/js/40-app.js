@@ -46,11 +46,40 @@ const putHide=(id,on)=>{HIDE[id]=on?Date.now():-Date.now();LS.set('mwh.hide',HID
 let NEWID=new Set();
 const sig=v=>{const{u,...r}=v;return JSON.stringify(r)},sigs=()=>Object.fromEntries(Object.entries(saved).map(([k,v])=>[k,sig(v)]));
 let LASTS=sigs();
+/* change history: every tracker change goes through putSaved, which compares with the copy from the last call (PREVS).
+   var, not let: putSaved may run while the page is still starting. Changes merged in from the server are not logged here
+   (mergeState refreshes PREVS); the other person's entries come from the shared log instead. */
+var PREVS=JSON.parse(JSON.stringify(saved)),LOG=LS.get('mwh.log',[]);if(!Array.isArray(LOG))LOG=[];
 const putSaved=()=>{const now=Date.now();for(const[k,v]of Object.entries(saved))if(LASTS[k]!==sig(v)){v.u=now;delete DEL[k]}
-  for(const k in LASTS)if(!saved[k])DEL[k]=now;LASTS=sigs();LS.set('mwh.saved',saved);LS.set('mwh.del',DEL);onLocalChange()};
+  for(const k in LASTS)if(!saved[k])DEL[k]=now;logDiff(PREVS,saved);PREVS=JSON.parse(JSON.stringify(saved));LASTS=sigs();LS.set('mwh.saved',saved);LS.set('mwh.del',DEL);onLocalChange()};
+const LOG_ACTS=['add','del','status','memo','date','insp','check','uncheck'];
+function meNow(){return {by:(SPACE&&SPACE.me)||'',u:(SESS&&SESS.uid)||''}}
+/* one entry per change; a quick run of edits to the same thing (typing a memo, picking a date then a time) becomes one entry
+   that keeps the value from before the run, until it is uploaded */
+function logAdd(e,win){const me=meNow(),now=Date.now();
+  if(win)for(let i=LOG.length-1;i>=Math.max(0,LOG.length-6);i--){const l=LOG[i];if(!l.up&&l.item===e.item&&l.act===e.act&&l.u===me.u&&now-l.at<win){
+    l.to=e.to;l.at=now;if(e.act!=='insp'&&(l.from||'')===(l.to||''))LOG.splice(i,1);LS.set('mwh.log',LOG);return}}
+  LOG.push({i:now.toString(36)+Math.random().toString(36).slice(2,10),at:now,...e,by:me.by,u:me.u});if(LOG.length>600)LOG=LOG.slice(-600);LS.set('mwh.log',LOG)}
+const dTxt=v=>v?[v.dt,v.d,v.tm].filter(Boolean).join(' '):'';
+function logDiff(P,S){for(const k of new Set([...Object.keys(P),...Object.keys(S)])){const a=P[k],b=S[k];if(!a&&!b)continue;
+  const x=b||a,base={item:k,title:String(x.title||'').slice(0,120),kind:x.kind||''};
+  if(!a){logAdd({...base,act:'add',to:b.s||''});continue}
+  if(!b){logAdd({...base,act:'del',from:a.s||''});continue}
+  if((a.s||'')!==(b.s||''))logAdd({...base,act:'status',from:a.s||'',to:b.s||''},120e3);
+  if((a.n||'')!==(b.n||''))logAdd({...base,act:'memo',from:(a.n||'').slice(0,1000),to:(b.n||'').slice(0,1000)},60e3);
+  if(dTxt(a)!==dTxt(b))logAdd({...base,act:'date',from:dTxt(a),to:dTxt(b)},120e3);
+  if((a.ck||'')!==(b.ck||''))logAdd({...base,act:'insp',to:String(((b.ck||'').match(/1/g)||[]).length)},300e3)}}
 let PROF=LS.get('mwh.profile',null);
 const putProf=()=>LS.set('mwh.profile',PROF);
 let CHECK=LS.get('mwh.check',{});
+/* when each checklist item last changed, so two people's ticks merge item by item (older data: the list's one time) */
+var CHECKT=LS.get('mwh.checkT',{});if(!CHECKT||typeof CHECKT!=='object')CHECKT={};
+if(!Object.keys(CHECKT).length){const t=LS.get('mwh.checkU',0);if(t)for(const k in CHECK)CHECKT[k]=t}
+function setCheck(k,on){const now=Date.now();CHECK[k]=!!on;CHECKT[k]=now;LS.set('mwh.check',CHECK);LS.set('mwh.checkT',CHECKT);LS.set('mwh.checkU',now);
+  const me=meNow(),l=LOG[LOG.length-1];
+  if(l&&!l.up&&l.item==='ck:'+k&&l.u===me.u&&now-l.at<120e3){LOG.pop();LS.set('mwh.log',LOG)}   // ticked and unticked again: nothing happened
+  else logAdd({item:'ck:'+k,title:ckTitle(k),kind:'check',act:on?'check':'uncheck'});
+  onLocalChange()}
 let HOME=CITY;
 let MODE=LS.get('mwh.mode','jobs')==='homes'?'homes':'jobs';
 const FJ={cat:null,src:LS.get('mwh.src','all'),area:null,areaN:'',q:'',new:false,fit:false,saved:false,places:false,role:null,roleN:'',lvl:LS.get('mwh.whv',true),type:'',old:false,noloc:false,hid:false,fresh:false};
