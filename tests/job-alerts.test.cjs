@@ -15,7 +15,10 @@ function fixture(state){
   };
   const ctx=vm.createContext({$:element,Date:FakeDate,LS:{get:(k,d)=>data.get(k)??d,set:(k,v)=>data.set(k,v)},
     META:{jobs:null},JOBS:[],OLD_D:30,isHid:()=>false,isSenior:j=>j.senior,expired:()=>false,ageOf:()=>0,areaName:()=> 'CBD',
-    melFmt:s=>s,SRCN:{crown:'Crown',hojubada:'호주바다'},FLAGL:{cash:['현금 지급 언급']},esc:s=>String(s).replace(/</g,'&lt;'),U:s=>s,PROF:null,setTimeout:fn=>fn(),location:{hash:'#homes/hbh:test'},route:()=>{}});
+    melFmt:s=>s,SRCN:{crown:'Crown',hojubada:'호주바다'},
+    picks:()=>[{id:'micf:foh',title:'Front of House Attendant',org:'Melbourne International Comedy Festival',src:'micf',type:'캐주얼',
+      url:'https://www.comedyfestival.com.au/about-us/work-with-us',apply:'https://airtable.com/app/form',dates:{close:'2027-01-03T12:59:00Z'}}],
+    payKo:()=>'시급 A$34.45(캐주얼 가산 포함)',briefHTML:()=>'<p>요약</p>',tzTxt:()=>'1/3(일) 밤 9:59',FLAGL:{cash:['현금 지급 언급']},esc:s=>String(s).replace(/</g,'&lt;'),U:s=>s,PROF:null,setTimeout:fn=>fn(),location:{hash:'#homes/hbh:test'},route:()=>{}});
   vm.runInContext(source,ctx);
   return {element,ctx,state:()=>data.get('mwh.job-alerts.v1'),run:code=>vm.runInContext(code,ctx),feed:(at,ids)=>{ctx.META.jobs={generatedAt:new Date(at).toISOString(),sources:{crown:{ok:true},hojubada:{ok:false,paused:true}}};ctx.JOBS=ids.map(x=>typeof x==='string'?sample(x):x);vm.runInContext('collectJobAlerts()',ctx)}};
 }

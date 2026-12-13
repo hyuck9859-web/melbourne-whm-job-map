@@ -1,13 +1,14 @@
 /* In-app job alerts. Feed IDs and read state never leave this browser. */
 const ALERT_KEY='mwh.job-alerts.v1', ALERT_TTL=45*864e5, ALERT_MAX=12000;
-const PICKED_JOBS=[{
-  id:'pick:micf-2027-foh',title:'멜버른 국제 코미디 페스티벌 관객 안내 스태프',
-  meta:'멜버른 CBD · 캐주얼 · A$34.45/시간',
-  body:'입장권 확인·좌석 안내·관객 응대. 교육 3/22~23, 근무 3/24~4/18. 2월 시작이나 주 4일 근무는 보장되지 않아요. 채용 시 호주 근로 자격 증빙이 필요해요.',
-  deadline:'2027-01-03T23:59:59+11:00',due:'1/3 23:59 멜버른 / 21:59 한국',
-  source:'https://www.comedyfestival.com.au/about-us/work-with-us/',
-  apply:'https://airtable.com/appmPhybtzYMhfhh8/pagd9nqHRllF0SXTw/form'
-}];
+/* "추천": the list's "볼 만한 공고" picks that have an application deadline, built from the collected postings each time
+   (title, pay, dates and deadline come from the posting; nothing is written by hand, so it changes when the posting does) */
+function pickedJobs(){
+  if(typeof picks!=='function')return [];
+  return picks().filter(j=>j.dates&&j.dates.close).map(j=>{const c=j.dates.close;
+    return {id:'pick:'+j.id,job:j.id,title:j.title,org:j.org,src:j.src,
+      meta:[j.org,areaName(j),j.type,payKo(j)].filter(Boolean).join(' · '),
+      bodyHTML:briefHTML(j,true),deadline:c,due:`${tzTxt(c,'Asia/Seoul')} 한국 / ${tzTxt(c,'Australia/Melbourne')} 멜버른`,
+      source:j.url,pd:j.pd||'',apply:j.apply||''}})}
 function alertState(raw){return raw&&Number.isFinite(raw.at)&&Array.isArray(raw.known)&&Array.isArray(raw.unread)&&Array.isArray(raw.readPicks)?raw:{at:0,known:[],unread:[],readPicks:[]}}
 const ALERT_DAY=864e5, ALERT_SLOW=36*60*60*1000, ALERT_RECENT=14;
 const ALERT_PART=new Set(['캐주얼','파트타임','임시']);
@@ -53,7 +54,7 @@ function alertJobLevel(j,sources,now=Date.now()){
 }
 let ALERTS=alertState(LS.get(ALERT_KEY,null));
 const ad=$('#jobAlerts'),ab=$('#jobAlertsBtn'),al=$('#jobAlertsList'),ar=$('#jobAlertsRead');
-const livePicks=()=>PICKED_JOBS.filter(j=>Date.parse(j.deadline)>=Date.now());
+const livePicks=()=>pickedJobs().filter(j=>Date.parse(j.deadline)>=Date.now());
 let ALERT_REFRESH='idle';
 const availableAlerts=(withHistory=false)=>{
   const unread=new Set(withHistory?[...(ALERTS.history||[]),...ALERTS.unread]:ALERTS.unread),seen=new Set(),groups={priority:[],review:[],cached:[]};
@@ -113,14 +114,14 @@ function alertRows(groups,picks,filter,q){
 }
 function alertRowHTML({j,kind,fresh}){
   const pick=kind==='pick',checking=kind==='review', label=pick?'추천':checking?'조건 확인':fresh?'새 공고':'읽음';
-  const title=pick?`<strong class="ja-title">${esc(j.title)}</strong>`:`<a class="ja-title" data-alert-job="${esc(j.id)}" href="#jobs/${encodeURIComponent(j.id)}">${esc(j.title)}</a>`;
+  const title=pick?`<a class="ja-title" data-alert-job="${esc(j.job)}" data-alert-pick="${esc(j.id)}" href="#jobs/${encodeURIComponent(j.job)}">${esc(j.title)}</a>`:`<a class="ja-title" data-alert-job="${esc(j.id)}" href="#jobs/${encodeURIComponent(j.id)}">${esc(j.title)}</a>`;
   const sub=pick?j.meta:[j.org,areaName(j),j.pay,j.type].filter(Boolean).join(' · ');
   const warn=checking?alertWarnings(j):[];
   return `<li class="job-alert" tabindex="-1"><div class="ja-entryline"><span class="ja-tag${fresh?' new':''}${checking?' check':''}">${label}</span>
   <span class="ja-sub">${pick?esc('마감 '+j.due):esc([SRCN[j.src]||j.src,j.posted?.slice(0,10),PROF&&j._s?`맞춤 ${j._s.score}점`:''].filter(Boolean).join(' · '))}</span></div>
   ${title}<div class="ja-sub">${esc(sub)}</div>${warn.length?`<p class="ja-warn">${esc(warn.join(' · '))}</p>`:''}
-  ${pick?`<details><summary class="ja-sub">근무 조건 보기</summary><p class="ja-desc">${esc(j.body)}</p></details>`:''}
-  <div class="ja-links">${pick?`<a class="ja-link" data-alert-pick="${esc(j.id)}" href="${U(j.source)}" target="_blank" rel="noopener">공식 공고 ↗</a><a class="ja-link" data-alert-pick="${esc(j.id)}" href="${U(j.apply)}" target="_blank" rel="noopener">지원 양식 ↗</a>`:`<a class="ja-link" data-alert-job="${esc(j.id)}" href="${U(j.url)}" target="_blank" rel="noopener">원문 ↗</a>${j.until?`<span class="ja-sub">목록 마감 ${esc(j.until.slice(0,10))}</span>`:''}`}</div></li>`;
+  ${pick&&j.bodyHTML?`<details><summary class="ja-sub">한눈에 보기</summary><div class="ja-desc brief">${j.bodyHTML}</div></details>`:''}
+  <div class="ja-links">${pick?`<a class="ja-link" data-alert-pick="${esc(j.id)}" href="${U(j.source)}" target="_blank" rel="noopener">공식 공고 ↗</a>${j.pd?`<a class="ja-link" data-alert-pick="${esc(j.id)}" href="${U(j.pd)}" target="_blank" rel="noopener">직무 안내 PDF ↗</a>`:''}${j.apply?`<a class="ja-link" data-alert-pick="${esc(j.id)}" href="${U(j.apply)}" target="_blank" rel="noopener">지원 양식 ↗</a>`:''}`:`<a class="ja-link" data-alert-job="${esc(j.id)}" href="${U(j.url)}" target="_blank" rel="noopener">원문 ↗</a>${j.until?`<span class="ja-sub">목록 마감 ${esc(j.until.slice(0,10))}</span>`:''}`}</div></li>`;
 }
 function renderJobAlerts(){
   const unread=availableAlerts(), picks=livePicks(), read=new Set(ALERTS.readPicks);
