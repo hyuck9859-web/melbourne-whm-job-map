@@ -8,7 +8,7 @@
 --border:#00000014;--border-2:#d4d4d4;--border-3:#848484;
 --ok:#137333;--bad:#c5221f;
 --b-blue:#b9d7ff;--t-blue:#003978;--b-gray:#e2e2e2;--t-gray:#1b1b1b;--b-red:#ffc4be;--t-red:#76000c;--b-green:#c6ebd0;--t-green:#0b4a1f;--b-yellow:#fae19e;--t-yellow:#4b3900;
---kr:#c9303a;--ev:#0074e2;--sh:#df843f;--cu:#a24bbf;--hire:#1e8e3e;
+--pink:#c2255c;--b-pink:#ffd9e8;--t-pink:#8a1145;--kr:#c9303a;--ev:#0074e2;--sh:#df843f;--cu:#a24bbf;--hire:#1e8e3e;
 --font:Figtree,"Noto Sans KR",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
 --r-in:6px;--r-el:10px;--r-box:12px;--r-full:999px;
 --sh-low:0 1px 2px rgb(0 0 0/6%),0 2px 6px rgb(0 0 0/8%);
@@ -880,3 +880,8 @@ a.ja-title:hover{text-decoration:underline}
 .acct-pop .am-out{color:var(--bad)}
 .acct-pop .gbtn{justify-content:center;margin-bottom:4px}
 @media(max-width:560px){.acct-btn{height:36px;padding:0 6px}.acct-pop{right:8px}}
+
+/* gender: pink flag (list tags, detail evidence, quick chip) */
+.badge.pk{background:var(--b-pink);color:var(--t-pink)}
+.badge.pk::before{content:"";width:10px;height:11px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 2h2v20H5zM8 3h11l-2.5 4.5L19 12H8z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 2h2v20H5zM8 3h11l-2.5 4.5L19 12H8z'/%3E%3C/svg%3E") center/contain no-repeat}
+.sum button.pk[aria-pressed=true]{background:var(--pink);border-color:var(--pink)}
