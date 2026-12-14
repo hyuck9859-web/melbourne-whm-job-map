@@ -83,7 +83,7 @@ function setCheck(k,on){const now=Date.now();CHECK[k]=!!on;CHECKT[k]=now;LS.set(
 let HOME=CITY;
 let MODE=LS.get('mwh.mode','jobs')==='homes'?'homes':'jobs';
 const FJ={cat:null,src:LS.get('mwh.src','all'),area:null,areaN:'',q:'',new:false,fit:false,saved:false,places:false,role:null,roleN:'',lvl:LS.get('mwh.whv',true),type:'',old:false,noloc:false,hid:false,fresh:false};
-const FH={src:LS.get('mwh.hsrc','all'),room:null,area:null,areaN:'',q:'',max:0,gender:'all',recent:false,bills:false,saved:false,noloc:false,hid:false,fresh:false,old:false,short:false};
+const FH={src:LS.get('mwh.hsrc','all'),room:null,area:null,areaN:'',q:'',max:0,gender:LS.get('mwh.hgen','all'),recent:false,bills:false,saved:false,noloc:false,hid:false,fresh:false,old:false,short:false};
 let SORTJ='rec',SORTH='new',HORIGIN='home',SEL=null,DETAIL=false,SHOWN=60,PENDING=null;
 let JOBS=[],HOMES=[],GEO={},META={},LOADED=false,IDX=new Map(),MED={},CL={};
 const MOBILE=()=>matchMedia('(max-width:820px)').matches;
@@ -240,7 +240,9 @@ function placeMatch(p){const q=FJ.q.toLowerCase();if(FJ.saved&&!saved['p:'+p.id]
 function visJobs(){const q=FJ.q.toLowerCase();return JOBS.filter(j=>jobBase(j)&&!(FJ.noloc&&!isCity(j))&&!(FJ.cat&&j.cat!==FJ.cat)&&!(FJ.src==='ko'&&j.lang!=='ko')&&!(FJ.src==='en'&&j.lang!=='en')&&!(FJ.area&&ckey(j)!==FJ.area)&&!(FJ.new&&!(ageOf(j)<=3))&&!(FJ.fresh&&!NEWID.has(j.id))&&!(FJ.saved&&!saved[j.id])&&!(FJ.fit&&!(j._s&&j._s.score>=50))&&!(FJ.role&&!roleHit(j,FJ.role))&&!(q&&!j._h.includes(q)))}
 const roleHit=(j,k)=>j._roles.some(x=>x===k||x.split(':')[0]===k);
 const roleName=k=>{const[a,i]=k.split(':'),r=ROLEBY[a];return i==null?r.n:r.subs[+i][1]};
-function genderOk(h){const t=h.tags;if(FH.gender==='f')return!(t.includes('male')&&!t.includes('female')&&!t.includes('any'));if(FH.gender==='m')return!(t.includes('female')&&!t.includes('male')&&!t.includes('any'));return true}
+const maleOnly=h=>{const t=h.tags;return t.includes('male')&&!t.includes('female')&&!t.includes('any')};
+function setGender(v){FH.gender=v;LS.set('mwh.hgen',v)}
+function genderOk(h){const t=h.tags;if(FH.gender==='f')return!maleOnly(h);if(FH.gender==='m')return!(t.includes('female')&&!t.includes('male')&&!t.includes('any'));return true}
 const isKoH=h=>h.src==='hojubada';
 function visHomes(){const q=FH.q.toLowerCase();return HOMES.filter(h=>homeBase(h)&&!(FH.src==='ko'&&!isKoH(h))&&!(FH.src==='en'&&isKoH(h))&&!(FH.short&&!h.tags.includes('short'))&&!(FH.fresh&&!NEWID.has(h.id))&&!(FH.noloc&&!isCity(h))&&!(FH.room&&h.room!==FH.room)&&!(FH.area&&ckey(h)!==FH.area)&&!(FH.max&&!(h.pw&&h.pw<=FH.max))&&genderOk(h)&&!(FH.recent&&!(ageOf(h)<=7))&&!(FH.bills&&!h.tags.includes('bills'))&&!(FH.saved&&!saved[h.id])&&!(q&&!h._h.includes(q)))}
 function vis(){return MODE==='jobs'?(FJ.places?P.filter(placeMatch):visJobs()):visHomes()}
@@ -294,8 +296,8 @@ function renderList(){const homes=MODE==='homes',places=!homes&&FJ.places;
 function renderSum(){let t;const F_=MODE==='jobs'?FJ:FH,ns=k=>Object.values(saved).filter(s=>k.includes(s.kind)).length;
   const nf=MODE==='jobs'?JOBS.filter(j=>NEWID.has(j.id)&&jobBase(j)).length:HOMES.filter(h=>NEWID.has(h.id)&&homeBase(h)).length,fresh=nf||F_.fresh?['fresh',nf,'지난 방문 후 새 글','var(--hire)']:null;
   if(MODE==='jobs')t=[fresh||['new',JOBS.filter(j=>jobBase(j)&&ageOf(j)<=3).length,'최근 3일 새 공고','var(--hire)'],PROF?['fit',JOBS.filter(j=>jobBase(j)&&j._s&&j._s.score>=50).length,'내 조건에 맞음','var(--info)']:['me','이력서','맞춤 점수','var(--info)'],['saved',ns(['job','place']),'저장','var(--accent)']];
-  else t=[fresh||['recent',HOMES.filter(h=>homeBase(h)&&ageOf(h)<=7).length,'최근 7일','var(--hire)'],['bills',HOMES.filter(h=>homeBase(h)&&h.tags.includes('bills')).length,'빌 포함','var(--ok)'],['saved',ns(['home']),'저장','var(--accent)']];
-  $('#sum').innerHTML=t.map(([k,n,l,c])=>`<button type="button" data-k="${k}" aria-pressed="${!!F_[k]}"><b>${LOADED||typeof n!=='number'?typeof n==='number'?n.toLocaleString():n:'–'}</b><span><i style="color:${c}"></i>${l}</span></button>`).join('')}
+  else t=[fresh||['recent',HOMES.filter(h=>homeBase(h)&&ageOf(h)<=7).length,'최근 7일','var(--hire)'],['fem',HOMES.filter(h=>homeBase(h)&&!maleOnly(h)).length,'여성 가능','var(--cu)','남성만 받는 방을 숨겨요. 여성·성별 무관이라고 적힌 방과 성별이 안 적힌 방은 보여요'],['bills',HOMES.filter(h=>homeBase(h)&&h.tags.includes('bills')).length,'빌 포함','var(--ok)'],['saved',ns(['home']),'저장','var(--accent)']];
+  $('#sum').innerHTML=t.map(([k,n,l,c,tip])=>`<button type="button" data-k="${k}" aria-pressed="${k==='fem'?FH.gender==='f':!!F_[k]}"${tip?` title="${esc(tip)}"`:''}><b>${LOADED||typeof n!=='number'?typeof n==='number'?n.toLocaleString():n:'–'}</b><span><i style="color:${c}"></i>${l}</span></button>`).join('')}
 function renderFsel(){const el=$('#fsel');
   if(MODE==='jobs'){if(FJ.places){el.innerHTML='';return}
     el.innerHTML=`<select id="fSort" aria-label="정렬"><option value="rec">${PROF?'내 조건 맞춤순':'워홀 추천순'}</option><option value="new">최신순</option><option value="dist">${esc(HOME.n)}에서 가까운 순</option></select><select id="fType" aria-label="고용 형태"><option value="">고용 형태 전체</option><option value="part">캐주얼·파트타임</option><option value="full">풀타임</option><option value="contract">계약·임시·인턴</option></select>`

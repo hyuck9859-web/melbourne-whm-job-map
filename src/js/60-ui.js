@@ -8,16 +8,16 @@ const ACT={pick(id){
   openItem(id,{map:1})}};
 $('#list').addEventListener('click',e=>{const b=e.target.closest('.item');if(b){openItem(b.dataset.id);return}
   if(e.target.id==='moreBtn'){SHOWN+=100;const st=LSC().scrollTop;renderList();LSC().scrollTop=st;return}
-  if(e.target.id==='resetF'){Object.assign(MODE==='jobs'?FJ:FH,MODE==='jobs'?{cat:null,src:'all',area:null,q:'',new:false,fit:false,saved:false,places:false,role:null}:{src:'all',room:null,area:null,q:'',max:0,gender:'all',recent:false,bills:false,saved:false,short:false});$('#q').value='';$('#qx').hidden=true;renderChips();renderList();MAP.fit(corePts())}});
+  if(e.target.id==='resetF'){Object.assign(MODE==='jobs'?FJ:FH,MODE==='jobs'?{cat:null,src:'all',area:null,q:'',new:false,fit:false,saved:false,places:false,role:null}:{src:'all',room:null,area:null,q:'',max:0,gender:'all',recent:false,bills:false,saved:false,short:false});if(MODE!=='jobs')LS.set('mwh.hgen','all');$('#q').value='';$('#qx').hidden=true;renderChips();renderList();MAP.fit(corePts())}});
 $('#list').addEventListener('pointerover',e=>{const b=e.target.closest('.item');if(b){const m=markerOf(b.dataset.id);m&&MAP.hl(m,true)}});
 $('#list').addEventListener('pointerout',e=>{const b=e.target.closest('.item');if(b){const m=markerOf(b.dataset.id);m&&MAP.hl(m,false)}});
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const c=b.dataset.c;
   if(MODE==='jobs'){if(c==='@places'){FJ.places=!FJ.places;FJ.cat=null}else{FJ.places=false;FJ.cat=c||null}}else FH.room=c||null;
   SHOWN=60;if(DETAIL)closeDetail(true);renderChips();renderList();MAP.fit(corePts())});
 $('#sum').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;if(k==='me'){location.hash='#me';return}
-  const F_=MODE==='jobs'?FJ:FH;F_[k]=!F_[k];if(MODE==='jobs'&&k!=='saved')FJ.places=false;SHOWN=60;if(DETAIL)closeDetail(true);renderChips();renderList();MAP.fit(corePts())});
+  const F_=MODE==='jobs'?FJ:FH;if(k==='fem')setGender(FH.gender==='f'?'all':'f');else F_[k]=!F_[k];if(MODE==='jobs'&&k!=='saved')FJ.places=false;SHOWN=60;if(DETAIL)closeDetail(true);renderChips();renderList();MAP.fit(corePts())});
 $('#fsel').addEventListener('change',e=>{const t=e.target;
-  if(t.id==='fMax')FH.max=+t.value;else if(t.id==='fGen')FH.gender=t.value;else if(t.id==='fType'){FJ.type=t.value;renderChips()}
+  if(t.id==='fMax')FH.max=+t.value;else if(t.id==='fGen')setGender(t.value);else if(t.id==='fType'){FJ.type=t.value;renderChips()}
   else if(t.id==='fSort'){if(MODE==='jobs')SORTJ=t.value;else{const[a,b]=t.value.split(/:(.*)/);SORTH=a;if(a==='dist')HORIGIN=b||'home'}}
   SHOWN=60;renderList();LSC().scrollTop=0;if(t.id!=='fSort')MAP.fit(corePts())});
 $('#fsel').addEventListener('click',e=>{const b=e.target.closest('.ftog');if(!b)return;const F_=MODE==='jobs'?FJ:FH,k=b.dataset.t;F_[k]=!F_[k];if(k==='lvl')LS.set('mwh.whv',FJ.lvl);
