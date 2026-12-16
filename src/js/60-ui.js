@@ -88,18 +88,31 @@ const HSTEPS=[
 ['hs2','예산 정하기','주급 대비 렌트를 계산해 보세요. 실수령의 30% 안쪽이면 여유 있는 편이에요.','#guide/budget','렌트 계산'],
 ['hs3','동네 고르기','동네별 시세, 시티까지 거리, 근처 공고 수를 비교하세요. 일터가 정해지면 매물 목록을 \'저장한 일터 근처\' 순으로 정렬할 수 있어요.','#guide/areas','동네별 시세'],
 ['hs4','매물 찾고 문의하기','이 지도(호주바다)와 Flatmates·페이스북 그룹을 같이 보세요. 문의 문구에 물어볼 것이 다 들어 있어요.','#guide/tpl','문의 문구'],
-['hs5','직접 보고 체크하기','집을 직접(또는 영상 통화로) 보기 전에는 돈을 보내지 않습니다. 매물을 저장하면 상세 화면에서 인스펙션 체크리스트를 쓸 수 있어요.','#guide/inspect','체크리스트'],
-['hs6','조건 받고 본드 내기','렌트·본드·노티스·최소 거주 기간을 문자나 계약서로 받고, 본드가 1개월치 이하인지 확인한 뒤 계좌 이체로 냅니다.','#guide/rent','집 구할 때 규칙'],
-['hs7','입주 후 일주일','RTBA 본드 영수증이 왔는지 확인하고, 컨디션 리포트를 사진과 함께 5영업일 안에 돌려줍니다.','#guide/rent','본드 등록·컨디션 리포트'],
-['hs8','나갈 때 본드 돌려받기','노티스 기간을 지키고, 계약이 끝나면 RTBA 웹사이트에서 직접 반환을 신청할 수 있어요. 상대가 14일 안에 이의를 걸지 않으면 지급돼요.',CAVB+'starting-or-contesting-a-bond-claim-initiated-by-a-renter','CAV · 본드 반환 신청']];
-const INSPECT=['방과 집을 직접(또는 영상 통화로) 봤다','렌트·본드·노티스·최소 거주 기간을 문자나 계약서로 받았다','본드가 1개월치 렌트 이하이고 RTBA에 등록해 준다고 했다','빌(전기·가스·인터넷) 포함 여부와 나누는 방법을 들었다','같이 사는 사람 수와 화장실 수를 확인했다','곰팡이·습기·누수 흔적이 없다','난방이 된다 (거실 고정 난방기는 법정 최소 기준)','현관문이 잠기고, 방문 잠금장치와 개인 열쇠가 있다','온수와 수압을 직접 틀어 봤다','역·정류장에서 오는 길을 밤에도 걸을 만하다'];
+['hs9','계약 형태 확인하기','집주인과 직접 계약인지, 기존 세입자에게 빌리는 서블렛인지, 루밍하우스·하숙인지에 따라 지켜지는 권리가 달라요. 문의할 때 먼저 물어보세요.','#guide/types','계약 형태'],
+['hs5','직접 보고 체크하기','집을 직접(또는 영상 통화로) 보기 전에는 돈을 보내지 않습니다. 매물을 저장하면 상세 화면에서 인스펙션 체크리스트를 쓸 수 있어요.','#guide/inspect','집 보러 가기'],
+['hs6','계약서 읽고 본드 내기','렌트 계약은 쿨링오프가 없어요. 서명 전 체크리스트를 다 채우고, 본드가 1개월치 이하인지 확인해요. 본드는 RTBA에 직접 낼 수도 있어요.','#guide/rent','서명 전 체크리스트'],
+['hs7','입주 후 일주일','RTBA 본드 영수증이 왔는지 확인하고, 컨디션 리포트를 사진과 함께 5영업일 안에 돌려줍니다.','#guide/movein','입주할 때'],
+['hs8','나갈 때 본드 돌려받기','계약이 끝날 때 나가려면 28일 전에 서면으로 알려요. 계약이 끝나면 RTBA 웹사이트에서 직접 본드 반환을 신청할 수 있어요.','#guide/live','살면서·나갈 때']];
+/* sign-before checklist (guide #g-rent): same CHECK store as the steps, so it syncs and shows who ticked it */
+const SIGN=[
+['sg1','계약 형태와 계약서 속 이름을 확인했다','서블렛이라면 집주인의 서면 허락이 있는지도요.'],
+['sg2','렌트 금액·내는 주기·내는 방법이 계약서에 적혀 있다','렌트를 내는 데 수수료를 받는 조항은 불법이에요.'],
+['sg3','본드가 1개월치 렌트 이하이고 RTBA에 등록한다','RTBA에 직접 내겠다고 서면으로 말할 수도 있어요.'],
+['sg4','선불 렌트가 한도 안이다','주 단위로 내면 14일 치, 그 외에는 한 달 치까지 (루밍하우스는 14일 치).'],
+['sg5','계약 기간·최소 거주 기간·나갈 때 노티스를 확인했다','계약이 끝날 때 나가려면 28일 전 서면 노티스가 기본이에요.'],
+['sg6','빌(전기·가스·물·인터넷) 포함 여부와 나누는 방법이 글로 있다',''],
+['sg7','집 규칙(손님·청소·흡연 등)을 읽었고 받아들일 수 있다',''],
+['sg8','집주인이 최소 기준·안전 점검 날짜 등을 알려 줬다','서명 전에 알려야 하는 것들이에요.'],
+['sg9','서명한 계약서 사본을 받는다','입주 때 계약서 사본·열쇠·컨디션 리포트를 받아요.']];
+const INSPECT=['방과 집을 직접(또는 영상 통화로) 봤다','렌트·본드·노티스·최소 거주 기간을 문자나 계약서로 받았다','본드가 1개월치 렌트 이하이고 RTBA에 등록해 준다고 했다','빌(전기·가스·인터넷) 포함 여부와 나누는 방법을 들었다','같이 사는 사람 수와 화장실 수를 확인했다','곰팡이·습기·누수 흔적이 없다','난방이 된다 (거실 고정 난방기는 법정 최소 기준)','현관문이 잠기고, 방문 잠금장치와 개인 열쇠가 있다','온수와 수압을 직접 틀어 봤다','역·정류장에서 오는 길을 밤에도 걸을 만하다','계약 형태와 계약서에 있는 이름을 확인했다 (서블렛이면 집주인 허락)'];   // append only: saved checks are stored by position
 const ckList=L=>L.map(([k,t,d,u,l])=>`<li><label><input type="checkbox" data-ck="${k}" ${CHECK[k]?'checked':''}><span>${t}<small>${esc(d)}${u?(u.startsWith('!')?` <button type="button" class="linkbtn" data-go="${u.slice(1)}">${l}</button>`:` <a href="${u}"${u.startsWith('#')?'':' target="_blank" rel="noopener"'}>${l}</a>`):''}</small></span></label></li>`).join('');
 function renderGuide(){
   $('#flagRows').innerHTML=Object.values(FLAGL).map(([a,b,c,u])=>`<tr><td><span class="badge ${a==='트라이얼 있음'?'b':'w'}">${a}</span></td><td>${esc(b)}</td><td>${esc(c)}${u?` <a href="${u}" target="_blank" rel="noopener">근거</a>`:''}</td></tr>`).join('')+Object.entries(HFLAGL).map(([k,[a,c,u]])=>`<tr><td><span class="badge w">${a}</span></td><td>${HFIND[k]||''}</td><td>${esc(c)}${u?` <a href="${u}" target="_blank" rel="noopener">근거</a>`:''}</td></tr>`).join('');
-  $('#hsteps').innerHTML=ckList(HSTEPS);$('#inspList').innerHTML=INSPECT.map(t=>`<li>${esc(t)}</li>`).join('');rcalc();renderAreas();
+  $('#hsteps').innerHTML=ckList(HSTEPS);$('#sgsteps').innerHTML=ckList(SIGN);$('#inspList').innerHTML=INSPECT.map(t=>`<li>${esc(t)}</li>`).join('');rcalc();renderAreas();
   $('#tpls').innerHTML=Object.entries(TPL).map(([k,[t,d,body]])=>`<div class="tpl card"><h4>${t}</h4><p>${d}</p><pre>${esc(body)}</pre><button class="btn sm" type="button" data-tpl="${k}">복사</button></div>`).join('');
   calc();renderPrep()}
-$('#hsteps').addEventListener('change',e=>{const k=e.target.dataset.ck;if(k)setCheck(k,e.target.checked)});
+$('#list').addEventListener('click',e=>{if(e.target.closest('.ctax')){LS.set('mwh.hgx',1);renderList();toast('가이드는 워홀 가이드 → 집 구하기에 있어요')}});
+['#hsteps','#sgsteps'].forEach(s=>$(s).addEventListener('change',e=>{const k=e.target.dataset.ck;if(k)setCheck(k,e.target.checked)}));
 /* from the guide to the housing map with a filter: short stays, one suburb, or a rent ceiling */
 function goHomes(o){Object.assign(FH,{short:!!o.short,area:o.area||null,areaN:o.areaN||'',max:o.max||FH.max,old:false,hid:false});SHOWN=60;location.hash='#homes';
   setTimeout(()=>{renderList();if(o.ll){const[a,b]=o.ll.split(',').map(Number);MAP.flyTo(a,b,14)}else MAP.fit(corePts())},80)}
@@ -181,7 +194,7 @@ function route(){let h=decodeURIComponent(location.hash.replace(/^#/,''))||MODE;
   if(view==='map'){const m=v==='homes'?'homes':'jobs';if(m!==MODE)setMode(m,!!id);
     requestAnimationFrame(()=>{MAP.draw();MAP.ensure();if(id){if(LOADED||id.startsWith('p:'))openItem(id);else PENDING=id}else if(DETAIL)closeDetail()})}
   else if(view==='me'){renderMe();if(id==='track'||id==='acct')requestAnimationFrame(()=>$('#'+id).scrollIntoView({block:'start'}))}
-  else if(view==='guide'){const el=id&&(id.startsWith('roles-')?$('#role-'+id.slice(6)):$('#g-'+id));if(el)requestAnimationFrame(()=>el.scrollIntoView({block:'start'}))}
+  else if(view==='guide'){const el=id?(id.startsWith('roles-')?$('#role-'+id.slice(6)):$('#g-'+id)):MODE==='homes'?$('#g-house'):null;if(el)requestAnimationFrame(()=>el.scrollIntoView({block:'start'}))}
   else if(view==='sources')renderSources();
   else if(view==='prep'){renderPrep();const el=id&&$('#pp-'+id);if(el){el.open=true;requestAnimationFrame(()=>el.scrollIntoView({block:'start'}))}}}
 addEventListener('hashchange',route);

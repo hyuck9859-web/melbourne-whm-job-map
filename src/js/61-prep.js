@@ -39,7 +39,7 @@ const PREP=[
   ['pw_slip','급여명세서 받고 모아 두기','현금으로 받더라도 고용주는 급여일 후 1영업일 안에 급여명세서를 줘야 해요. 세금과 슈퍼가 맞게 들어갔는지 확인하세요.',[[FW_SLIP,'Fair Work']]],
   ['pw_8547','한 고용주 최대 6개월','같은 고용주 밑에서는 6개월까지 일할 수 있어요 (조건 8547). 더 일하자는 제안을 받으면 예외와 허가 신청을 확인하세요.',[[HA417B+'6-month-work-limitation','Home Affairs']]],
   ['pw_2nd','세컨 비자를 원하면 지정 근무 확인','지정 근무 3개월이 필요해요. 멜버른 시내 카페·식당 일은 해당하지 않으니 업종과 우편번호를 먼저 확인하세요.',[[HA417B+'specified-work','Home Affairs']]]]},
- {id:'home',t:'집 구하기',w:'도착 후 1~3주',items:['hs2','hs3','hs4','hs5','hs6','hs7']},
+ {id:'home',t:'집 구하기',w:'도착 후 1~3주',items:['hs2','hs3','hs4','hs9','hs5','hs6','hs7']},
  {id:'leave',t:'떠나기 전',w:'귀국 1~2개월 전',items:[
   'hs8',
   ['pl_tax','세금 신고가 필요한지 확인','호주 회계연도는 7월 1일부터 다음 해 6월 30일까지예요. 워홀로 받은 급여만 있고 그해 과세 소득이 $45,001 미만이면 신고하지 않아도 돼요. 공제를 받으려면 신고해야 해요.',[[ATO_WHM,'ATO · 워홀']]],
@@ -73,7 +73,7 @@ function renderPrep(){if(!$('#prepList'))return;
   PREP_DRAWN=true;prepHead()}
 $('#prepList').addEventListener('change',e=>{const k=e.target.dataset.ck;if(!k)return;setCheck(k,e.target.checked);prepHead();
   const li=e.target.closest('li'),b=li&&li.querySelector('.ckby');if(b)b.remove();if(e.target.checked&&SPACE){const s=li.querySelector('small');s&&s.insertAdjacentHTML('afterend',ckBy(k))}});
-function ckTitle(k){for(const p of PREP)for(const r of prepItems(p))if(r[0]===k)return r[1];return k}
+function ckTitle(k){for(const p of PREP)for(const r of prepItems(p))if(r[0]===k)return r[1];const s=SIGN.find(r=>r[0]===k);return s?'서명 전: '+s[1]:k}
 /* who ticked it, when two people share the list */
 function ckBy(k){if(!SPACE||!CHECK[k])return '';const e=[...LOG].reverse().find(x=>x.item==='ck:'+k);return e&&e.act==='check'&&e.by?`<em class="ckby">${esc(e.by)} · ${esc(logWhen(e.at))}</em>`:''}
 $('#prepList').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){e.preventDefault();goHomes({short:g.dataset.go==='short'})}});

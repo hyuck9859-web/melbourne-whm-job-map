@@ -43,7 +43,7 @@ function noteHTML(id,v){return `<div class="note" data-nid="${esc(id)}">
   <div class="ncal">${calBtns(id,v)}</div>${v.kind==='home'?inspHTML(id,v):''}${logHTML(id)}</div>`}
 /* inspection checklist for a saved home: one '0'/'1' per INSPECT line in v.ck (synced like the memo) */
 const inspN=v=>((v.ck||'').match(/1/g)||[]).length;
-function inspHTML(id,v){const c=v.ck||'';return `<fieldset class="insp"><legend>인스펙션 체크 <small>${inspN(v)}/${INSPECT.length}</small></legend>${INSPECT.map((t,i)=>`<label><input type="checkbox" data-ins="${i}" ${c[i]==='1'?'checked':''}><span>${esc(t)}</span></label>`).join('')}</fieldset>`}
+function inspHTML(id,v){const c=v.ck||'';return `<fieldset class="insp"><legend>인스펙션 체크 <small>${inspN(v)}/${INSPECT.length}</small> <a href="#guide/inspect">보는 법</a></legend>${INSPECT.map((t,i)=>`<label><input type="checkbox" data-ins="${i}" ${c[i]==='1'?'checked':''}><span>${esc(t)}</span></label>`).join('')}</fieldset>`}
 document.addEventListener('change',e=>{if(!e.target.matches('.note [data-ins]'))return;const box=e.target.closest('.note'),v=saved[box.dataset.nid];if(!v)return;
   const a=(v.ck||'').padEnd(INSPECT.length,'0').slice(0,INSPECT.length).split('');a[+e.target.dataset.ins]=e.target.checked?'1':'0';v.ck=a.join('');if(!v.ck.includes('1'))delete v.ck;putSaved();
   box.querySelector('.insp small').textContent=`${inspN(v)}/${INSPECT.length}`;});

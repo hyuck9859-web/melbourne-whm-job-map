@@ -292,6 +292,7 @@ function renderList(){const homes=MODE==='homes',places=!homes&&FJ.places;
   if(v.length>SHOWN)html+=`<div class="more"><button class="btn" id="moreBtn" type="button">더 보기 (${(v.length-SHOWN).toLocaleString()}${unit} 남음)</button></div>`;
   if(!v.length)html=!LOADED?'<div class="loading">공고와 매물을 불러오는 중…</div>':homes&&!HOMES.length?'<div class="empty">매물 데이터를 불러오지 못했습니다. <a href="https://hojubada.com/housing" target="_blank" rel="noopener">호주바다 숙소</a>에서 직접 확인하세요.</div>':`<div class="empty">조건에 맞는 ${homes?'매물':'공고'}이 없습니다.<br><button class="btn sm" id="resetF" type="button" style="margin-top:10px">필터 초기화</button></div>`;
   if(LOADED&&!homes&&!places&&!anyFilter()&&SHOWN<=60)html=picksHTML()+html;
+  if(LOADED&&homes&&!LS.get('mwh.hgx',0))html=`<div class="cta"><span>처음 방 구하나요? 계약 형태·집 보는 법·서명 전 체크리스트를 정리했어요</span><a href="#guide/house">집 구하기 가이드</a><button type="button" class="ctax" aria-label="안내 닫기">✕</button></div>`+html;
   if(LOADED&&!homes&&!places&&!PROF)html=`<div class="cta"><span>이력서를 올리면 맞는 공고부터 보여드려요</span><a href="#me">이력서 올리기</a></div>`+html;
   $('#list').innerHTML=html;
   renderSum();renderSeg();renderSrcLine();renderFsel();renderActive();MAP.setMarkers(markers(v))}
@@ -431,10 +432,11 @@ function homeDetail(h){const sv_=saved[h.id],k=ckey(h),mA=k&&MED[k],mR=k&&MED[k+
   ${cmp(mA,'같은 동네')||cmp(mR,'같은 방 종류')?`<section class="sec"><h3>${I.g} 이 동네 시세</h3><ul class="evl">${cmp(mR,RM[h.room]||'같은 방')}${cmp(mA,'동네 전체')}</ul><p style="font-size:12px">수집한 매물 ${HOMES.length.toLocaleString()}개(호주바다·Flatmate Finders) 중 같은 동네 글 기준. 금액 칸만 읽은 자동 계산이라 참고용입니다.</p></section>`:''}
   ${near?`<section class="sec"><h3>${I.brief} 저장한 일터까지</h3><ul class="evl">${near}</ul></section>`:''}
   <section class="sec"><h3>${I.user} 계약 전에 확인</h3><ul class="rs">
+    <li class="mid"><i>!</i><span>직접 계약·서블렛·루밍하우스·하숙 중 어떤 계약인지 먼저 물어보세요. 형태에 따라 권리가 달라요. <a href="#guide/types">계약 형태</a></span></li>
     <li class="ok"><i>✓</i><span>본드는 대부분 1개월치 렌트까지, RTBA 등록 영수증을 받습니다.</span></li>
     <li class="ok"><i>✓</i><span>주 단위 렌트라면 선불은 14일 치까지입니다.</span></li>
     <li class="ok"><i>✓</i><span>입주하면 컨디션 리포트를 5영업일 안에 돌려줍니다.</span></li>
-    <li class="mid"><i>!</i><span>집을 보기 전에는 돈을 보내지 마세요. <a href="#guide/rent">집 구할 때 규칙</a> · <a href="#guide/home">집 구하기 순서</a></span></li>${sv_?'':'<li class="ok"><i>✓</i><span>저장하면 아래 진행 상태에서 인스펙션 체크리스트를 쓸 수 있어요.</span></li>'}</ul></section>
+    <li class="mid"><i>!</i><span>집을 보기 전에는 돈을 보내지 마세요. <a href="#guide/inspect">집 보러 가기</a> · <a href="#guide/rent">서명 전 체크리스트</a> · <a href="#guide/home">집 구하기 순서</a></span></li>${sv_?'':'<li class="ok"><i>✓</i><span>저장하면 아래 진행 상태에서 인스펙션 체크리스트를 쓸 수 있어요.</span></li>'}</ul></section>
   ${segHTML(h.id,HSTAT)}
   ${homeSrc(h)}`}
 function placeDetail(p){const js=jobsAt(p.id),hs=hire(p),st=openState(p),d=hav(HOME,p);

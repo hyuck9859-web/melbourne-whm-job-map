@@ -893,3 +893,16 @@ a.ja-title:hover{text-decoration:underline}
    strip, and the page background behind it is white too. env() is 0 elsewhere, so other phones and desktop are unchanged. */
 html{background:var(--surface)}
 .top{position:sticky;top:0;padding-top:env(safe-area-inset-top,0px);height:calc(56px + env(safe-area-inset-top,0px))}
+
+/* guide: two parts (일 구하기 / 집 구하기) */
+.toc2{flex-direction:column;gap:10px}
+.toc2 .tg{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.toc2 .tg>b{width:100%;font-size:12.5px;font-weight:600;color:var(--text-2)}
+.gpart{margin:40px 0 0;padding-top:16px;border-top:2px solid var(--accent)}
+.gpart b{display:block;font-size:24px;font-weight:700;line-height:1.25}
+.gpart>span{display:block;margin-top:4px;font-size:12.5px;color:var(--text-3)}
+#g-work{margin-top:24px}
+.method .src{display:inline;margin:0 0 0 4px;font-size:12px}
+.insp legend a{font-weight:500;font-size:12px;margin-left:6px}
+.ctax{flex:none;width:30px;height:30px;margin:-6px -6px -6px 0;border:0;border-radius:50%;background:transparent;color:inherit;font-size:13px;cursor:pointer}
+.ctax:hover{background:#0000000d}
