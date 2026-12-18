@@ -1,13 +1,13 @@
 /* ---------- account: Google sign-in (or an emailed code), 같이 관리 (a space two people share), history, backup ----------
    Synced to the person's own row: saved jobs/places/homes with status, memo and next date (saved, DEL), hidden posts (HIDE),
-   the checklists (CHECK, CHECKT). In a space, the tracker and checklists are also shared with the other member, and every
+   the checklists (CHECK, CHECKT), and which job alerts were read (alerts; personal, never sent to a space). In a space, the tracker and checklists are also shared with the other member, and every
    change is logged with the name each person chose (space_log). Hidden posts stay personal.
    Not synced: the resume profile and the arrival date. They stay on this device, as the resume page promises. */
 /* var, not const/let: putSaved() may call onLocalChange() while the page is still starting, before this file has run */
 var SB_ON=!!(SB.url&&SB.key);
 var SESS=LS.get('mwh.sb',null),SYNC={busy:false,at:LS.get('mwh.syncAt',0),err:'',step:'email',email:'',mail:false,join:false};
 var SPACE=LS.get('mwh.space',null);   // {id, me, code, members:[{uid,name}]}
-const localState=()=>({app:'mwh',v:2,saved,del:DEL,hide:HIDE,check:CHECK,checkT:CHECKT,checkU:LS.get('mwh.checkU',0)});
+const localState=()=>({app:'mwh',v:2,saved,del:DEL,hide:HIDE,check:CHECK,checkT:CHECKT,checkU:LS.get('mwh.checkU',0),alerts:alertSyncState()});
 const sharedState=()=>({app:'mwh',v:2,saved,del:DEL,check:CHECK,checkT:CHECKT});
 
 /* only the fields the tracker shows, as plain strings/numbers: data from a file or the server is never trusted as markup */
@@ -31,6 +31,7 @@ function mergeState(r){if(!r||typeof r!=='object')return 0;let n=0;const rs=r.sa
   else if(rc&&(+r.checkU||0)>LS.get('mwh.checkU',0)){for(const k in rc)if(typeof rc[k]==='boolean'&&k.length<=40){if(CHECK[k]!==rc[k])n++;CHECK[k]=rc[k];CHECKT[k]=+r.checkU}}
   LS.set('mwh.check',CHECK);LS.set('mwh.checkT',CHECKT);if((+r.checkU||0)>LS.get('mwh.checkU',0))LS.set('mwh.checkU',+r.checkU);
   if(Array.isArray(r.log))mergeLog(r.log);
+  mergeAlertSync(r.alerts);   // read marks only; ignored when nobody is signed in
   LASTS=sigs();PREVS=JSON.parse(JSON.stringify(saved));LS.set('mwh.saved',saved);LS.set('mwh.del',DEL);
   if(n){renderTracker();renderSum();renderGuide()}
   return n}
@@ -172,16 +173,25 @@ function acctMenu(open){const p=$('#acctPop'),b=$('#acctBtn');if(open===undefine
 $('#acctBtn').addEventListener('click',e=>{e.stopPropagation();acctMenu()});
 document.addEventListener('click',e=>{if(!$('#acctPop').hidden&&!e.target.closest('#acctPop'))acctMenu(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#acctPop').hidden){acctMenu(false);$('#acctBtn').focus()}});
+/* sign in with Google, or go to the account card (email code, 같이 관리, backup); also used by the alert bell */
+function acctGo(a){if(a==='google'){googleLogin().catch(err=>toast('로그인을 시작하지 못했어요: '+(err.message||err)));return}
+  if(a==='mail'){SYNC.mail=true;renderAcct()}location.hash='#me/acct';
+  setTimeout(()=>{$('#acct').scrollIntoView({block:'start'});const i=a==='mail'&&$('#aEmail');i&&i.focus({preventScroll:true})},150)}   // again after the page has drawn
 $('#acctPop').addEventListener('click',e=>{const b=e.target.closest('[data-am]');if(!b)return;const a=b.dataset.am;
-  if(a==='google'){googleLogin().catch(err=>toast('로그인을 시작하지 못했어요: '+(err.message||err)));return}
+  if(a==='google'){acctGo(a);return}
   acctMenu(false);
   if(a==='sync')syncNow(true);
   else if(a==='out')signOut();
-  else{if(a==='mail'){SYNC.mail=true;renderAcct()}location.hash='#me/acct';
-    setTimeout(()=>{$('#acct').scrollIntoView({block:'start'});const i=a==='mail'&&$('#aEmail');i&&i.focus({preventScroll:true})},150)}});   // again after the page has drawn
+  else acctGo(a)});
+/* the alert bell while signed out: alerts belong to an account */
+function alertLoginHTML(){const lead='<strong>로그인하면 채용 알림을 볼 수 있어요</strong><p>새 공고와 마감이 다가오는 추천 공고를 계정마다 따로 모아요. 읽음 표시는 로그인한 휴대폰·컴퓨터끼리 맞춰져요.</p>';
+  if(SB_ON&&CAN)return `<div class="ja-login">${lead}<div class="ja-login-acts"><button class="gbtn" type="button" data-ja-acct="google"${SYNC.busy?' disabled':''}>${GLOGO}<span>Google로 로그인</span></button><button class="btn" type="button" data-ja-acct="mail">이메일 코드로 로그인</button></div></div>`;
+  if(SB_ON)return `<div class="ja-login">${lead}<div class="ja-login-acts"><a class="btn" href="${PAGES}#me/acct" target="_blank" rel="noopener">GitHub 페이지에서 로그인</a></div><p>이 미리보기 창에서는 로그인할 수 없어요.</p></div>`;
+  return '<div class="ja-login"><strong>채용 알림은 로그인한 계정에서만 볼 수 있어요</strong><p>로그인 기능이 아직 켜지지 않았어요.</p></div>'}
 async function signOut(){try{await sbFetch('/auth/v1/logout',{method:'POST'})}catch(_){}
   SESS=null;SPACE=null;LS.set('mwh.sb',null);LS.set('mwh.space',null);renderAcct();renderTracker();toast('로그아웃했어요. 이 기기의 기록은 그대로 있어요')}
-function renderAcct(){renderAcctBtn();const el=$('#acct');if(!el)return;let h='';
+function renderAcct(){renderAcctBtn();if(alertUid()!==ALERT_UID)collectJobAlerts();   // signed in or out: that account's alerts, or none
+  const el=$('#acct');if(!el)return;let h='';
   if(SB_ON&&SESS)h=`<div class="arow"><span class="adot ok"></span><div><b>${esc(SESS.email)}</b><span>${SYNC.busy?'동기화 중…':SYNC.err?'동기화 실패 — '+esc(SYNC.err):SYNC.at?'마지막 동기화 '+agoMin(SYNC.at):'아직 동기화 전'} · 로그인한 기기끼리 지원 현황·체크리스트가 맞춰져요</span></div></div>
     ${spaceHTML()}
     <div class="aacts"><button class="btn sm pri" type="button" data-a="sync"${SYNC.busy?' disabled':''}>지금 동기화</button><button class="btn sm" type="button" data-a="out">로그아웃</button><button class="btn sm" type="button" data-a="wipe">계정과 서버 기록 삭제</button></div>`;
@@ -224,7 +234,7 @@ $('#acct').addEventListener('click',async e=>{const b=e.target.closest('button[d
     try{await rpc('leave_space');SPACE=null;LS.set('mwh.space',null);renderAcct();renderTracker();toast('같이 관리에서 나왔어요')}catch(err){toast(spErr(err))}}
   else if(a==='out')signOut();
   else if(a==='wipe'){if(!confirm('서버에 저장된 내 지원 기록과 로그인 계정을 지웁니다. 같이 관리 중이면 그 공간에서도 빠지고, 남은 사람이 없으면 공유 기록도 지워져요. 이 기기의 기록은 남아요. 되돌릴 수 없어요. 계속할까요?'))return;
-    try{await rpc('delete_me');SESS=null;SPACE=null;LS.set('mwh.sb',null);LS.set('mwh.space',null);toast('계정과 서버 기록을 지웠어요')}catch(err){toast('삭제 실패: '+(err.message||err))}renderAcct();renderTracker()}
+    try{await rpc('delete_me');try{localStorage.removeItem(alertKey(SESS.uid))}catch(_){}SESS=null;SPACE=null;LS.set('mwh.sb',null);LS.set('mwh.space',null);toast('계정과 서버 기록을 지웠어요')}catch(err){toast('삭제 실패: '+(err.message||err))}renderAcct();renderTracker()}
   else if(a==='export')exportBackup()});
 function exportBackup(){const blob=new Blob([JSON.stringify({...localState(),log:LOG.map(({up,...e})=>e),exported:new Date().toISOString()},null,1)],{type:'application/json'});
   const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download='melbourne-whm-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2e3);toast('백업 파일을 내려받았어요')}

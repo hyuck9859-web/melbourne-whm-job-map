@@ -1,5 +1,7 @@
-/* In-app job alerts. Feed IDs and read state never leave this browser. */
-const ALERT_KEY='mwh.job-alerts.v1', ALERT_TTL=45*864e5, ALERT_MAX=12000;
+/* In-app job alerts, for a signed-in account only: signed out there is no feed and no badge, the bell asks to sign in.
+   State is kept on this device per account (mwh.job-alerts.v1.<uid>). Only the read marks (job and pick ids) go to the
+   account's own row, so the phone and the computer agree (70-sync.js); they are never shared in a 같이 관리 space. */
+const ALERT_KEY='mwh.job-alerts.v1', ALERT_TTL=45*864e5, ALERT_MAX=12000, ALERT_READ_MAX=500, ALERT_PICK_MAX=200;
 /* "추천": the list's "볼 만한 공고" picks that have an application deadline, built from the collected postings each time
    (title, pay, dates and deadline come from the posting; nothing is written by hand, so it changes when the posting does) */
 function pickedJobs(){
@@ -23,11 +25,11 @@ function advanceAlerts(raw,posts,at){
   if(!Number.isFinite(at)||at<state.at||!posts.length)return state;
   const migrate=state.schema!==2;
   if(!migrate&&at===state.at)return state;
-  const before=new Map(state.known),unread=new Set(state.unread);
+  const before=new Map(state.known),unread=new Set(state.unread),read=new Set(state.read||[]);
   for(const j of posts){
     if(!j.id)continue;
     const k=alertJobKey(j);
-    if(!migrate&&state.at&&!before.has(j.id)&&(!k||!before.has(k)))unread.add(j.id);
+    if(!migrate&&state.at&&!before.has(j.id)&&(!k||!before.has(k))&&!read.has(j.id))unread.add(j.id);
     before.set(j.id,at);
     if(k)before.set(k,at);
   }
@@ -52,7 +54,12 @@ function alertJobLevel(j,sources,now=Date.now()){
   const lowFit=PROF&&j._s&&j._s.score<50;
   return !ALERT_PART.has(j.type)||!j.pay||flags.some(x=>ALERT_RISKS.has(x))||lowFit||(dateOnly&&j.until===today)||tags.includes('rsa')&&!PROF?.sk?.rsa?'review':'priority';
 }
-let ALERTS=alertState(LS.get(ALERT_KEY,null));
+/* whose alerts: the signed-in account (SESS from 70-sync.js); nobody signed in, no alerts */
+const alertUid=()=>typeof SESS!=='undefined'&&SESS&&typeof SESS.uid==='string'&&SESS.uid&&(typeof SB_ON==='undefined'||SB_ON)?SESS.uid:'';
+const alertKey=u=>ALERT_KEY+'.'+u;
+let ALERT_UID='',ALERTS=alertState(null);
+try{localStorage.removeItem(ALERT_KEY)}catch(_){}   // alerts kept before they needed an account
+function alertAccount(){const u=alertUid();if(u!==ALERT_UID){ALERT_UID=u;ALERTS=alertState(u?LS.get(alertKey(u),null):null)}return u}
 const ad=$('#jobAlerts'),ab=$('#jobAlertsBtn'),al=$('#jobAlertsList'),ar=$('#jobAlertsRead');
 const livePicks=()=>pickedJobs().filter(j=>Date.parse(j.deadline)>=Date.now());
 let ALERT_REFRESH='idle';
@@ -68,9 +75,23 @@ const availableAlerts=(withHistory=false)=>{
   }
   return groups;
 };
-const persistAlerts=()=>LS.set(ALERT_KEY,ALERTS);
+const persistAlerts=()=>{if(ALERT_UID)LS.set(alertKey(ALERT_UID),ALERTS)};
+/* read: kept here and sent with the account (read marks only, newest kept) */
+function alertsRead(ids,pickIds){ids=[...ids];pickIds=[...pickIds];if(!ALERT_UID||!ids.length&&!pickIds.length)return;const gone=new Set(ids);
+  ALERTS={...ALERTS,history:[...new Set([...(ALERTS.history||[]),...ids])],unread:ALERTS.unread.filter(id=>!gone.has(id)),
+    read:[...new Set([...(ALERTS.read||[]),...ids])].slice(-ALERT_READ_MAX),readPicks:[...new Set([...ALERTS.readPicks,...pickIds])].slice(-ALERT_PICK_MAX)};
+  persistAlerts();if(typeof onLocalChange==='function')onLocalChange()}
+function alertSyncState(){return alertAccount()?{read:(ALERTS.read||[]).slice(-ALERT_READ_MAX),picks:ALERTS.readPicks.slice(-ALERT_PICK_MAX)}:null}
+/* read marks from the account's row (another device): plain id strings only */
+function mergeAlertSync(r){if(!r||typeof r!=='object'||!alertAccount())return 0;const ok=x=>typeof x==='string'&&x.length<=120;
+  const read=new Set(ALERTS.read||[]),picks=new Set(ALERTS.readPicks);
+  const addR=(Array.isArray(r.read)?r.read.filter(ok).slice(-ALERT_READ_MAX):[]).filter(x=>!read.has(x)),addP=(Array.isArray(r.picks)?r.picks.filter(ok).slice(-ALERT_PICK_MAX):[]).filter(x=>!picks.has(x));
+  if(!addR.length&&!addP.length)return 0;const gone=new Set(addR);
+  ALERTS={...ALERTS,read:[...read,...addR].slice(-ALERT_READ_MAX),readPicks:[...picks,...addP].slice(-ALERT_PICK_MAX),
+    history:[...new Set([...(ALERTS.history||[]),...ALERTS.unread.filter(id=>gone.has(id))])],unread:ALERTS.unread.filter(id=>!gone.has(id))};
+  persistAlerts();renderJobAlerts();return addR.length+addP.length}
 function collectJobAlerts(){
-  if(META.jobs&&JOBS.length){
+  if(alertAccount()&&META.jobs&&JOBS.length){
     const posts=JOBS.slice().sort((a,b)=>Number(META.jobs.sources?.[b.src]?.ok===true)-Number(META.jobs.sources?.[a.src]?.ok===true));
     const next=advanceAlerts(ALERTS,posts,Date.parse(META.jobs.generatedAt));
     if(next!==ALERTS){ALERTS=next;persistAlerts()}
@@ -124,6 +145,10 @@ function alertRowHTML({j,kind,fresh}){
   <div class="ja-links">${pick?`<a class="ja-link" data-alert-pick="${esc(j.id)}" href="${U(j.source)}" target="_blank" rel="noopener">공식 공고 ↗</a>${j.pd?`<a class="ja-link" data-alert-pick="${esc(j.id)}" href="${U(j.pd)}" target="_blank" rel="noopener">직무 안내 PDF ↗</a>`:''}${j.apply?`<a class="ja-link" data-alert-pick="${esc(j.id)}" href="${U(j.apply)}" target="_blank" rel="noopener">지원 양식 ↗</a>`:''}`:`<a class="ja-link" data-alert-job="${esc(j.id)}" href="${U(j.url)}" target="_blank" rel="noopener">원문 ↗</a>${j.until?`<span class="ja-sub">목록 마감 ${esc(j.until.slice(0,10))}</span>`:''}`}</div></li>`;
 }
 function renderJobAlerts(){
+  const on=!!alertAccount();ad.classList?.toggle('ja-out',!on);
+  if(!on){const badge=$('#jobAlertsCount');badge.hidden=true;badge.textContent='';ab.setAttribute('aria-label','채용 알림 (로그인하면 볼 수 있어요)');
+    if(!ad.open)return;$('#jaUnread').textContent='로그인한 계정의 알림만 보여요';
+    al.innerHTML=typeof alertLoginHTML==='function'?alertLoginHTML():'<div class="ja-login"><strong>로그인하면 채용 알림을 볼 수 있어요</strong></div>';return}
   const unread=availableAlerts(), picks=livePicks(), read=new Set(ALERTS.readPicks);
   const n=unread.priority.length+picks.filter(p=>!read.has(p.id)).length,badge=$('#jobAlertsCount');
   badge.hidden=!n;badge.textContent=n>99?'99+':n;
@@ -156,29 +181,26 @@ ab.addEventListener('click',()=>{
   if(!ad.open&&typeof ad.showModal==='function')ad.showModal();
   else if(!ad.open)ad.setAttribute('open','');
   renderJobAlerts();
-  if(typeof refreshData==='function')refreshData();
+  if(ALERT_UID&&typeof refreshData==='function')refreshData();
 });
 $('#jobAlertsClose').addEventListener('click',()=>typeof ad.close==='function'?ad.close():ad.removeAttribute('open'));
 ar.addEventListener('click',()=>{
-  const g=availableAlerts(),ids=new Set([...g.priority,...g.review].map(j=>j.id));
-  ALERTS={...ALERTS,history:[...new Set([...(ALERTS.history||[]),...ids])],unread:ALERTS.unread.filter(id=>!ids.has(id)),
-    readPicks:[...new Set([...ALERTS.readPicks,...livePicks().map(p=>p.id)])]};
-  persistAlerts();renderJobAlerts();
+  const g=availableAlerts();
+  alertsRead([...g.priority,...g.review].map(j=>j.id),livePicks().map(p=>p.id));renderJobAlerts();
 });
 $('#jobAlertsRefresh').addEventListener('click',()=>{
   ALERT_REFRESH='checking';renderJobAlerts();
   refreshData(true).then(r=>{ALERT_REFRESH=r;renderJobAlerts()}).catch(()=>{ALERT_REFRESH='fail';renderJobAlerts()});
 });
 al.addEventListener('click',e=>{
+  if(!ALERT_UID){const acc=e.target.closest('[data-ja-acct]');if(acc){if(acc.dataset.jaAcct!=='google')$('#jobAlertsClose').click();if(typeof acctGo==='function')acctGo(acc.dataset.jaAcct)}return}   // signed out: only the sign-in buttons
   if(e.target.closest('[data-alert-more]')){
     const first=JA_LIMIT_NOW;JA_LIMIT_NOW+=JA_LIMIT;renderJobAlerts();
     al.querySelectorAll?.('.job-alert')[first]?.focus();return;
   }
   const el=e.target.closest('a[data-alert-job],a[data-alert-pick]');if(!el)return;
   const j=el.dataset.alertJob,p=el.dataset.alertPick;
-  ALERTS={...ALERTS,history:j?[...new Set([...(ALERTS.history||[]),j])]:ALERTS.history,
-    unread:ALERTS.unread.filter(id=>id!==j),readPicks:p?[...new Set([...ALERTS.readPicks,p])]:ALERTS.readPicks};
-  persistAlerts();
+  alertsRead(j?[j]:[],p?[p]:[]);
   if(j&&el.getAttribute('href').startsWith('#')){const h=el.getAttribute('href');e.preventDefault();$('#jobAlertsClose').click();if(location.hash===h)route();else location.hash=h;renderJobAlerts()}
   else setTimeout(renderJobAlerts,0);
 });

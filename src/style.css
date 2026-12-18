@@ -791,6 +791,15 @@ a.ja-title:hover{text-decoration:underline}
 .ja-more,.ja-empty{text-align:center;padding:16px 0}
 .ja-empty{padding:30px 6px;color:var(--text-2);font-size:14px}
 .ja-empty p{margin:5px 0}
+/* signed out: the bell asks to sign in instead of listing alerts */
+.ja-out .ja-controls,.ja-out .ja-meta{display:none}
+.ja-out .ja-shell{height:auto}
+.ja-out .ja-list{flex:none;overflow:visible}
+.ja-login{display:grid;justify-items:center;gap:6px;padding:36px 6px 28px;text-align:center}
+.ja-login strong{font-size:16px}
+.ja-login p{margin:0;max-width:340px;color:var(--text-2);font-size:14px;line-height:1.55}
+.ja-login-acts{display:grid;gap:8px;width:min(300px,100%);margin:14px 0 6px}
+.ja-login-acts .gbtn,.ja-login-acts .btn{justify-content:center;width:100%}
 .ja-meta{border-top:1px solid var(--border);padding:0 22px;background:var(--muted)}
 .ja-meta summary{padding:9px 0;font-size:12px;font-weight:650;cursor:pointer}
 .ja-meta-body{max-height:min(22vh,180px);overflow:auto;padding-bottom:10px;font-size:12px;color:var(--text-2)}

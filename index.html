@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-GXsm8jdHQIcM8CYZ8/5d7Qu/Dr+Y69JAlBkbFdagh0Q=' https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/; worker-src 'self' blob: https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; frame-src https://www.google.com https://maps.google.com; connect-src 'self' https://hyuck9859-web.github.io https://cdn.jsdelivr.net https://*.supabase.co; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/TJiTMRA2sSSkmcd8LN2yX5cXbpdlb2PK9jpV4wOvqA=' https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/; worker-src 'self' blob: https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; frame-src https://www.google.com https://maps.google.com; connect-src 'self' https://hyuck9859-web.github.io https://cdn.jsdelivr.net https://*.supabase.co; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>멜버른 워홀 잡·집 지도</title>
@@ -814,6 +814,15 @@ a.ja-title:hover{text-decoration:underline}
 .ja-more,.ja-empty{text-align:center;padding:16px 0}
 .ja-empty{padding:30px 6px;color:var(--text-2);font-size:14px}
 .ja-empty p{margin:5px 0}
+/* signed out: the bell asks to sign in instead of listing alerts */
+.ja-out .ja-controls,.ja-out .ja-meta{display:none}
+.ja-out .ja-shell{height:auto}
+.ja-out .ja-list{flex:none;overflow:visible}
+.ja-login{display:grid;justify-items:center;gap:6px;padding:36px 6px 28px;text-align:center}
+.ja-login strong{font-size:16px}
+.ja-login p{margin:0;max-width:340px;color:var(--text-2);font-size:14px;line-height:1.55}
+.ja-login-acts{display:grid;gap:8px;width:min(300px,100%);margin:14px 0 6px}
+.ja-login-acts .gbtn,.ja-login-acts .btn{justify-content:center;width:100%}
 .ja-meta{border-top:1px solid var(--border);padding:0 22px;background:var(--muted)}
 .ja-meta summary{padding:9px 0;font-size:12px;font-weight:650;cursor:pointer}
 .ja-meta-body{max-height:min(22vh,180px);overflow:auto;padding-bottom:10px;font-size:12px;color:var(--text-2)}
@@ -3239,8 +3248,10 @@ addEventListener('online',()=>{renderList();refreshData(true)});
 $('#refreshBtn').onclick=async()=>{const b=$('#refreshBtn');b.disabled=true;b.classList.add('spin');
   const r=navigator.onLine===false?'fail':await refreshData(true);b.disabled=false;b.classList.remove('spin');
   if(r==='same')toast(`이미 최신이에요 · ${melFmt(META.jobs.generatedAt)} 수집`);else if(r==='fail')toast('인터넷 연결을 확인해 주세요');else if(r==='skip')toast('잠시 후 다시 시도해 주세요')};
-/* In-app job alerts. Feed IDs and read state never leave this browser. */
-const ALERT_KEY='mwh.job-alerts.v1', ALERT_TTL=45*864e5, ALERT_MAX=12000;
+/* In-app job alerts, for a signed-in account only: signed out there is no feed and no badge, the bell asks to sign in.
+   State is kept on this device per account (mwh.job-alerts.v1.<uid>). Only the read marks (job and pick ids) go to the
+   account's own row, so the phone and the computer agree (70-sync.js); they are never shared in a 같이 관리 space. */
+const ALERT_KEY='mwh.job-alerts.v1', ALERT_TTL=45*864e5, ALERT_MAX=12000, ALERT_READ_MAX=500, ALERT_PICK_MAX=200;
 /* "추천": the list's "볼 만한 공고" picks that have an application deadline, built from the collected postings each time
    (title, pay, dates and deadline come from the posting; nothing is written by hand, so it changes when the posting does) */
 function pickedJobs(){
@@ -3264,11 +3275,11 @@ function advanceAlerts(raw,posts,at){
   if(!Number.isFinite(at)||at<state.at||!posts.length)return state;
   const migrate=state.schema!==2;
   if(!migrate&&at===state.at)return state;
-  const before=new Map(state.known),unread=new Set(state.unread);
+  const before=new Map(state.known),unread=new Set(state.unread),read=new Set(state.read||[]);
   for(const j of posts){
     if(!j.id)continue;
     const k=alertJobKey(j);
-    if(!migrate&&state.at&&!before.has(j.id)&&(!k||!before.has(k)))unread.add(j.id);
+    if(!migrate&&state.at&&!before.has(j.id)&&(!k||!before.has(k))&&!read.has(j.id))unread.add(j.id);
     before.set(j.id,at);
     if(k)before.set(k,at);
   }
@@ -3293,7 +3304,12 @@ function alertJobLevel(j,sources,now=Date.now()){
   const lowFit=PROF&&j._s&&j._s.score<50;
   return !ALERT_PART.has(j.type)||!j.pay||flags.some(x=>ALERT_RISKS.has(x))||lowFit||(dateOnly&&j.until===today)||tags.includes('rsa')&&!PROF?.sk?.rsa?'review':'priority';
 }
-let ALERTS=alertState(LS.get(ALERT_KEY,null));
+/* whose alerts: the signed-in account (SESS from 70-sync.js); nobody signed in, no alerts */
+const alertUid=()=>typeof SESS!=='undefined'&&SESS&&typeof SESS.uid==='string'&&SESS.uid&&(typeof SB_ON==='undefined'||SB_ON)?SESS.uid:'';
+const alertKey=u=>ALERT_KEY+'.'+u;
+let ALERT_UID='',ALERTS=alertState(null);
+try{localStorage.removeItem(ALERT_KEY)}catch(_){}   // alerts kept before they needed an account
+function alertAccount(){const u=alertUid();if(u!==ALERT_UID){ALERT_UID=u;ALERTS=alertState(u?LS.get(alertKey(u),null):null)}return u}
 const ad=$('#jobAlerts'),ab=$('#jobAlertsBtn'),al=$('#jobAlertsList'),ar=$('#jobAlertsRead');
 const livePicks=()=>pickedJobs().filter(j=>Date.parse(j.deadline)>=Date.now());
 let ALERT_REFRESH='idle';
@@ -3309,9 +3325,23 @@ const availableAlerts=(withHistory=false)=>{
   }
   return groups;
 };
-const persistAlerts=()=>LS.set(ALERT_KEY,ALERTS);
+const persistAlerts=()=>{if(ALERT_UID)LS.set(alertKey(ALERT_UID),ALERTS)};
+/* read: kept here and sent with the account (read marks only, newest kept) */
+function alertsRead(ids,pickIds){ids=[...ids];pickIds=[...pickIds];if(!ALERT_UID||!ids.length&&!pickIds.length)return;const gone=new Set(ids);
+  ALERTS={...ALERTS,history:[...new Set([...(ALERTS.history||[]),...ids])],unread:ALERTS.unread.filter(id=>!gone.has(id)),
+    read:[...new Set([...(ALERTS.read||[]),...ids])].slice(-ALERT_READ_MAX),readPicks:[...new Set([...ALERTS.readPicks,...pickIds])].slice(-ALERT_PICK_MAX)};
+  persistAlerts();if(typeof onLocalChange==='function')onLocalChange()}
+function alertSyncState(){return alertAccount()?{read:(ALERTS.read||[]).slice(-ALERT_READ_MAX),picks:ALERTS.readPicks.slice(-ALERT_PICK_MAX)}:null}
+/* read marks from the account's row (another device): plain id strings only */
+function mergeAlertSync(r){if(!r||typeof r!=='object'||!alertAccount())return 0;const ok=x=>typeof x==='string'&&x.length<=120;
+  const read=new Set(ALERTS.read||[]),picks=new Set(ALERTS.readPicks);
+  const addR=(Array.isArray(r.read)?r.read.filter(ok).slice(-ALERT_READ_MAX):[]).filter(x=>!read.has(x)),addP=(Array.isArray(r.picks)?r.picks.filter(ok).slice(-ALERT_PICK_MAX):[]).filter(x=>!picks.has(x));
+  if(!addR.length&&!addP.length)return 0;const gone=new Set(addR);
+  ALERTS={...ALERTS,read:[...read,...addR].slice(-ALERT_READ_MAX),readPicks:[...picks,...addP].slice(-ALERT_PICK_MAX),
+    history:[...new Set([...(ALERTS.history||[]),...ALERTS.unread.filter(id=>gone.has(id))])],unread:ALERTS.unread.filter(id=>!gone.has(id))};
+  persistAlerts();renderJobAlerts();return addR.length+addP.length}
 function collectJobAlerts(){
-  if(META.jobs&&JOBS.length){
+  if(alertAccount()&&META.jobs&&JOBS.length){
     const posts=JOBS.slice().sort((a,b)=>Number(META.jobs.sources?.[b.src]?.ok===true)-Number(META.jobs.sources?.[a.src]?.ok===true));
     const next=advanceAlerts(ALERTS,posts,Date.parse(META.jobs.generatedAt));
     if(next!==ALERTS){ALERTS=next;persistAlerts()}
@@ -3365,6 +3395,10 @@ function alertRowHTML({j,kind,fresh}){
   <div class="ja-links">${pick?`<a class="ja-link" data-alert-pick="${esc(j.id)}" href="${U(j.source)}" target="_blank" rel="noopener">공식 공고 ↗</a>${j.pd?`<a class="ja-link" data-alert-pick="${esc(j.id)}" href="${U(j.pd)}" target="_blank" rel="noopener">직무 안내 PDF ↗</a>`:''}${j.apply?`<a class="ja-link" data-alert-pick="${esc(j.id)}" href="${U(j.apply)}" target="_blank" rel="noopener">지원 양식 ↗</a>`:''}`:`<a class="ja-link" data-alert-job="${esc(j.id)}" href="${U(j.url)}" target="_blank" rel="noopener">원문 ↗</a>${j.until?`<span class="ja-sub">목록 마감 ${esc(j.until.slice(0,10))}</span>`:''}`}</div></li>`;
 }
 function renderJobAlerts(){
+  const on=!!alertAccount();ad.classList?.toggle('ja-out',!on);
+  if(!on){const badge=$('#jobAlertsCount');badge.hidden=true;badge.textContent='';ab.setAttribute('aria-label','채용 알림 (로그인하면 볼 수 있어요)');
+    if(!ad.open)return;$('#jaUnread').textContent='로그인한 계정의 알림만 보여요';
+    al.innerHTML=typeof alertLoginHTML==='function'?alertLoginHTML():'<div class="ja-login"><strong>로그인하면 채용 알림을 볼 수 있어요</strong></div>';return}
   const unread=availableAlerts(), picks=livePicks(), read=new Set(ALERTS.readPicks);
   const n=unread.priority.length+picks.filter(p=>!read.has(p.id)).length,badge=$('#jobAlertsCount');
   badge.hidden=!n;badge.textContent=n>99?'99+':n;
@@ -3397,42 +3431,39 @@ ab.addEventListener('click',()=>{
   if(!ad.open&&typeof ad.showModal==='function')ad.showModal();
   else if(!ad.open)ad.setAttribute('open','');
   renderJobAlerts();
-  if(typeof refreshData==='function')refreshData();
+  if(ALERT_UID&&typeof refreshData==='function')refreshData();
 });
 $('#jobAlertsClose').addEventListener('click',()=>typeof ad.close==='function'?ad.close():ad.removeAttribute('open'));
 ar.addEventListener('click',()=>{
-  const g=availableAlerts(),ids=new Set([...g.priority,...g.review].map(j=>j.id));
-  ALERTS={...ALERTS,history:[...new Set([...(ALERTS.history||[]),...ids])],unread:ALERTS.unread.filter(id=>!ids.has(id)),
-    readPicks:[...new Set([...ALERTS.readPicks,...livePicks().map(p=>p.id)])]};
-  persistAlerts();renderJobAlerts();
+  const g=availableAlerts();
+  alertsRead([...g.priority,...g.review].map(j=>j.id),livePicks().map(p=>p.id));renderJobAlerts();
 });
 $('#jobAlertsRefresh').addEventListener('click',()=>{
   ALERT_REFRESH='checking';renderJobAlerts();
   refreshData(true).then(r=>{ALERT_REFRESH=r;renderJobAlerts()}).catch(()=>{ALERT_REFRESH='fail';renderJobAlerts()});
 });
 al.addEventListener('click',e=>{
+  if(!ALERT_UID){const acc=e.target.closest('[data-ja-acct]');if(acc){if(acc.dataset.jaAcct!=='google')$('#jobAlertsClose').click();if(typeof acctGo==='function')acctGo(acc.dataset.jaAcct)}return}   // signed out: only the sign-in buttons
   if(e.target.closest('[data-alert-more]')){
     const first=JA_LIMIT_NOW;JA_LIMIT_NOW+=JA_LIMIT;renderJobAlerts();
     al.querySelectorAll?.('.job-alert')[first]?.focus();return;
   }
   const el=e.target.closest('a[data-alert-job],a[data-alert-pick]');if(!el)return;
   const j=el.dataset.alertJob,p=el.dataset.alertPick;
-  ALERTS={...ALERTS,history:j?[...new Set([...(ALERTS.history||[]),j])]:ALERTS.history,
-    unread:ALERTS.unread.filter(id=>id!==j),readPicks:p?[...new Set([...ALERTS.readPicks,p])]:ALERTS.readPicks};
-  persistAlerts();
+  alertsRead(j?[j]:[],p?[p]:[]);
   if(j&&el.getAttribute('href').startsWith('#')){const h=el.getAttribute('href');e.preventDefault();$('#jobAlertsClose').click();if(location.hash===h)route();else location.hash=h;renderJobAlerts()}
   else setTimeout(renderJobAlerts,0);
 });
 /* ---------- account: Google sign-in (or an emailed code), 같이 관리 (a space two people share), history, backup ----------
    Synced to the person's own row: saved jobs/places/homes with status, memo and next date (saved, DEL), hidden posts (HIDE),
-   the checklists (CHECK, CHECKT). In a space, the tracker and checklists are also shared with the other member, and every
+   the checklists (CHECK, CHECKT), and which job alerts were read (alerts; personal, never sent to a space). In a space, the tracker and checklists are also shared with the other member, and every
    change is logged with the name each person chose (space_log). Hidden posts stay personal.
    Not synced: the resume profile and the arrival date. They stay on this device, as the resume page promises. */
 /* var, not const/let: putSaved() may call onLocalChange() while the page is still starting, before this file has run */
 var SB_ON=!!(SB.url&&SB.key);
 var SESS=LS.get('mwh.sb',null),SYNC={busy:false,at:LS.get('mwh.syncAt',0),err:'',step:'email',email:'',mail:false,join:false};
 var SPACE=LS.get('mwh.space',null);   // {id, me, code, members:[{uid,name}]}
-const localState=()=>({app:'mwh',v:2,saved,del:DEL,hide:HIDE,check:CHECK,checkT:CHECKT,checkU:LS.get('mwh.checkU',0)});
+const localState=()=>({app:'mwh',v:2,saved,del:DEL,hide:HIDE,check:CHECK,checkT:CHECKT,checkU:LS.get('mwh.checkU',0),alerts:alertSyncState()});
 const sharedState=()=>({app:'mwh',v:2,saved,del:DEL,check:CHECK,checkT:CHECKT});
 
 /* only the fields the tracker shows, as plain strings/numbers: data from a file or the server is never trusted as markup */
@@ -3456,6 +3487,7 @@ function mergeState(r){if(!r||typeof r!=='object')return 0;let n=0;const rs=r.sa
   else if(rc&&(+r.checkU||0)>LS.get('mwh.checkU',0)){for(const k in rc)if(typeof rc[k]==='boolean'&&k.length<=40){if(CHECK[k]!==rc[k])n++;CHECK[k]=rc[k];CHECKT[k]=+r.checkU}}
   LS.set('mwh.check',CHECK);LS.set('mwh.checkT',CHECKT);if((+r.checkU||0)>LS.get('mwh.checkU',0))LS.set('mwh.checkU',+r.checkU);
   if(Array.isArray(r.log))mergeLog(r.log);
+  mergeAlertSync(r.alerts);   // read marks only; ignored when nobody is signed in
   LASTS=sigs();PREVS=JSON.parse(JSON.stringify(saved));LS.set('mwh.saved',saved);LS.set('mwh.del',DEL);
   if(n){renderTracker();renderSum();renderGuide()}
   return n}
@@ -3597,16 +3629,25 @@ function acctMenu(open){const p=$('#acctPop'),b=$('#acctBtn');if(open===undefine
 $('#acctBtn').addEventListener('click',e=>{e.stopPropagation();acctMenu()});
 document.addEventListener('click',e=>{if(!$('#acctPop').hidden&&!e.target.closest('#acctPop'))acctMenu(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#acctPop').hidden){acctMenu(false);$('#acctBtn').focus()}});
+/* sign in with Google, or go to the account card (email code, 같이 관리, backup); also used by the alert bell */
+function acctGo(a){if(a==='google'){googleLogin().catch(err=>toast('로그인을 시작하지 못했어요: '+(err.message||err)));return}
+  if(a==='mail'){SYNC.mail=true;renderAcct()}location.hash='#me/acct';
+  setTimeout(()=>{$('#acct').scrollIntoView({block:'start'});const i=a==='mail'&&$('#aEmail');i&&i.focus({preventScroll:true})},150)}   // again after the page has drawn
 $('#acctPop').addEventListener('click',e=>{const b=e.target.closest('[data-am]');if(!b)return;const a=b.dataset.am;
-  if(a==='google'){googleLogin().catch(err=>toast('로그인을 시작하지 못했어요: '+(err.message||err)));return}
+  if(a==='google'){acctGo(a);return}
   acctMenu(false);
   if(a==='sync')syncNow(true);
   else if(a==='out')signOut();
-  else{if(a==='mail'){SYNC.mail=true;renderAcct()}location.hash='#me/acct';
-    setTimeout(()=>{$('#acct').scrollIntoView({block:'start'});const i=a==='mail'&&$('#aEmail');i&&i.focus({preventScroll:true})},150)}});   // again after the page has drawn
+  else acctGo(a)});
+/* the alert bell while signed out: alerts belong to an account */
+function alertLoginHTML(){const lead='<strong>로그인하면 채용 알림을 볼 수 있어요</strong><p>새 공고와 마감이 다가오는 추천 공고를 계정마다 따로 모아요. 읽음 표시는 로그인한 휴대폰·컴퓨터끼리 맞춰져요.</p>';
+  if(SB_ON&&CAN)return `<div class="ja-login">${lead}<div class="ja-login-acts"><button class="gbtn" type="button" data-ja-acct="google"${SYNC.busy?' disabled':''}>${GLOGO}<span>Google로 로그인</span></button><button class="btn" type="button" data-ja-acct="mail">이메일 코드로 로그인</button></div></div>`;
+  if(SB_ON)return `<div class="ja-login">${lead}<div class="ja-login-acts"><a class="btn" href="${PAGES}#me/acct" target="_blank" rel="noopener">GitHub 페이지에서 로그인</a></div><p>이 미리보기 창에서는 로그인할 수 없어요.</p></div>`;
+  return '<div class="ja-login"><strong>채용 알림은 로그인한 계정에서만 볼 수 있어요</strong><p>로그인 기능이 아직 켜지지 않았어요.</p></div>'}
 async function signOut(){try{await sbFetch('/auth/v1/logout',{method:'POST'})}catch(_){}
   SESS=null;SPACE=null;LS.set('mwh.sb',null);LS.set('mwh.space',null);renderAcct();renderTracker();toast('로그아웃했어요. 이 기기의 기록은 그대로 있어요')}
-function renderAcct(){renderAcctBtn();const el=$('#acct');if(!el)return;let h='';
+function renderAcct(){renderAcctBtn();if(alertUid()!==ALERT_UID)collectJobAlerts();   // signed in or out: that account's alerts, or none
+  const el=$('#acct');if(!el)return;let h='';
   if(SB_ON&&SESS)h=`<div class="arow"><span class="adot ok"></span><div><b>${esc(SESS.email)}</b><span>${SYNC.busy?'동기화 중…':SYNC.err?'동기화 실패 — '+esc(SYNC.err):SYNC.at?'마지막 동기화 '+agoMin(SYNC.at):'아직 동기화 전'} · 로그인한 기기끼리 지원 현황·체크리스트가 맞춰져요</span></div></div>
     ${spaceHTML()}
     <div class="aacts"><button class="btn sm pri" type="button" data-a="sync"${SYNC.busy?' disabled':''}>지금 동기화</button><button class="btn sm" type="button" data-a="out">로그아웃</button><button class="btn sm" type="button" data-a="wipe">계정과 서버 기록 삭제</button></div>`;
@@ -3649,7 +3690,7 @@ $('#acct').addEventListener('click',async e=>{const b=e.target.closest('button[d
     try{await rpc('leave_space');SPACE=null;LS.set('mwh.space',null);renderAcct();renderTracker();toast('같이 관리에서 나왔어요')}catch(err){toast(spErr(err))}}
   else if(a==='out')signOut();
   else if(a==='wipe'){if(!confirm('서버에 저장된 내 지원 기록과 로그인 계정을 지웁니다. 같이 관리 중이면 그 공간에서도 빠지고, 남은 사람이 없으면 공유 기록도 지워져요. 이 기기의 기록은 남아요. 되돌릴 수 없어요. 계속할까요?'))return;
-    try{await rpc('delete_me');SESS=null;SPACE=null;LS.set('mwh.sb',null);LS.set('mwh.space',null);toast('계정과 서버 기록을 지웠어요')}catch(err){toast('삭제 실패: '+(err.message||err))}renderAcct();renderTracker()}
+    try{await rpc('delete_me');try{localStorage.removeItem(alertKey(SESS.uid))}catch(_){}SESS=null;SPACE=null;LS.set('mwh.sb',null);LS.set('mwh.space',null);toast('계정과 서버 기록을 지웠어요')}catch(err){toast('삭제 실패: '+(err.message||err))}renderAcct();renderTracker()}
   else if(a==='export')exportBackup()});
 function exportBackup(){const blob=new Blob([JSON.stringify({...localState(),log:LOG.map(({up,...e})=>e),exported:new Date().toISOString()},null,1)],{type:'application/json'});
   const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download='melbourne-whm-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2e3);toast('백업 파일을 내려받았어요')}

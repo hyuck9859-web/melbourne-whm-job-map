@@ -1,6 +1,6 @@
 -- Melbourne WHM job map: login sync storage. Run once in Supabase → SQL Editor (running it again is safe).
 --
--- user_state   one row per signed-in person (their own devices): saved posts, hidden posts, checklist.
+-- user_state   one row per signed-in person (their own devices): saved posts, hidden posts, checklist, job alert read marks.
 -- spaces       "같이 관리": two people share one tracker. Made and joined only through the functions below.
 -- space_state  the shared tracker and checklist of a space (one row, rev counts writes so two phones never overwrite
 --              each other: a write only lands on the rev it read).

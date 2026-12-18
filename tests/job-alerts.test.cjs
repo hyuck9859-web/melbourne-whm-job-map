@@ -6,21 +6,22 @@ const path=require('node:path');
 const source=fs.readFileSync(path.join(__dirname,'../src/js/69-alerts.js'),'utf8');
 const t0=Date.parse('2026-12-11T00:00:00Z');
 const sample=(id,over={})=>({id,title:id,url:'https://example.com/job',ll:[-37.81,144.96],posted:new Date(t0).toISOString(),src:'crown',type:'캐주얼',pay:'A$34',tags:[],flags:[],...over});
-function fixture(state){
-  const elements=new Map(),data=new Map(state?[['mwh.job-alerts.v1',state]]:[]);
+const KEY='mwh.job-alerts.v1.u1';   // alerts are kept per signed-in account
+function fixture(state,sess={uid:'u1'}){
+  const elements=new Map(),data=new Map(state?[[KEY,state]]:[]);
   class FakeDate extends Date {static now(){return t0}}
   const element=id=>{
     if(!elements.has(id))elements.set(id,{handlers:{},open:false,hidden:true,innerHTML:'',attrs:{},addEventListener(name,fn){this.handlers[name]=fn},setAttribute(k,v){this.attrs[k]=v},showModal(){this.open=true},close(){this.open=false},click(){this.handlers.click()}});
     return elements.get(id);
   };
-  const ctx=vm.createContext({$:element,Date:FakeDate,LS:{get:(k,d)=>data.get(k)??d,set:(k,v)=>data.set(k,v)},
+  const ctx=vm.createContext({SESS:sess,$:element,Date:FakeDate,LS:{get:(k,d)=>data.get(k)??d,set:(k,v)=>data.set(k,v)},
     META:{jobs:null},JOBS:[],OLD_D:30,isHid:()=>false,isSenior:j=>j.senior,expired:()=>false,ageOf:()=>0,areaName:()=> 'CBD',
     melFmt:s=>s,SRCN:{crown:'Crown',hojubada:'호주바다'},
     picks:()=>[{id:'micf:foh',title:'Front of House Attendant',org:'Melbourne International Comedy Festival',src:'micf',type:'캐주얼',
       url:'https://www.comedyfestival.com.au/about-us/work-with-us',apply:'https://airtable.com/app/form',dates:{close:'2027-01-03T12:59:00Z'}}],
     payKo:()=>'시급 A$34.45(캐주얼 가산 포함)',briefHTML:()=>'<p>요약</p>',tzTxt:()=>'1/3(일) 밤 9:59',FLAGL:{cash:['현금 지급 언급']},esc:s=>String(s).replace(/</g,'&lt;'),U:s=>s,PROF:null,setTimeout:fn=>fn(),location:{hash:'#homes/hbh:test'},route:()=>{}});
   vm.runInContext(source,ctx);
-  return {element,ctx,state:()=>data.get('mwh.job-alerts.v1'),run:code=>vm.runInContext(code,ctx),feed:(at,ids)=>{ctx.META.jobs={generatedAt:new Date(at).toISOString(),sources:{crown:{ok:true},hojubada:{ok:false,paused:true}}};ctx.JOBS=ids.map(x=>typeof x==='string'?sample(x):x);vm.runInContext('collectJobAlerts()',ctx)}};
+  return {element,ctx,data,state:()=>data.get(KEY),run:code=>vm.runInContext(code,ctx),feed:(at,ids)=>{ctx.META.jobs={generatedAt:new Date(at).toISOString(),sources:{crown:{ok:true},hojubada:{ok:false,paused:true}}};ctx.JOBS=ids.map(x=>typeof x==='string'?sample(x):x);vm.runInContext('collectJobAlerts()',ctx)}};
 }
 test('initial baseline, new items, stale snapshot, reload, and reappearance',()=>{
   const f=fixture();
@@ -81,4 +82,23 @@ test('large list paginates without losing results, and search can find an item b
   assert.match(list.innerHTML,/새 알림을 모두 확인했어요/);
   f.element('#jobAlertsTabs').handlers.click({target:{closest:()=>({dataset:{jaFilter:'all'}})}});
   assert.match(list.innerHTML,/알림 65건/);assert.equal(rows(),12);
+});
+test('signed out: no badge and no feed, the bell asks to sign in',()=>{
+  const f=fixture(null,null);f.feed(t0,['existing']);f.feed(t0+1000,['job:42']);
+  assert.equal(f.element('#jobAlertsCount').hidden,true);assert.equal(f.data.size,0);
+  f.element('#jobAlertsBtn').click();assert.match(f.element('#jobAlertsList').innerHTML,/로그인하면 채용 알림/);
+  assert.doesNotMatch(f.element('#jobAlertsList').innerHTML,/job%3A42|Front of House/);
+});
+test('each account keeps its own alerts; a new account starts from the current list',()=>{
+  const f=fixture();f.feed(t0,['existing']);f.feed(t0+1000,['existing','new']);assert.equal(f.state().unread.join(),'new');
+  f.ctx.SESS={uid:'u2'};f.run('collectJobAlerts()');
+  assert.equal(f.data.get('mwh.job-alerts.v1.u2').unread.length,0);assert.equal(f.state().unread.join(),'new');
+  f.ctx.SESS=null;f.run('collectJobAlerts()');assert.equal(f.element('#jobAlertsCount').hidden,true);
+});
+test('read marks from another device of the same account clear the alert and keep it read',()=>{
+  const f=fixture();f.feed(t0,['existing']);f.feed(t0+1000,['existing','new','other']);
+  f.run("mergeAlertSync({read:['new','later',42,'x'.repeat(200)],picks:['pick:micf:foh']})");
+  assert.equal(f.state().unread.join(),'other');assert.deepEqual([...f.state().read],['new','later']);
+  assert.equal(f.run('alertSyncState()').picks.join(),'pick:micf:foh');
+  f.feed(t0+2000,['existing','new','other','later']);assert.equal(f.state().unread.join(),'other');
 });
