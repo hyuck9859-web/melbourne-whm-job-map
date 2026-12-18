@@ -87,7 +87,7 @@ const HSTEPS=[
 ['hs1','첫 1~2주 숙소만 먼저 예약','장기 방은 도착해서 직접 보고 정하는 게 안전해요. 시티나 기차역 가까운 호스텔·단기 쉐어에 머물면 인스펙션 다니기 편해요. (실전 팁)','!short','단기 가능 매물 보기'],
 ['hs2','예산 정하기','주급 대비 렌트를 계산해 보세요. 실수령의 30% 안쪽이면 여유 있는 편이에요.','#guide/budget','렌트 계산'],
 ['hs3','동네 고르기','동네별 시세, 시티까지 거리, 근처 공고 수를 비교하세요. 일터가 정해지면 매물 목록을 \'저장한 일터 근처\' 순으로 정렬할 수 있어요.','#guide/areas','동네별 시세'],
-['hs4','매물 찾고 문의하기','이 지도(호주바다)와 Flatmates·페이스북 그룹을 같이 보세요. 문의 문구에 물어볼 것이 다 들어 있어요.','#guide/tpl','문의 문구'],
+['hs4','매물 찾고 문의하기','이 지도(호주바다)와 Flatmates·페이스북 그룹을 같이 보세요. 문의 문구에 물어볼 것이 다 들어 있어요.','#guide/htpl','문의 문구'],
 ['hs9','계약 형태 확인하기','집주인과 직접 계약인지, 기존 세입자에게 빌리는 서블렛인지, 루밍하우스·하숙인지에 따라 지켜지는 권리가 달라요. 문의할 때 먼저 물어보세요.','#guide/types','계약 형태'],
 ['hs5','직접 보고 체크하기','집을 직접(또는 영상 통화로) 보기 전에는 돈을 보내지 않습니다. 매물을 저장하면 상세 화면에서 인스펙션 체크리스트를 쓸 수 있어요.','#guide/inspect','집 보러 가기'],
 ['hs6','계약서 읽고 본드 내기','렌트 계약은 쿨링오프가 없어요. 서명 전 체크리스트를 다 채우고, 본드가 1개월치 이하인지 확인해요. 본드는 RTBA에 직접 낼 수도 있어요.','#guide/rent','서명 전 체크리스트'],
@@ -98,7 +98,7 @@ const SIGN=[
 ['sg1','계약 형태와 계약서 속 이름을 확인했다','서블렛이라면 집주인의 서면 허락이 있는지도요.'],
 ['sg2','렌트 금액·내는 주기·내는 방법이 계약서에 적혀 있다','렌트를 내는 데 수수료를 받는 조항은 불법이에요.'],
 ['sg3','본드가 1개월치 렌트 이하이고 RTBA에 등록한다','RTBA에 직접 내겠다고 서면으로 말할 수도 있어요.'],
-['sg4','선불 렌트가 한도 안이다','주 단위로 내면 14일 치, 그 외에는 한 달 치까지 (루밍하우스는 14일 치).'],
+['sg4','선불 렌트가 한도 안이다','주 단위로 내면 14일 치, 그 외에는 한 달 치까지 (루밍하우스는 14일 치, 주 렌트 $900 넘는 집은 예외).'],
 ['sg5','계약 기간·최소 거주 기간·나갈 때 노티스를 확인했다','계약이 끝날 때 나가려면 28일 전 서면 노티스가 기본이에요.'],
 ['sg6','빌(전기·가스·물·인터넷) 포함 여부와 나누는 방법이 글로 있다',''],
 ['sg7','집 규칙(손님·청소·흡연 등)을 읽었고 받아들일 수 있다',''],
@@ -107,16 +107,48 @@ const SIGN=[
 const INSPECT=['방과 집을 직접(또는 영상 통화로) 봤다','렌트·본드·노티스·최소 거주 기간을 문자나 계약서로 받았다','본드가 1개월치 렌트 이하이고 RTBA에 등록해 준다고 했다','빌(전기·가스·인터넷) 포함 여부와 나누는 방법을 들었다','같이 사는 사람 수와 화장실 수를 확인했다','곰팡이·습기·누수 흔적이 없다','난방이 된다 (거실 고정 난방기는 법정 최소 기준)','현관문이 잠기고, 방문 잠금장치와 개인 열쇠가 있다','온수와 수압을 직접 틀어 봤다','역·정류장에서 오는 길을 밤에도 걸을 만하다','계약 형태와 계약서에 있는 이름을 확인했다 (서블렛이면 집주인 허락)'];   // append only: saved checks are stored by position
 const ckList=L=>L.map(([k,t,d,u,l])=>`<li><label><input type="checkbox" data-ck="${k}" ${CHECK[k]?'checked':''}><span>${t}<small>${esc(d)}${u?(u.startsWith('!')?` <button type="button" class="linkbtn" data-go="${u.slice(1)}">${l}</button>`:` <a href="${u}"${u.startsWith('#')?'':' target="_blank" rel="noopener"'}>${l}</a>`):''}</small></span></label></li>`).join('');
 function renderGuide(){
-  $('#flagRows').innerHTML=Object.values(FLAGL).map(([a,b,c,u])=>`<tr><td><span class="badge ${a==='트라이얼 있음'?'b':'w'}">${a}</span></td><td>${esc(b)}</td><td>${esc(c)}${u?` <a href="${u}" target="_blank" rel="noopener">근거</a>`:''}</td></tr>`).join('')+Object.entries(HFLAGL).map(([k,[a,c,u]])=>`<tr><td><span class="badge w">${a}</span></td><td>${HFIND[k]||''}</td><td>${esc(c)}${u?` <a href="${u}" target="_blank" rel="noopener">근거</a>`:''}</td></tr>`).join('');
-  $('#hsteps').innerHTML=ckList(HSTEPS);$('#sgsteps').innerHTML=ckList(SIGN);$('#inspList').innerHTML=INSPECT.map(t=>`<li>${esc(t)}</li>`).join('');rcalc();renderAreas();
-  $('#tpls').innerHTML=Object.entries(TPL).map(([k,[t,d,body]])=>`<div class="tpl card"><h4>${t}</h4><p>${d}</p><pre>${esc(body)}</pre><button class="btn sm" type="button" data-tpl="${k}">복사</button></div>`).join('');
+  $('#flagRows').innerHTML=Object.values(FLAGL).map(([a,b,c,u])=>flagFx(a,esc(b),c,u,a==='트라이얼 있음'?'b':'w')).join('');
+  $('#hflagRows').innerHTML=Object.entries(HFLAGL).map(([k,[a,c,u]])=>flagFx(a,HFIND[k]||'',c,u,'w')).join('');
+  $$('.gst[data-hs]').forEach(d=>{d.querySelector('.gst-ck').innerHTML=d.dataset.hs.split(' ').map(k=>prepItemHTML(gstRow(k))).join('')});
+  $('#sgsteps').innerHTML=ckList(SIGN);$('#inspList').innerHTML=INSPECT.map(t=>`<li>${esc(t)}</li>`).join('');rcalc();renderAreas();gstHead();gstFoot();
+  $$('[data-tpls]').forEach(el=>{el.innerHTML=el.dataset.tpls.split(' ').map(k=>{const[t,d,body]=TPL[k];return `<div class="tpl card"><h4>${t}</h4><p>${d}</p><pre>${esc(body)}</pre><button class="btn sm" type="button" data-tpl="${k}">복사</button></div>`}).join('')});
   calc();renderPrep()}
+const flagFx=(a,find,check,u,cls)=>`<details class="fx"><summary><span>찾는 말: ${find}</span><b><span class="badge ${cls}">${a}</span></b></summary><ul><li>${esc(check)}</li></ul>${u?`<p class="fx-src"><a class="src" href="${u}" target="_blank" rel="noopener">근거</a></p>`:''}</details>`;
+/* guide steps (<details class="gst" data-hs="tfn pw_pay">): the same rows as the 준비 checklist (HSTEPS or PREP, same CHECK keys),
+   without the links back into the guide itself; the rent step also counts the sign-before list.
+   In the housing guide the first step with something left gets '다음'. */
+const prepRow=k=>{for(const p of PREP)for(const x of p.items)if(Array.isArray(x)&&x[0]===k)return x.slice()};
+const gstRow=k=>{const r=/^hs\d/.test(k)?hsRow(k):prepRow(k);r[3]=(r[3]||[]).filter(([u])=>!u.startsWith('#guide/'));return r};
+const gstKeys=d=>d.dataset.hs.split(' ').concat(d.dataset.sg?SIGN.map(r=>r[0]):[]);
+function gstHead(){let next=null;
+  $$('.gst[data-hs]').forEach(d=>{const k=gstKeys(d),n=k.filter(x=>CHECK[x]).length,done=n===k.length;
+    d.classList.toggle('done',done);d.querySelector('.gst-c').textContent=done?'완료':`${n}/${k.length}`;if(!done&&!next&&d.closest('#g-house'))next=d});
+  $$('.gst').forEach(d=>d.classList.toggle('next',d===next))}
+/* end of each step: go on to the next step, or fold this one */
+function gstFoot(){document.querySelectorAll('[data-gpart] .gsteps').forEach(g=>{const ds=[...g.querySelectorAll(':scope>.gst')];
+  ds.forEach((d,i)=>{if(d.querySelector('.gst-f'))return;const n=ds[i+1];
+    d.querySelector('.gst-b').insertAdjacentHTML('beforeend',`<div class="gst-f">${n?`<button type="button" class="btn sm pri" data-gnext>다음 단계: ${esc(n.querySelector('.gst-h b').textContent)}<span aria-hidden="true">→</span></button>`:''}<button type="button" class="btn sm" data-gclose>접기</button></div>`)})})}
+/* one step open at a time; a step opened by tapping its header is kept in view */
+const gbarBottom=()=>{const b=$('#gbar');return b?b.getBoundingClientRect().bottom:0};
+let GTAP=null;
+$('#v-guide').addEventListener('toggle',e=>{const d=e.target;if(!(d instanceof Element)||!d.matches('details.gst'))return;
+  const tap=GTAP===d;if(tap)GTAP=null;if(!d.open)return;
+  d.parentElement.querySelectorAll(':scope>details.gst[open]').forEach(o=>{if(o!==d)o.open=false});
+  if(tap)requestAnimationFrame(()=>{if(d.getBoundingClientRect().top<gbarBottom())d.scrollIntoView({block:'start'})})},true);
+/* the tab bar sticks to the top; a shadow once it does */
+if('IntersectionObserver' in window&&$('#gsent'))new IntersectionObserver(([en])=>$('#gbar').classList.toggle('stuck',!en.isIntersecting),{root:$('#v-guide')}).observe($('#gsent'));
 $('#list').addEventListener('click',e=>{if(e.target.closest('.ctax')){LS.set('mwh.hgx',1);renderList();toast('가이드는 워홀 가이드 → 집 구하기에 있어요')}});
-['#hsteps','#sgsteps'].forEach(s=>$(s).addEventListener('change',e=>{const k=e.target.dataset.ck;if(k)setCheck(k,e.target.checked)}));
+$('#v-guide').addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.ck;if(k){setCheck(k,e.target.checked);gstHead()}});
 /* from the guide to the housing map with a filter: short stays, one suburb, or a rent ceiling */
 function goHomes(o){Object.assign(FH,{short:!!o.short,area:o.area||null,areaN:o.areaN||'',max:o.max||FH.max,old:false,hid:false});SHOWN=60;location.hash='#homes';
   setTimeout(()=>{renderList();if(o.ll){const[a,b]=o.ll.split(',').map(Number);MAP.flyTo(a,b,14)}else MAP.fit(corePts())},80)}
-$('#v-guide').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){e.preventDefault();goHomes({short:g.dataset.go==='short'});return}
+$('#v-guide').addEventListener('click',e=>{const sm=e.target.closest('details.gst>summary');if(sm)GTAP=sm.parentElement;
+  const g=e.target.closest('[data-go]');if(g){e.preventDefault();goHomes({short:g.dataset.go==='short'});return}
+  const nx=e.target.closest('[data-gnext]');if(nx){const d=nx.closest('.gst'),n=d.nextElementSibling;d.open=false;if(n&&n.matches('.gst')){n.open=true;requestAnimationFrame(()=>n.scrollIntoView({block:'start'}))}return}
+  const cl=e.target.closest('[data-gclose]');if(cl){const d=cl.closest('.gst');d.open=false;requestAnimationFrame(()=>{if(d.getBoundingClientRect().top<gbarBottom())d.scrollIntoView({block:'start'})});return}
+  const t=e.target.closest('[data-tpl]');if(t){copy(TPL[t.dataset.tpl][2],'복사했습니다 — [ ] 부분을 채워 쓰세요');return}
+  if(e.target.closest('[data-amore]')){$('#areaRent table').classList.remove('cut');e.target.closest('[data-amore]').remove();return}
+  const l=e.target.closest('a[href^="#guide/"]');if(l&&l.getAttribute('href')===location.hash){e.preventDefault();route();return}   // same link again: open and scroll again
   const a=e.target.closest('[data-area]');if(a){goHomes({area:a.dataset.area,areaN:a.dataset.n,ll:a.dataset.ll});return}
   if(e.target.closest('#rGo')){const m=Math.round(+$('#rRent').value||0);if(m>0)goHomes({max:m})}});
 function rcalc(){const r=+$('#rRate').value||0,h=+$('#rHrs').value||0,rent=+$('#rRent').value||0,net=r*h*.85,p=net?rent/net:0,left=net-rent;
@@ -130,9 +162,8 @@ function renderAreas(){const el=$('#areaRent');if(!el)return;const P_='<p style=
   if(!LOADED){el.innerHTML=P_+'매물을 불러오면 계산해요.</p>';return}
   const g={};for(const h of HOMES){if(!h.ll||isCity(h)||(!h.cur&&ageOf(h)>OLD_D))continue;const k=ckey(h),x=g[k]=g[k]||{k,name:areaName(h),ll:h.ll,a:[],s:[]};if(h.pw>=80&&h.pw<=3000){x.a.push(h.pw);if(h.room==='single'||h.room==='master')x.s.push(h.pw)}}
   const rows=Object.values(g).filter(x=>x.a.length>=4).sort((x,y)=>y.a.length-x.a.length).slice(0,16),jl=JOBS.filter(j=>jobBase(j)&&j.ll&&!isCity(j));
-  el.innerHTML=rows.length?`<table class="stack"><thead><tr><th>동네</th><th>매물</th><th>독방 중간값</th><th>전체 중간값</th><th>시티까지</th><th>3km 안 공고</th></tr></thead><tbody>${rows.map(x=>{const p={lat:x.ll[0],lon:x.ll[1]},nj=jl.filter(j=>hav(p,{lat:j.ll[0],lon:j.ll[1]})<=3).length;
-    return `<tr><td data-l="동네"><button type="button" class="linkbtn" data-area="${esc(x.k)}" data-n="${esc(x.name)}" data-ll="${x.ll[0]},${x.ll[1]}">${esc(x.name)}</button></td><td data-l="매물">${x.a.length}</td><td data-l="독방 중간값">${x.s.length>=3?'$'+median(x.s)+'/주':'—'}</td><td data-l="전체 중간값">$${median(x.a)}/주</td><td data-l="시티까지">직선 ${kmTxt(hav(CITY,p))}</td><td data-l="3km 안 공고">${nj}</td></tr>`}).join('')}</tbody></table>`:P_+'계산할 만큼 매물이 모이지 않았어요.</p>'}
-$('#tpls').addEventListener('click',e=>{const b=e.target.closest('[data-tpl]');if(b)copy(TPL[b.dataset.tpl][2],'복사했습니다 — [ ] 부분을 채워 쓰세요')});
+  el.innerHTML=rows.length?`<table class="stack${rows.length>8?' cut':''}"><thead><tr><th>동네</th><th>매물</th><th>독방 중간값</th><th>전체 중간값</th><th>시티까지</th><th>3km 안 공고</th></tr></thead><tbody>${rows.map((x,i)=>{const p={lat:x.ll[0],lon:x.ll[1]},nj=jl.filter(j=>hav(p,{lat:j.ll[0],lon:j.ll[1]})<=3).length;
+    return `<tr${i>=8?' class="more"':''}><td data-l="동네"><button type="button" class="linkbtn" data-area="${esc(x.k)}" data-n="${esc(x.name)}" data-ll="${x.ll[0]},${x.ll[1]}">${esc(x.name)}</button></td><td data-l="매물">${x.a.length}</td><td data-l="독방 중간값">${x.s.length>=3?'$'+median(x.s)+'/주':'—'}</td><td data-l="전체 중간값">$${median(x.a)}/주</td><td data-l="시티까지">직선 ${kmTxt(hav(CITY,p))}</td><td data-l="3km 안 공고">${nj}</td></tr>`}).join('')}</tbody></table>${rows.length>8?`<button type="button" class="linkbtn amore" data-amore>${rows.length-8}곳 더 보기</button>`:''}`:P_+'계산할 만큼 매물이 모이지 않았어요.</p>'}
 function calc(){const r=+$('#cRate').value||0,cas=$('#cType').value==='casual',h=+$('#cHrs').value||0,reg=$('#cReg').value==='1';
   const min=cas?33.05:26.44,g=r*h,yr=g*52,tax=reg?(yr<=45000?g*.15:null):g*.30,ok=r>=min;
   $('#cOut').innerHTML=`<span class="verdict ${ok?'ok':'bad'}">${ok?'최저시급 이상':'최저시급보다 낮음'}</span><div class="big" style="margin-top:8px">주 $${g.toFixed(2)}</div>
@@ -170,20 +201,28 @@ function roleJobs(k){return JOBS.filter(j=>roleHit(j,k)).sort((a,b)=>b.when-a.wh
 function payLine(js){const v=js.map(j=>hourly(j.pay)).filter(x=>x!=null).sort((a,b)=>a-b);if(v.length<3)return'';const low=v.filter(x=>x<26.44).length;
   return `<div class="paybox">공고 ${v.length}건의 시작 시급(범위면 낮은 쪽): 최저 <b>$${v[0].toFixed(2)}</b> · 중앙값 <b>$${median(v).toFixed(2)}</b> · 최고 <b>$${v[v.length-1].toFixed(2)}</b> <span style="color:var(--text-3)">(캐주얼·파트타임 구분 없이 공고에 적힌 숫자 그대로)</span>${low?`<br><span style="color:var(--t-yellow)">${low}건은 <a href="${FW_MIN}" target="_blank" rel="noopener">국가 최저시급 $26.44</a>보다 낮게 적혀 있어요. 21세 미만이 아니면 확인이 필요해요.</span>`:''}</div>`}
 function roleCard(r){const js=roleJobs(r.k);
-  return `<article class="role card" id="role-${r.k}"><h4>${esc(r.n)} <span class="badge ${js.length?'g dot':'n'}">지금 공고 ${js.length}건</span></h4><p>${esc(r.d)}</p>
+  return `<details class="role card" id="role-${r.k}"><summary><h4>${esc(r.n)} <span class="badge ${js.length?'g dot':'n'}">지금 공고 ${js.length}건</span></h4><p>${esc(r.d)}</p></summary><div class="role-b">
   <div class="subs">${r.subs.map((x,i)=>{const n=JOBS.filter(j=>j._roles.includes(r.k+':'+i)).length;return `<button type="button" data-role="${r.k}:${i}"${n?'':' disabled'} title="${esc(x[0])}">${esc(x[1])}${n?`<b>${n}</b>`:''}</button>`}).join('')}</div>
   ${payLine(js)}
   ${js.some(j=>j.src!=='adzuna')?`<div class="live">${js.filter(j=>j.src!=='adzuna').slice(0,3).map(j=>`<button class="jlink" type="button" data-open="${esc(j.id)}"><b>${esc(j.title)}</b><span>${esc(j.org||'')}${j.org?' · ':''}${esc(areaName(j))} · ${j.pay?esc(j.pay)+' · ':''}${agoTxt(ageOf(j))} · ${esc(SRCN[j.src]||'')}</span></button>`).join('')}</div>`:''}
   <div class="rg"><div><h5>채용하는 곳</h5><ul>${r.where.map(([u,n,d])=>`<li><a href="${u}" target="_blank" rel="noopener">${esc(n)}</a><small>${esc(d)}</small></li>`).join('')}</ul></div>
   <div><h5>관련 어워드 (최저임금 기준)</h5><ul>${r.awards.map(([c,n,d])=>`<li><a href="${FWA(c)}" target="_blank" rel="noopener">${esc(n)} [${c}]</a><small>${esc(d)}</small></li>`).join('')}</ul></div></div>
-  <div class="acts2">${js.length?`<button class="btn sm pri" type="button" data-role="${r.k}">지도에서 공고 ${js.length}건 보기</button>`:''}<a class="btn sm" href="${SEEK(r.subs[0][0].split(' /')[0].toLowerCase())}" target="_blank" rel="noopener">SEEK에서 더 찾기 ${I.ext}</a></div></article>`}
-function renderRoles(){$('#roleCards').innerHTML=ROLES.map(roleCard).join('');const m=location.hash.match(/^#guide\/roles-(\w+)/),el=m&&$('#role-'+m[1]);if(el&&!$('#v-guide').hidden)requestAnimationFrame(()=>el.scrollIntoView({block:'start'}))}
+  <div class="acts2">${js.length?`<button class="btn sm pri" type="button" data-role="${r.k}">지도에서 공고 ${js.length}건 보기</button>`:''}<a class="btn sm" href="${SEEK(r.subs[0][0].split(' /')[0].toLowerCase())}" target="_blank" rel="noopener">SEEK에서 더 찾기 ${I.ext}</a></div></div></details>`}
+function renderRoles(){$('#roleCards').innerHTML=ROLES.map(roleCard).join('');const m=location.hash.match(/^#guide\/(roles-\w+)/);if(m&&!$('#v-guide').hidden)guideGo(m[1])}
 function roleFit(r){const P_=PROF;if(!P_)return{s:0,why:[]};const why=r.sk.filter(k=>P_.sk[k]).map(k=>SK[k][0]);let s=why.length*2;if((P_.want||[]).some(c=>r.cats.includes(c)))s+=3;return{s,why}}
 function renderRoleRec(){const rs=ROLES.map(r=>({r,f:roleFit(r),n:roleJobs(r.k).length})).sort((a,b)=>b.f.s-a.f.s||b.n-a.n);
   $('#roleRec').innerHTML=`<div class="rrec">${rs.map(({r,f,n})=>`<a class="card" href="#guide/roles-${r.k}"><div><b>${esc(r.n)}</b><br><span>${f.why.length?'이력서: '+esc(f.why.join(', ')):PROF?'이력서에서 관련 경험을 찾지 못함':'이력서를 올리면 맞는 순서로 바뀝니다'}</span></div><span class="badge ${n?'g dot':'n'}">공고 ${n}건</span></a>`).join('')}</div>`}
 function goRole(k){FJ.role=k;FJ.places=false;FJ.cat=null;FJ.area=null;SHOWN=60;if(MODE!=='jobs')setMode('jobs',true);location.hash='#jobs';setTimeout(()=>{if(DETAIL)closeDetail(true);renderChips();renderList();MAP.fit(corePts())},40)}
 $('#roleCards').addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){location.hash='#jobs/'+o.dataset.open;return}const b=e.target.closest('[data-role]');if(b&&!b.disabled)goRole(b.dataset.role)});
 
+/* guide: two tabs (일 구하기 / 집 구하기). #guide/<id> shows the tab holding #g-<id>, opens the step (and card) around it
+   and scrolls to it; #guide/work, #guide/house (or #guide from the housing map) switch tabs, back to the tab's top if the page is past it */
+function guideGo(id){const el=id?(id.startsWith('roles-')?$('#role-'+id.slice(6)):$('#g-'+id)):null,sec=el&&el.closest('[data-gpart]');
+  const part=sec?sec.dataset.gpart:MODE==='homes'?'house':'work';
+  $$('#v-guide [data-gpart]').forEach(s=>s.hidden=s.dataset.gpart!==part);
+  $$('#gseg [data-gp]').forEach(a=>a.setAttribute('aria-selected',a.dataset.gp===part));
+  if(el&&el!==sec){for(let d=el.closest('details');d;d=d.parentElement.closest('details'))d.open=true;requestAnimationFrame(()=>el.scrollIntoView({block:'start'}));return}
+  const S=$('#g-'+part);requestAnimationFrame(()=>{if(S.getBoundingClientRect().top<gbarBottom())S.scrollIntoView({block:'start'})})}
 /* ---------- router ---------- */
 function route(){let h=decodeURIComponent(location.hash.replace(/^#/,''))||MODE;
   if(h==='map')h='jobs';else if(h.startsWith('map/'))h='jobs/p:'+h.slice(4);else if(h==='roles')h='me';else if(h==='rules')h='guide';else if(h==='guide/week1')h='prep';
@@ -194,7 +233,7 @@ function route(){let h=decodeURIComponent(location.hash.replace(/^#/,''))||MODE;
   if(view==='map'){const m=v==='homes'?'homes':'jobs';if(m!==MODE)setMode(m,!!id);
     requestAnimationFrame(()=>{MAP.draw();MAP.ensure();if(id){if(LOADED||id.startsWith('p:'))openItem(id);else PENDING=id}else if(DETAIL)closeDetail()})}
   else if(view==='me'){renderMe();if(id==='track'||id==='acct')requestAnimationFrame(()=>$('#'+id).scrollIntoView({block:'start'}))}
-  else if(view==='guide'){const el=id?(id.startsWith('roles-')?$('#role-'+id.slice(6)):$('#g-'+id)):MODE==='homes'?$('#g-house'):null;if(el)requestAnimationFrame(()=>el.scrollIntoView({block:'start'}))}
+  else if(view==='guide')guideGo(id);
   else if(view==='sources')renderSources();
   else if(view==='prep'){renderPrep();const el=id&&$('#pp-'+id);if(el){el.open=true;requestAnimationFrame(()=>el.scrollIntoView({block:'start'}))}}}
 addEventListener('hashchange',route);

@@ -9,7 +9,7 @@ const ADZL=`<a class="adzl" href="https://www.adzuna.com.au" target="_blank" rel
 const TAGL={rsa:'RSA',english:'영어',korean:'한국어',japanese:'일본어',chinese:'중국어',barista_exp:'바리스타 경력',no_exp:'초보 가능',whv:'워홀 언급',weekend:'주말',night:'야간',design:'디자인·SNS',license:'운전·차량',senior:'경력·관리직',visa:'시민권·영주권 요건',rights:'근로 자격 요건'};
 const KEYT=['no_exp','whv','rsa','korean','barista_exp','design','senior','visa','rights','english'];
 const FLAGL={
- below_min:['최저시급보다 낮은 표기','급여 칸의 시급 숫자','2026.7.1부터 국가 최저시급은 $26.44, 캐주얼은 $33.05입니다. 21세 미만 주니어 요율 같은 예외가 있을 수 있고, 업종 어워드가 더 높을 수 있습니다.',FW_MIN],
+ below_min:['최저시급보다 낮은 표기','급여 칸의 시급 숫자','2026.7.1부터 국가 최저시급은 $26.44, 캐주얼은 $33.05입니다. 21세 미만 주니어 요율이나 일부 어워드의 처음 6개월 입문 요율(시간당 $25.74부터) 같은 예외가 있을 수 있고, 업종 어워드가 더 높을 수 있습니다.',FW_MIN],
  cash:['현금 지급 언급','캐쉬·캐시·현금·cash pay','현금으로 받더라도 고용주는 급여일 후 1영업일 안에 급여명세서를 줘야 합니다. 세금·슈퍼가 처리되는지 확인하세요.',FW_SLIP],
  abn:['ABN 계약 언급','ABN','직원(캐주얼·파트타임) 고용이 아니라 계약자 조건일 수 있습니다. 면접 때 고용 형태를 확인하세요.',''],
  commission:['커미션 언급','커미션·commission','기본 시급이 따로 있는지 확인하세요.',''],
