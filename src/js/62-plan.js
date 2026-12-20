@@ -67,7 +67,6 @@ const picon=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${PICON[k]||''}</svg
 const TRIP=[
  {id:'pre',ic:'doc',t:'서류·돈·예약',w:'지금부터 출발 3~4주 전까지',sw:'4주 전',g:'한국에서 끝내 둘수록 도착해서 방과 일에만 집중할 수 있어요.',items:[
   'pv_visa','pv_passport','pv_ins','pv_money','resume',
-  ['tp_cv2','이력서는 두 가지로','카페·매장용(1페이지, 고객 응대·멀티태스킹 위주)과 원래 경력 분야용을 따로 만들어 두면, 빨리 일을 구하면서 원래 분야에도 같이 지원할 수 있어요.',[['#me','내 이력서'],['#guide/tpl','지원 문구']],1],
   ['tp_eng','일할 때 쓰는 영어 연습','카페 주문과 옵션(우유 종류, 샷 추가 등), 바쁜 시간 응대, 짧은 면접 질문을 소리 내어 연습해 두면 트라이얼과 워크인이 편해요.',[],1],
   'pv_docs','hs2','hs3','hs1',
   ['tp_bankpre','은행 계좌 미리 신청 (되는 은행만)','도착 전에 온라인으로 신청하고, 도착하면 지점에서 여권으로 확인해요. 신청 가능 기간과 지점 방문 기한은 은행마다 달라요.',[['#guide/lbank','은행 계좌']],1],
@@ -78,8 +77,7 @@ const TRIP=[
   ['tp_card','첫 며칠 쓸 카드·현금','은행 계좌가 열리기 전에는 한국 카드로 써요. 해외 결제·ATM 출금 수수료를 카드사에 확인하고, 수수료가 없거나 낮은 카드를 하나 더 준비해 앱·해외 결제 설정까지 해 둬요.',[],1],
   ['tp_pack','짐: 플러그 어댑터·약','호주 콘센트는 한국과 모양이 달라(I형) 어댑터가 필요해요. 약은 3개월 치까지 가져올 수 있고, 처방약은 영문 처방전이나 의사 소견서와 함께 가져와요.',[[TGA_IN,'TGA'],['#guide/lhealth','약 가져오기']]],
   'pv_food','pv_drive','pa_sos',
-  ['tp_night','밤에 도착한다면 체크인 방법 확인','늦게 도착하면 리셉션이 닫혀 있을 수 있어요. 셀프 체크인이 되는지, 공항에서 숙소까지 가는 길을 미리 확인해요. SkyBus는 새벽 1시까지 다녀요.',[[SKYBUS,'멜버른 공항']],1],
-  ['tp_offline','도착 첫날 정보 저장','숙소 주소·체크인 방법, 비자 승인서(Grant Notice), 보험 증권, 여권 사본을 휴대폰에 오프라인으로 저장하고 클라우드에도 백업해요. 유심을 사기 전에도 볼 수 있어요.',[],1]]},
+  ['tp_offline','도착 날 동선·체크인 확인','숙소 주소와 체크인 방법(밤에 도착하면 셀프 체크인이 되는지), 공항에서 숙소까지 가는 길을 확인하고 휴대폰에 오프라인으로 저장해요. 유심을 사기 전에도 볼 수 있어요.',[[SKYBUS,'공항 버스']],1]]},
  {id:'comp',ic:'two',opt:1,t:'동행 준비',w:'동행이 있다면 · 진행률에 넣지 않아요',sw:'동행',g:'같이 가는 사람이 출발 전에 챙길 것이에요.',items:[
   ['tp_eta','동행: ETA 받기 (한국 여권)','호주 밖에서 Australian ETA 앱으로 신청해요. 앱 수수료는 AUD 20이고, 12개월 동안 들어올 때마다 최대 3개월 머물 수 있어요. 승인 전에는 여행 예약을 하지 말라고 안내해요.',[[ETA601,'Home Affairs']]],
   ['tp_cins','동행: 여행자 보험','메디케어가 없으면 병원비를 전액 내요. 2주 여행이라도 보험을 들어 두세요.',[['#guide/lhealth','병원·약국']],1],
@@ -136,17 +134,19 @@ const TRIP=[
   ['tp_bills','공과금·인터넷 확인','렌트에 빌이 포함인지, 아니면 전기·가스·인터넷이 누구 이름으로 돼 있고 어떻게 나누는지 확인해요.',[],1]]},
  {id:'d13',ic:'flag',day:13,t:'동행이 떠나기 전 마무리',g:'혼자 남아도 이어 갈 수 있게 정리해요.',f:[['낮','서로 공유하기'],['저녁','다음 2주 계획']],items:[
   ['tp_share','서로 공유해 두기','비상 연락처, 새 집 주소, 보험 증권, 여권 사본 위치를 서로 알려 둬요.',[],1],
-  'pw_slip',
-  ['tp_next','다음 할 일 정하기','지원은 계속하고, 한 고용주 6개월 제한과 세컨 비자 조건(지정 근무)은 준비 체크리스트에서 이어 봐요.',[['#prep','준비 체크리스트']],1]]}];
+  'pw_slip']},
+ {id:'after',ic:'case',later:1,t:'일 시작한 뒤',w:'첫 달부터',sw:'일 시작',g:'일을 계속하면서 비자 조건을 지켜요.',items:['pw_8547','pw_2nd']},
+ {id:'leave',ic:'box',later:1,t:'떠나기 전',w:'귀국 1~2개월 전',sw:'귀국 전',g:'본드·세금·슈퍼를 챙기고 떠나요.',items:['hs8','pl_tax','pl_dasp','pl_close']}];
 const PHASES=[
  {t:'출발 전',w:'한국에서',g:'서류·돈·첫 숙소를 한국에서 끝내요.',days:['pre','pre2','comp']},
  {t:'자리 잡기',w:'Day 1–2',g:'번호·교통·TFN·은행 계좌부터 만들어요. 번호가 있어야 지원하고 방을 문의할 수 있어요.',days:['d1','d2']},
  {t:'시티 집중',w:'Day 3–6',g:'공고와 방이 가장 많은 시티에서 시작해요. 오전엔 방을 보고 오후엔 워크인을 해요.',days:['d3','d4','d5','d6']},
  {t:'동네 넓히기',w:'Day 7–9',g:'남쪽·북서쪽 동네를 보고, 지원한 곳에 다시 연락하고, 트라이얼을 봐요.',days:['d7','d8','d9']},
- {t:'정하고 시작하기',w:'Day 10–13',g:'방에 서명하고, 일 시작 서류를 내고, 이사해요.',days:['d10','d11','d12','d13']}];
+ {t:'정하고 시작하기',w:'Day 10–13',g:'방에 서명하고, 일 시작 서류를 내고, 이사해요.',days:['d10','d11','d12','d13']},
+ {t:'2주 뒤',w:'일 시작 후 · 귀국 전',g:'2주 진행률에는 넣지 않아요. 일을 시작한 뒤와 떠나기 전에 볼 것이에요.',days:['after','leave']}];
 /* who does it: 'me' needs the WHV holder's passport or signature, 'pair' a companion can do or share */
 const WHO_ME=new Set('pv_visa pv_passport phone tfn bank tp_vevo tp_apply hs6 tp_decl super pw_pay'.split(' ')),
-  WHO_PAIR=new Set('hs1 hs2 hs3 tp_cv2 tp_eng tp_night pa_sos tp_app tp_offline tp_air tp_ftz tp_print hs4 tp_book hs5 hs9 tp_wkinsp tp_east tp_compare pa_gp tp_review tp_south tp_result tp_north tp_keep tp_shift hs7 tp_bills tp_share tp_next'.split(' '));
+  WHO_PAIR=new Set('hs1 hs2 hs3 tp_eng pa_sos tp_app tp_offline tp_air tp_ftz tp_print hs4 tp_book hs5 hs9 tp_wkinsp tp_east tp_compare pa_gp tp_review tp_south tp_result tp_north tp_keep tp_shift hs7 tp_bills tp_share'.split(' '));
 const whoOf=k=>WHO_ME.has(k)?'me':WHO_PAIR.has(k)?'pair':'';
 const tripRow=x=>typeof x==='string'?(/^hs\d/.test(x)?hsRow(x):prepRow(x)):x;
 const tripItems=d=>d.items.map(tripRow).filter(Boolean);
@@ -157,17 +157,19 @@ const WD='일월화수목금토',isoDay=t=>new Date(t).toISOString().slice(0,10)
 let PLAN_TAB='days',PLAN_F='all';
 function planDay(day){const a=LS.get('mwh.arrive','');if(!/^\d{4}-\d{2}-\d{2}$/.test(a))return null;
   const t=Date.parse(a+'T00:00:00Z')+(day-1)*DAY,d=new Date(t);return {iso:isoDay(t),md:`${d.getUTCMonth()+1}/${d.getUTCDate()}`,wd:WD[d.getUTCDay()],txt:`${d.getUTCMonth()+1}/${d.getUTCDate()} ${WD[d.getUTCDay()]}`,we:d.getUTCDay()%6===0}}
-/* which day it is now: 0 before arrival, 1..13 during, 14 after; null without an arrival date */
+/* which day it is now: 0 before arrival, 1..13 during, 14 after; null without an arrival date.
+   opt days (동행 준비) and later days (2주 뒤) are not in the 2-week count; a phase of only later days counts them. */
 function planToday(){const w=prepWhen();return w?(w.d>0?0:Math.min(14,1-w.d)):null}
 /* the day to look at: by date when there is one, else the first day with something left */
 function planNowId(){const n=planToday();
-  if(n==null){const d=TRIP.find(d=>!d.opt&&tripItems(d).some(r=>!CHECK[r[0]]));return d?d.id:''}
-  return n===0?(prepWhen().d>14?'pre':'pre2'):n<14?'d'+n:''}
-function planHead(){const all=TRIP.filter(d=>!d.opt).flatMap(tripItems),[done,tot]=planCount(all);
+  if(n==null){const d=TRIP.find(d=>!d.opt&&!d.later&&tripItems(d).some(r=>!CHECK[r[0]]));return d?d.id:''}
+  if(n>=14){const l=TRIP.filter(d=>d.later),d=l.find(d=>tripItems(d).some(r=>!CHECK[r[0]]));return (d||l[l.length-1]).id}
+  return n===0?(prepWhen().d>14?'pre':'pre2'):'d'+n}
+function planHead(){const all=TRIP.filter(d=>!d.opt&&!d.later).flatMap(tripItems),[done,tot]=planCount(all);
   $('#planNum').textContent=`${done} / ${tot}`;$('#planBar').style.width=(tot?done/tot*100:0)+'%';
   const n=planToday(),now=planNowId(),cur=now&&tripDay(now),left=cur?tripItems(cur).filter(r=>!CHECK[r[0]]).length:0,
-    tag=n==null?'다음':n===0?'지금':'오늘';
-  const head=n==null?'호주 도착일을 넣으면 Day마다 날짜·요일과 공휴일이 표시돼요.':n===0?`도착까지 D-${prepWhen().d}`:n<14?`도착 ${n}일째`:'2주 플랜이 끝났어요. 이후 할 일은 준비 체크리스트에서 이어 가요.';
+    tag=n==null?'다음':n===0||n>=14?'지금':'오늘';
+  const head=n==null?'호주 도착일을 넣으면 Day마다 날짜·요일과 공휴일이 표시돼요.':n===0?`도착까지 D-${prepWhen().d}`:n<14?`도착 ${n}일째`:'2주가 지났어요. 지원은 계속하고, 아래 2주 뒤 할 일을 이어 가요.';
   $('#planNow').innerHTML=esc(head)+(cur?`<span class="pn-cur">${tag}: <b>${esc(cur.day?'Day '+cur.day+' '+cur.t:cur.t)}</b> · ${left?`남은 일 ${left}개`:'다 했어요'} <button type="button" class="linkbtn" data-day="${cur.id}">열기</button></span>`:'');
   for(const d of TRIP){const its=tripItems(d),[k]=planCount(its),fin=k===its.length,el=$('#pl-'+d.id),c=$('#tl-'+d.id);
     if(el){el.querySelector('.pp-n').textContent=`${k}/${its.length}`;el.classList.toggle('done',fin);el.classList.toggle('now',d.id===now);el.querySelector('.pp-now').textContent=tag}
@@ -188,8 +190,8 @@ function planDates(){const a=planDay(1);if(!a)return `<div class="card pdates"><
   return `<div class="card pdates"><h4>이 기간에 알아둘 날</h4>${out.length?`<ul>${out.map(([k,t,d,u])=>{const x=new Date(k+'T00:00:00Z');return `<li><b>${x.getUTCMonth()+1}/${x.getUTCDate()} ${WD[x.getUTCDay()]}</b><span>${esc(t)}<small>${esc(d)} <a href="${u}" target="_blank" rel="noopener">출처</a></small></span></li>`}).join('')}</ul>`:'<p class="pl-empty">이 기간에는 빅토리아 공휴일이 없어요.</p>'}</div>`}
 function stripHTML(){return `<div class="ptl" aria-label="일정 한눈에">${PHASES.map((p,i)=>`<div class="ptl-g"><span class="ptl-p">${i?i+'. ':''}${esc(p.t)}</span><div class="ptl-r">${p.days.map(id=>{
     const d=tripDay(id),dt=d.day?planDay(d.day):null,ph=dt&&VICPH[dt.iso];
-    const top=d.day?`Day ${d.day}`:d.opt?'있다면':'출발 전',big=d.day?(dt?dt.md:String(d.day)):d.sw,sub=dt?dt.wd:'';
-    return `<button type="button" class="ptl-c${d.z?' zc-'+d.z:''}${d.opt?' opt':''}" id="tl-${id}" data-day="${id}" title="${esc((d.day?'Day '+d.day+(dt?' '+dt.txt:'')+' · ':'')+d.t)}"><small>${esc(top)}</small><b>${esc(big)}</b>${sub?`<span class="${ph?'tl-ph':dt.we?'tl-we':''}">${sub}${ph?' 공휴일':''}</span>`:''}</button>`}).join('')}</div></div>`).join('')}</div>
+    const top=d.day?`Day ${d.day}`:d.opt?'있다면':d.later?'2주 뒤':'출발 전',big=d.day?(dt?dt.md:String(d.day)):d.sw,sub=dt?dt.wd:'';
+    return `<button type="button" class="ptl-c${d.z?' zc-'+d.z:''}${d.opt||d.later?' opt':''}" id="tl-${id}" data-day="${id}" title="${esc((d.day?'Day '+d.day+(dt?' '+dt.txt:'')+' · ':'')+d.t)}"><small>${esc(top)}</small><b>${esc(big)}</b>${sub?`<span class="${ph?'tl-ph':dt.we?'tl-we':''}">${sub}${ph?' 공휴일':''}</span>`:''}</button>`}).join('')}</div></div>`).join('')}</div>
   <p class="ptl-k">${ZONES.map(z=>`<span class="zc-${z.id}">${esc(z.short)}</span>`).join('')}<span class="ptl-nz">색 없음: 동네 상관없는 날</span></p>`}
 function dayHTML(d,open){const its=tripItems(d),dt=d.day?planDay(d.day):null,ph=dt&&VICPH[dt.iso],z=d.z&&zoneOf(d.z),bank=its.some(r=>r[0]==='bank');
   const when=d.day?`Day ${d.day}${dt?' · '+dt.txt:''}`:d.w;
@@ -248,7 +250,7 @@ function planFilter(f){PLAN_F=f;const P=$('#planBody .pdays');if(!P)return;P.dat
 function planDayGo(id,smooth){if(PLAN_TAB!=='days')planShow('days');const el=$('#pl-'+id);if(!el)return;
   if(PLAN_F!=='all'&&!el.offsetParent)planFilter('all');el.open=true;
   requestAnimationFrame(()=>el.scrollIntoView({block:'start',behavior:smooth?'smooth':'auto'}))}
-/* router entry: #plan, #plan/<day>, #plan/mine, #plan/zones, #plan/tips */
+/* router entry: #plan, #plan/<day> (pre…d13, after, leave), #plan/mine, #plan/zones, #plan/tips; the old 준비 links land here */
 function planOpen(id){const t=['mine','zones','tips'].includes(id)?id:'days';PLAN_TAB=t;renderPlan();
   if(t==='days'&&id&&tripDay(id))planDayGo(id);else requestAnimationFrame(()=>{const b=$('#planBody .ptabs');if(b&&b.getBoundingClientRect().top<0)b.scrollIntoView({block:'start'})})}
 /* ---------- 내 할 일 (#plan/mine) ----------

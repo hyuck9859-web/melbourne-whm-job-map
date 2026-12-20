@@ -1,4 +1,5 @@
-/* ---------- 준비 (WHV checklist, departure to going home) ----------
+/* ---------- 준비 items (WHV checklist data, departure to going home) ----------
+   There is no page of its own: 준비·2주 플랜 (62-plan.js) shows every item, by day, and the guide reuses some rows.
    Rules and numbers checked on each agency's page on 2026-12-13; every official item links its source.
    Items marked tip are practical advice, not rules. Ticks live in CHECK with the guide's lists (same keys for the
    first-week and housing items), so they sync between devices after sign-in. The arrival date stays on this device. */
@@ -21,8 +22,8 @@ const PREP=[
   ['pv_passport','여권을 새로 받으면 비자에 등록','비자는 여권에 연결돼 있어요. 승인 뒤 새 여권을 받으면 Home Affairs에 새 여권 정보를 알려야 하고, 안 하면 출국 공항에서 탑승이 막힐 수 있어요.',[[HA417,'Home Affairs']]],
   ['pv_ins','건강보험 들기','Home Affairs는 건강보험 가입을 강력히 권고해요. 한국은 호주와 상호 의료 협정을 맺은 11개국에 없어서, 이 협정으로 메디케어(공공 의료) 혜택을 받을 수 없어요.',[[HA417,'Home Affairs'],[RHCA,'Services Australia · 협정 국가']]],
   ['pv_money','첫 생활비 준비','처음 머무는 동안 쓸 돈으로 보통 약 A$5,000, 그리고 호주를 떠날 항공권 값(또는 항공권)이 있어야 해요.',[[HA417,'Home Affairs']]],
-  ['resume','영문 이력서·지원 문구 준비','이력서를 올리면 맞는 공고부터 보여 드려요.',[['#me','내 이력서'],['#guide/tpl','지원 문구']],1],
-  ['pv_docs','서류 파일 만들기','영문 이력서, 영문 잔고증명서(거래 내역 없는 것), 영문 경력증명서, 여권 사본을 한 폴더에 모아 두면 일·집 신청이 빨라요.',[['#guide/ldocs','일할 때 서류'],['#guide/lhdocs','집 구할 때 서류']],1],
+  ['resume','영문 이력서·지원 문구 준비','카페·매장용(1페이지, 고객 응대·멀티태스킹 위주)과 원래 경력 분야용 두 가지로 만들어 두면, 빨리 일을 구하면서 원래 분야에도 지원할 수 있어요. 이력서를 올리면 맞는 공고부터 보여 드려요.',[['#me','내 이력서'],['#guide/tpl','지원 문구']],1],
+  ['pv_docs','서류 파일 만들기','영문 이력서, 영문 잔고증명서(거래 내역 없는 것), 영문 경력증명서, 여권 사본을 한 폴더에 모아 두면 일·집 신청이 빨라요. 비자 승인서(Grant Notice)와 보험 증권도 같이 넣고 클라우드에 백업해 두세요.',[['#guide/ldocs','일할 때 서류'],['#guide/lhdocs','집 구할 때 서류']],1],
   'hs1',
   ['pv_drive','운전할 계획이면 면허 챙기기','유효한 해외 면허로는 빅토리아에 산 지 6개월이 안 됐을 때만 운전할 수 있어요. 면허가 영어가 아니면 영어 번역본이나 영문 국제운전면허증도 같이 가지고 다녀야 해요. 6개월 넘게 운전하려면 빅토리아 면허로 바꿔야 해요.',[[VICR,'VicRoads']]],
   ['pv_food','짐 쌀 때: 음식은 신고 대상','음식·동물성 제품·식물(나무 제품 포함)은 도착할 때 신고서에 적어 신고하거나 공항 폐기함에 버려야 해요. 거짓으로 신고하면 최대 $7,280 벌금을 받을 수 있고 비자가 취소될 수도 있어요.',[[DAFF,'농림부 검역 안내']]]]},
@@ -51,33 +52,9 @@ const prepItems=p=>p.items.map(x=>typeof x==='string'?hsRow(x):x);
 const DAY=864e5;
 function prepWhen(){const a=LS.get('mwh.arrive','');if(!/^\d{4}-\d{2}-\d{2}$/.test(a))return null;
   const d=Math.round((Date.parse(a+'T00:00:00Z')-Date.parse(melDay()+'T00:00:00Z'))/DAY);return {a,d}}
-/* the stage to look at now: by the arrival date when there is one, else the first stage with something left */
-function prepNow(){const w=prepWhen(),open=PREP.filter(p=>prepItems(p).some(r=>!CHECK[r[0]]));
-  if(w){if(w.d>0)return 'pre';const n=-w.d;if(n<7)return 'arrive';if(n>=300)return 'leave';
-    const o=open.find(p=>p.id==='work'||p.id==='home');return o?o.id:'leave'}
-  return (open[0]||PREP[PREP.length-1]).id}
-function prepLine(){const w=prepWhen();if(!w)return '호주 도착일을 넣으면 지금 할 단계를 골라 드려요.';
-  if(w.d>0)return `출국 준비 중 · 도착까지 D-${w.d}`;
-  const n=-w.d,left=Math.round((Date.parse(w.a+'T00:00:00Z')+365*DAY-Date.parse(melDay()+'T00:00:00Z'))/DAY);
-  return `도착 ${n+1}일째 · 입국 후 12개월까지 약 ${Math.max(0,left)}일 (정확한 날짜는 VEVO에서 확인)`}
 /* o (2주 플랜): {cls: li classes, badge: html after the title}; map() passes only three arguments, so it stays empty there */
 function prepItemHTML([k,t,d,L,tip],_i,_a,o){o=o||{};
   return `<li${o.cls?` class="${o.cls}"`:''}><label><input type="checkbox" data-ck="${k}" ${CHECK[k]?'checked':''}><span>${esc(t)}${tip?'<span class="pill">실전 팁</span>':''}${o.badge||''}${ckBy(k)}<small>${esc(d)}${(L||[]).map(([u,l])=>u.startsWith('!')?` <button type="button" class="linkbtn" data-go="${u.slice(1)}">${esc(l)}</button>`:` <a href="${u}"${u.startsWith('#')?'':' target="_blank" rel="noopener"'}>${esc(l)}</a>`).join(' ·')}</small></span></label></li>`}
-function prepCount(){let all=0,done=0;for(const p of PREP)for(const r of prepItems(p)){all++;if(CHECK[r[0]])done++}return {all,done}}
-function prepHead(){const {all,done}=prepCount();
-  $('#prepNum').textContent=`${done} / ${all}`;$('#prepBar').style.width=(all?done/all*100:0)+'%';$('#prepNow').textContent=prepLine();
-  const now=prepNow();for(const p of PREP){const its=prepItems(p),n=its.filter(r=>CHECK[r[0]]).length,el=$('#pp-'+p.id);if(!el)continue;
-    el.querySelector('.pp-n').textContent=`${n}/${its.length}`;el.classList.toggle('done',n===its.length);el.classList.toggle('now',p.id===now)}}
-let PREP_DRAWN=false;
-function renderPrep(){if(!$('#prepList'))return;
-  $('#prepDate').value=LS.get('mwh.arrive','');const now=prepNow();
-  $('#prepList').innerHTML=PREP.map(p=>{const its=prepItems(p);
-    return `<details class="pph card" id="pp-${p.id}"${p.id===now?' open':''}><summary><span class="pp-t">${esc(p.t)}<span class="pp-now">지금</span></span><span class="pp-w">${esc(p.w)}</span><span class="pp-n"></span></summary><ul class="ck">${its.map(prepItemHTML).join('')}</ul></details>`}).join('');
-  PREP_DRAWN=true;prepHead()}
-$('#prepList').addEventListener('change',e=>{const k=e.target.dataset.ck;if(!k)return;setCheck(k,e.target.checked);prepHead();
-  const li=e.target.closest('li'),b=li&&li.querySelector('.ckby');if(b)b.remove();if(e.target.checked&&SPACE){const s=li.querySelector('small');s&&s.insertAdjacentHTML('afterend',ckBy(k))}});
 function ckTitle(k){for(const p of PREP)for(const r of prepItems(p))if(r[0]===k)return r[1];const s=SIGN.find(r=>r[0]===k);return s?'서명 전: '+s[1]:tripTitle(k)||k}
 /* who ticked it, when two people share the list */
 function ckBy(k){if(!SPACE||!CHECK[k])return '';const e=[...LOG].reverse().find(x=>x.item==='ck:'+k);return e&&e.act==='check'&&e.by?`<em class="ckby">${esc(e.by)} · ${esc(logWhen(e.at))}</em>`:''}
-$('#prepList').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){e.preventDefault();goHomes({short:g.dataset.go==='short'})}});
-$('#prepDate').addEventListener('change',e=>{const v=e.target.value;LS.set('mwh.arrive',/^\d{4}-\d{2}-\d{2}$/.test(v)?v:'');renderPrep()});

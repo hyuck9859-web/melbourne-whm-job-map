@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IlyDjtis9Hd0lRFFoqoYZL5gEFzWoKwI93GwH0KzrTI=' https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/; worker-src 'self' blob: https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; frame-src https://www.google.com https://maps.google.com; connect-src 'self' https://hyuck9859-web.github.io https://cdn.jsdelivr.net https://*.supabase.co; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-bDRQUc5jS2QbQKuQKOErn/2J8U53RwUK5NjKEW5lUKc=' https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/; worker-src 'self' blob: https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; frame-src https://www.google.com https://maps.google.com; connect-src 'self' https://hyuck9859-web.github.io https://cdn.jsdelivr.net https://*.supabase.co; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>멜버른 워홀 잡·집 지도</title>
@@ -843,7 +843,6 @@ a.ja-title:hover{text-decoration:underline}
   .lb-top a{padding:12px 6px}}
 
 /* 준비 checklist */
-.prep{max-width:760px}
 .ptop{padding:16px 18px;margin-bottom:14px}
 .ptop-row{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
 .ptop-row b{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
@@ -866,7 +865,6 @@ a.ja-title:hover{text-decoration:underline}
 .pph.done .pp-n{color:var(--ok)}
 .pph .ck{border-top:1px solid var(--border)}
 .ck small a,.ck small .linkbtn{display:inline-block;padding:6px 0}
-.prep .note{font-size:12px;color:var(--text-3);margin:14px 2px 0}
 @media (max-width:560px){.ptop{padding:14px}.pdate{margin-left:0;width:100%;justify-content:space-between;margin-top:8px}.pph summary{padding:13px 14px;flex-wrap:wrap;row-gap:2px}.pp-w{order:3;width:100%}.pph .ck li{padding:10px 14px}}
 /* narrow laptops (821-1080px): five tabs, so the install button shows its icon only and the long tab label drops its tail */
 @media (min-width:821px) and (max-width:1080px){.top .tabs .lg{display:none}.brand>div{display:none}.brand .ihbtn{padding:0 9px}.brand .ihbtn>span{display:none}}
@@ -1224,8 +1222,7 @@ table.cut tr.more{display:none}
   </div>
   <nav class="tabs" aria-label="화면">
     <a href="#jobs" data-v="map">지도·목록</a>
-    <a href="#prep" data-v="prep">준비</a>
-    <a href="#plan" data-v="plan">2주 플랜</a>
+    <a href="#plan" data-v="plan">준비·2주 플랜</a>
     <a href="#me" data-v="me">내 이력서<span class="lg">&nbsp;·&nbsp;지원 관리</span></a>
     <a href="#guide" data-v="guide">워홀 가이드</a>
     <a href="#sources" data-v="sources">출처</a>
@@ -1287,31 +1284,18 @@ table.cut tr.more{display:none}
   </div>
 </main>
 
-<main class="view page" id="v-prep" hidden>
-  <div class="wrap prep">
-    <h2>워홀 준비 체크리스트</h2>
-    <p class="lead">출국 전부터 귀국까지 챙길 것을 단계별로 모았어요. 규칙과 숫자는 공식 기관 페이지에서 확인한 내용이고 항목마다 출처를 달았어요. <span class="pill">실전 팁</span> 표시는 규정이 아닌 조언이에요. 체크한 내용은 이 기기에 저장돼요.</p>
-    <section class="card ptop" aria-label="진행">
-      <div class="ptop-row"><b id="prepNum">0 / 0</b><span>완료</span><label class="pdate">호주 도착일 <input type="date" id="prepDate" min="2026-01-01" max="2030-12-31"></label></div>
-      <div class="pbar" aria-hidden="true"><i id="prepBar"></i></div>
-      <p class="pnow" id="prepNow"></p>
-    </section>
-    <div id="prepList"></div>
-    <p class="note">2026년 12월 13일에 각 기관 페이지에서 확인했어요. 규정은 바뀔 수 있으니 중요한 결정 전에는 출처를 열어 보세요.</p>
-  </div>
-</main>
 
 <main class="view page" id="v-plan" hidden>
   <div class="wrap plan">
-    <h2>도착 2주 플랜</h2>
-    <p class="lead">처음 멜버른에 온 워홀러가 2주 안에 방과 일을 잡는 순서예요. 위의 날짜 띠에서 하루를 고르면 그날 할 일이 열려요. 준비 체크리스트의 출국 전·도착 첫 주·집 구하기 항목이 모두 들어 있어요.</p>
+    <h2>워홀 준비와 도착 2주 플랜</h2>
+    <p class="lead">출국 전 준비부터 도착 2주 동안 방과 일을 잡는 순서, 그 뒤 일을 시작하고 떠나기 전까지 할 일을 한곳에 모았어요. 위의 날짜 띠에서 하루를 고르면 그날 할 일이 열려요.</p>
     <section class="card ptop" aria-label="진행">
       <div class="ptop-row"><b id="planNum">0 / 0</b><span>완료</span><label class="pdate">호주 도착일 <input type="date" id="planDate" min="2026-01-01" max="2030-12-31"></label></div>
       <div class="pbar" aria-hidden="true"><i id="planBar"></i></div>
       <p class="pnow" id="planNow"></p>
     </section>
     <div id="planBody"></div>
-    <p class="note">규칙과 숫자는 항목마다 단 공식 출처(2026년 12월 확인)를 따르고, '실전 팁' 표시가 있는 항목과 일정·동네 추천은 경험에서 나온 조언이에요. 동네 숫자는 지금 지도에 있는 공고·매물로 다시 계산해요. 도착일은 준비 체크리스트와 같이 쓰고 이 기기에만 저장돼요.</p>
+    <p class="note">규칙과 숫자는 항목마다 단 공식 출처(2026년 12월 확인)를 따르고, '실전 팁' 표시가 있는 항목과 일정·동네 추천은 경험에서 나온 조언이에요. 동네 숫자는 지금 지도에 있는 공고·매물로 다시 계산해요. 도착일은 이 기기에만 저장돼요.</p>
   </div>
 </main>
 
@@ -1322,7 +1306,7 @@ table.cut tr.more{display:none}
     <div class="gbar" id="gbar"><div class="gseg" id="gseg" role="tablist" aria-label="가이드 고르기"><a role="tab" href="#guide/work" data-gp="work" aria-selected="true" aria-controls="g-work"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg>일 구하기</a><a role="tab" href="#guide/house" data-gp="house" aria-selected="false" aria-controls="g-house"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>집 구하기</a><a role="tab" href="#guide/life" data-gp="life" aria-selected="false" aria-controls="g-life"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg>도착·생활</a></div></div>
 
     <section id="g-work" data-gpart="work" role="tabpanel" aria-label="일 구하기">
-    <p class="gnote">Fair Work·ATO·내무부(Home Affairs) 기준 · 2026년 12월에 확인 · 시급은 2026.7.1부터 · <span class="pill">실전 팁</span>은 공식 규정이 아닌 조언 · 처음 보는 말은 <a href="#guide/wwords">모르는 말 풀이</a> · 출국부터 귀국까지 할 일은 <a href="#prep">준비 체크리스트</a></p>
+    <p class="gnote">Fair Work·ATO·내무부(Home Affairs) 기준 · 2026년 12월에 확인 · 시급은 2026.7.1부터 · <span class="pill">실전 팁</span>은 공식 규정이 아닌 조언 · 처음 보는 말은 <a href="#guide/wwords">모르는 말 풀이</a> · 출국부터 귀국까지 할 일은 <a href="#plan">준비·2주 플랜</a></p>
 
     <h3 class="h" id="g-wkey">이것만 먼저 기억하세요</h3>
     <p class="lead">시급·세금처럼 꼭 알아야 할 숫자 여섯 개예요. 누르면 자세한 설명으로 가요.</p>
@@ -1336,7 +1320,7 @@ table.cut tr.more{display:none}
     </div>
 
     <h3 class="h" id="g-wsteps">순서대로 보기</h3>
-    <p class="lead">지금 필요한 단계만 눌러서 펼치세요. 할 일 체크는 준비 체크리스트와 같이 저장되고, 로그인하면 기기끼리 맞춰져요.</p>
+    <p class="lead">지금 필요한 단계만 눌러서 펼치세요. 할 일 체크는 준비·2주 플랜과 같이 저장되고, 로그인하면 기기끼리 맞춰져요.</p>
     <div class="gsteps">
 
     <details class="gst card" id="g-roles">
@@ -1658,7 +1642,7 @@ table.cut tr.more{display:none}
     </div>
 
     <h3 class="h" id="g-lsteps">순서대로 보기</h3>
-    <p class="lead">도착 첫날부터 필요한 순서예요. 할 일 체크는 준비 체크리스트·2주 플랜과 같이 저장되고, 로그인하면 기기끼리 맞춰져요.</p>
+    <p class="lead">도착 첫날부터 필요한 순서예요. 할 일 체크는 준비·2주 플랜과 같이 저장되고, 로그인하면 기기끼리 맞춰져요.</p>
     <div class="gsteps">
 
     <details class="gst card" id="g-lphone" data-hs="phone">
@@ -1852,8 +1836,7 @@ table.cut tr.more{display:none}
 
 <nav class="bnav" aria-label="화면">
   <a href="#jobs" data-v="map"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 20l-6-2V4l6 2 6-2 6 2v14l-6-2-6 2zM9 6v14M15 4v14"/></svg>지도</a>
-  <a href="#prep" data-v="prep"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v4H9z"/><path d="M9 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-3"/><path d="m9 14 2 2 4-4"/></svg>준비</a>
-  <a href="#plan" data-v="plan"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h3v3H8z"/></svg>2주 플랜</a>
+  <a href="#plan" data-v="plan"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h3v3H8z"/></svg>준비·플랜</a>
   <a href="#me" data-v="me"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>내 이력서</a>
   <a href="#guide" data-v="guide"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>가이드</a>
   <a href="#sources" data-v="sources"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>출처</a>
@@ -3043,7 +3026,7 @@ const drop=$('#drop');['dragenter','dragover'].forEach(t=>drop.addEventListener(
 drop.addEventListener('drop',e=>takeFile(e.dataTransfer.files[0]));
 $('#pasteGo').onclick=()=>{const t=$('#paste').value.trim();if(!t){toast('내용을 붙여 넣어 주세요');return}applyAnalysis(t,'');$('#paste').value=''};
 /* ---------- guide ---------- */
-/* the first-week list moved to the 준비 checklist (61-prep.js), same CHECK keys */
+/* the first-week list moved to 준비·2주 플랜 (PREP in 61-prep.js, shown by 62-plan.js), same CHECK keys */
 const HFIND={bond_high:'본드·디파짓 5주 이상, 2개월 이상, 또는 한 달 치 렌트를 넘는 금액',advance_high:'N주 선불 (3주 이상)',no_inspect:'인스펙션 불가·선입금·디파짓 먼저·사진만 보고 계약·해외에 있어 열쇠를 보낸다는 말',price_low:'시티에서 비슷한 거리(5km 안·5~15km·15km 밖)의 같은 방(독방·마스터룸) 중간값의 55%보다 싼 금액 (자동 계산)'};
 const CAVB='https://www.consumer.vic.gov.au/housing/renting/rent-bond-bills-and-condition-reports/bond/';
 /* housing steps: checked items go to CHECK like the first-week list (synced with sign-in). '!x' = an in-app action button */
@@ -3076,9 +3059,9 @@ function renderGuide(){
   $$('.gst[data-hs]').forEach(d=>{d.querySelector('.gst-ck').innerHTML=d.dataset.hs.split(' ').map(k=>prepItemHTML(gstRow(k))).join('')});
   $('#sgsteps').innerHTML=ckList(SIGN);$('#inspList').innerHTML=INSPECT.map(t=>`<li>${esc(t)}</li>`).join('');rcalc();renderAreas();gstHead();gstFoot();
   $$('[data-tpls]').forEach(el=>{el.innerHTML=el.dataset.tpls.split(' ').map(k=>{const[t,d,body]=TPL[k];return `<div class="tpl card"><h4>${t}</h4><p>${d}</p><pre>${esc(body)}</pre><button class="btn sm" type="button" data-tpl="${k}">복사</button></div>`}).join('')});
-  calc();renderPrep()}
+  calc()}
 const flagFx=(a,find,check,u,cls)=>`<details class="fx"><summary><span>찾는 말: ${find}</span><b><span class="badge ${cls}">${a}</span></b></summary><ul><li>${esc(check)}</li></ul>${u?`<p class="fx-src"><a class="src" href="${u}" target="_blank" rel="noopener">근거</a></p>`:''}</details>`;
-/* guide steps (<details class="gst" data-hs="tfn pw_pay">): the same rows as the 준비 checklist (HSTEPS or PREP, same CHECK keys),
+/* guide steps (<details class="gst" data-hs="tfn pw_pay">): the same rows as 준비·2주 플랜 (HSTEPS or PREP, same CHECK keys),
    without the links back into the guide itself; the rent step also counts the sign-before list.
    In the housing guide the first step with something left gets '다음'. */
 const prepRow=k=>{for(const p of PREP)for(const x of p.items)if(Array.isArray(x)&&x[0]===k)return x.slice()};
@@ -3189,9 +3172,10 @@ function guideGo(id){const el=id?(id.startsWith('roles-')?$('#role-'+id.slice(6)
   const S=$('#g-'+part);requestAnimationFrame(()=>{if(S.getBoundingClientRect().top<gbarBottom())S.scrollIntoView({block:'start'})})}
 /* ---------- router ---------- */
 function route(){let h=decodeURIComponent(location.hash.replace(/^#/,''))||MODE;
-  if(h==='map')h='jobs';else if(h.startsWith('map/'))h='jobs/p:'+h.slice(4);else if(h==='roles')h='me';else if(h==='rules')h='guide';else if(h==='guide/week1')h='prep';
+  if(h==='map')h='jobs';else if(h.startsWith('map/'))h='jobs/p:'+h.slice(4);else if(h==='roles')h='me';else if(h==='rules')h='guide';else if(h==='guide/week1'||h==='prep')h='plan';
+  else if(h.startsWith('prep/'))h={pre:'plan/pre',arrive:'plan/d1',work:'plan/after',home:'plan/d3',leave:'plan/leave'}[h.slice(5)]||'plan';
   const i=h.indexOf('/'),v=i<0?h:h.slice(0,i),id=i<0?'':h.slice(i+1);
-  const view=['me','guide','sources','prep','plan'].includes(v)?v:'map';
+  const view=['me','guide','sources','plan'].includes(v)?v:'map';
   $$('main.view').forEach(m=>m.hidden=m.id!=='v-'+view);
   $$('[data-v]').forEach(a=>a.dataset.v===view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   if(view==='map'){const m=v==='homes'?'homes':'jobs';if(m!==MODE)setMode(m,!!id);
@@ -3199,8 +3183,7 @@ function route(){let h=decodeURIComponent(location.hash.replace(/^#/,''))||MODE;
   else if(view==='me'){renderMe();if(id==='track'||id==='acct')requestAnimationFrame(()=>$('#'+id).scrollIntoView({block:'start'}))}
   else if(view==='guide')guideGo(id);
   else if(view==='sources')renderSources();
-  else if(view==='plan')planOpen(id);
-  else if(view==='prep'){renderPrep();const el=id&&$('#pp-'+id);if(el){el.open=true;requestAnimationFrame(()=>el.scrollIntoView({block:'start'}))}}}
+  else if(view==='plan')planOpen(id)}
 addEventListener('hashchange',route);
 
 /* ---------- init ---------- */
@@ -3237,7 +3220,8 @@ addEventListener('pageshow',e=>{if(e.persisted)refreshData()});
 setInterval(()=>{if(document.visibilityState==='visible')refreshData()},5*60e3);
 setInterval(()=>{if(LOADED&&!$('#v-map').hidden&&!DETAIL&&!FJ.places){}else if(LOADED&&FJ.places&&!DETAIL&&!$('#v-map').hidden)renderList()},60000);
 const hint=$('#maphint');try{if(!localStorage.getItem('mwh.hint')){setTimeout(()=>hint.classList.add('show'),900);setTimeout(()=>hint.classList.remove('show'),4200);localStorage.setItem('mwh.hint','1')}}catch(e){}
-/* ---------- 준비 (WHV checklist, departure to going home) ----------
+/* ---------- 준비 items (WHV checklist data, departure to going home) ----------
+   There is no page of its own: 준비·2주 플랜 (62-plan.js) shows every item, by day, and the guide reuses some rows.
    Rules and numbers checked on each agency's page on 2026-12-13; every official item links its source.
    Items marked tip are practical advice, not rules. Ticks live in CHECK with the guide's lists (same keys for the
    first-week and housing items), so they sync between devices after sign-in. The arrival date stays on this device. */
@@ -3260,8 +3244,8 @@ const PREP=[
   ['pv_passport','여권을 새로 받으면 비자에 등록','비자는 여권에 연결돼 있어요. 승인 뒤 새 여권을 받으면 Home Affairs에 새 여권 정보를 알려야 하고, 안 하면 출국 공항에서 탑승이 막힐 수 있어요.',[[HA417,'Home Affairs']]],
   ['pv_ins','건강보험 들기','Home Affairs는 건강보험 가입을 강력히 권고해요. 한국은 호주와 상호 의료 협정을 맺은 11개국에 없어서, 이 협정으로 메디케어(공공 의료) 혜택을 받을 수 없어요.',[[HA417,'Home Affairs'],[RHCA,'Services Australia · 협정 국가']]],
   ['pv_money','첫 생활비 준비','처음 머무는 동안 쓸 돈으로 보통 약 A$5,000, 그리고 호주를 떠날 항공권 값(또는 항공권)이 있어야 해요.',[[HA417,'Home Affairs']]],
-  ['resume','영문 이력서·지원 문구 준비','이력서를 올리면 맞는 공고부터 보여 드려요.',[['#me','내 이력서'],['#guide/tpl','지원 문구']],1],
-  ['pv_docs','서류 파일 만들기','영문 이력서, 영문 잔고증명서(거래 내역 없는 것), 영문 경력증명서, 여권 사본을 한 폴더에 모아 두면 일·집 신청이 빨라요.',[['#guide/ldocs','일할 때 서류'],['#guide/lhdocs','집 구할 때 서류']],1],
+  ['resume','영문 이력서·지원 문구 준비','카페·매장용(1페이지, 고객 응대·멀티태스킹 위주)과 원래 경력 분야용 두 가지로 만들어 두면, 빨리 일을 구하면서 원래 분야에도 지원할 수 있어요. 이력서를 올리면 맞는 공고부터 보여 드려요.',[['#me','내 이력서'],['#guide/tpl','지원 문구']],1],
+  ['pv_docs','서류 파일 만들기','영문 이력서, 영문 잔고증명서(거래 내역 없는 것), 영문 경력증명서, 여권 사본을 한 폴더에 모아 두면 일·집 신청이 빨라요. 비자 승인서(Grant Notice)와 보험 증권도 같이 넣고 클라우드에 백업해 두세요.',[['#guide/ldocs','일할 때 서류'],['#guide/lhdocs','집 구할 때 서류']],1],
   'hs1',
   ['pv_drive','운전할 계획이면 면허 챙기기','유효한 해외 면허로는 빅토리아에 산 지 6개월이 안 됐을 때만 운전할 수 있어요. 면허가 영어가 아니면 영어 번역본이나 영문 국제운전면허증도 같이 가지고 다녀야 해요. 6개월 넘게 운전하려면 빅토리아 면허로 바꿔야 해요.',[[VICR,'VicRoads']]],
   ['pv_food','짐 쌀 때: 음식은 신고 대상','음식·동물성 제품·식물(나무 제품 포함)은 도착할 때 신고서에 적어 신고하거나 공항 폐기함에 버려야 해요. 거짓으로 신고하면 최대 $7,280 벌금을 받을 수 있고 비자가 취소될 수도 있어요.',[[DAFF,'농림부 검역 안내']]]]},
@@ -3290,36 +3274,12 @@ const prepItems=p=>p.items.map(x=>typeof x==='string'?hsRow(x):x);
 const DAY=864e5;
 function prepWhen(){const a=LS.get('mwh.arrive','');if(!/^\d{4}-\d{2}-\d{2}$/.test(a))return null;
   const d=Math.round((Date.parse(a+'T00:00:00Z')-Date.parse(melDay()+'T00:00:00Z'))/DAY);return {a,d}}
-/* the stage to look at now: by the arrival date when there is one, else the first stage with something left */
-function prepNow(){const w=prepWhen(),open=PREP.filter(p=>prepItems(p).some(r=>!CHECK[r[0]]));
-  if(w){if(w.d>0)return 'pre';const n=-w.d;if(n<7)return 'arrive';if(n>=300)return 'leave';
-    const o=open.find(p=>p.id==='work'||p.id==='home');return o?o.id:'leave'}
-  return (open[0]||PREP[PREP.length-1]).id}
-function prepLine(){const w=prepWhen();if(!w)return '호주 도착일을 넣으면 지금 할 단계를 골라 드려요.';
-  if(w.d>0)return `출국 준비 중 · 도착까지 D-${w.d}`;
-  const n=-w.d,left=Math.round((Date.parse(w.a+'T00:00:00Z')+365*DAY-Date.parse(melDay()+'T00:00:00Z'))/DAY);
-  return `도착 ${n+1}일째 · 입국 후 12개월까지 약 ${Math.max(0,left)}일 (정확한 날짜는 VEVO에서 확인)`}
 /* o (2주 플랜): {cls: li classes, badge: html after the title}; map() passes only three arguments, so it stays empty there */
 function prepItemHTML([k,t,d,L,tip],_i,_a,o){o=o||{};
   return `<li${o.cls?` class="${o.cls}"`:''}><label><input type="checkbox" data-ck="${k}" ${CHECK[k]?'checked':''}><span>${esc(t)}${tip?'<span class="pill">실전 팁</span>':''}${o.badge||''}${ckBy(k)}<small>${esc(d)}${(L||[]).map(([u,l])=>u.startsWith('!')?` <button type="button" class="linkbtn" data-go="${u.slice(1)}">${esc(l)}</button>`:` <a href="${u}"${u.startsWith('#')?'':' target="_blank" rel="noopener"'}>${esc(l)}</a>`).join(' ·')}</small></span></label></li>`}
-function prepCount(){let all=0,done=0;for(const p of PREP)for(const r of prepItems(p)){all++;if(CHECK[r[0]])done++}return {all,done}}
-function prepHead(){const {all,done}=prepCount();
-  $('#prepNum').textContent=`${done} / ${all}`;$('#prepBar').style.width=(all?done/all*100:0)+'%';$('#prepNow').textContent=prepLine();
-  const now=prepNow();for(const p of PREP){const its=prepItems(p),n=its.filter(r=>CHECK[r[0]]).length,el=$('#pp-'+p.id);if(!el)continue;
-    el.querySelector('.pp-n').textContent=`${n}/${its.length}`;el.classList.toggle('done',n===its.length);el.classList.toggle('now',p.id===now)}}
-let PREP_DRAWN=false;
-function renderPrep(){if(!$('#prepList'))return;
-  $('#prepDate').value=LS.get('mwh.arrive','');const now=prepNow();
-  $('#prepList').innerHTML=PREP.map(p=>{const its=prepItems(p);
-    return `<details class="pph card" id="pp-${p.id}"${p.id===now?' open':''}><summary><span class="pp-t">${esc(p.t)}<span class="pp-now">지금</span></span><span class="pp-w">${esc(p.w)}</span><span class="pp-n"></span></summary><ul class="ck">${its.map(prepItemHTML).join('')}</ul></details>`}).join('');
-  PREP_DRAWN=true;prepHead()}
-$('#prepList').addEventListener('change',e=>{const k=e.target.dataset.ck;if(!k)return;setCheck(k,e.target.checked);prepHead();
-  const li=e.target.closest('li'),b=li&&li.querySelector('.ckby');if(b)b.remove();if(e.target.checked&&SPACE){const s=li.querySelector('small');s&&s.insertAdjacentHTML('afterend',ckBy(k))}});
 function ckTitle(k){for(const p of PREP)for(const r of prepItems(p))if(r[0]===k)return r[1];const s=SIGN.find(r=>r[0]===k);return s?'서명 전: '+s[1]:tripTitle(k)||k}
 /* who ticked it, when two people share the list */
 function ckBy(k){if(!SPACE||!CHECK[k])return '';const e=[...LOG].reverse().find(x=>x.item==='ck:'+k);return e&&e.act==='check'&&e.by?`<em class="ckby">${esc(e.by)} · ${esc(logWhen(e.at))}</em>`:''}
-$('#prepList').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){e.preventDefault();goHomes({short:g.dataset.go==='short'})}});
-$('#prepDate').addEventListener('change',e=>{const v=e.target.value;LS.set('mwh.arrive',/^\d{4}-\d{2}-\d{2}$/.test(v)?v:'');renderPrep()});
 /* ---------- 도착 2주 플랜 (#plan, #plan/<day>, #plan/zones, #plan/tips) ----------
    The first two weeks in Melbourne, day by day, for a first-time Korean WHV (often with someone who comes along for
    those two weeks). Three tabs: the days (a strip to jump between them, five phases, a goal and a time-of-day flow per
@@ -3389,7 +3349,6 @@ const picon=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${PICON[k]||''}</svg
 const TRIP=[
  {id:'pre',ic:'doc',t:'서류·돈·예약',w:'지금부터 출발 3~4주 전까지',sw:'4주 전',g:'한국에서 끝내 둘수록 도착해서 방과 일에만 집중할 수 있어요.',items:[
   'pv_visa','pv_passport','pv_ins','pv_money','resume',
-  ['tp_cv2','이력서는 두 가지로','카페·매장용(1페이지, 고객 응대·멀티태스킹 위주)과 원래 경력 분야용을 따로 만들어 두면, 빨리 일을 구하면서 원래 분야에도 같이 지원할 수 있어요.',[['#me','내 이력서'],['#guide/tpl','지원 문구']],1],
   ['tp_eng','일할 때 쓰는 영어 연습','카페 주문과 옵션(우유 종류, 샷 추가 등), 바쁜 시간 응대, 짧은 면접 질문을 소리 내어 연습해 두면 트라이얼과 워크인이 편해요.',[],1],
   'pv_docs','hs2','hs3','hs1',
   ['tp_bankpre','은행 계좌 미리 신청 (되는 은행만)','도착 전에 온라인으로 신청하고, 도착하면 지점에서 여권으로 확인해요. 신청 가능 기간과 지점 방문 기한은 은행마다 달라요.',[['#guide/lbank','은행 계좌']],1],
@@ -3400,8 +3359,7 @@ const TRIP=[
   ['tp_card','첫 며칠 쓸 카드·현금','은행 계좌가 열리기 전에는 한국 카드로 써요. 해외 결제·ATM 출금 수수료를 카드사에 확인하고, 수수료가 없거나 낮은 카드를 하나 더 준비해 앱·해외 결제 설정까지 해 둬요.',[],1],
   ['tp_pack','짐: 플러그 어댑터·약','호주 콘센트는 한국과 모양이 달라(I형) 어댑터가 필요해요. 약은 3개월 치까지 가져올 수 있고, 처방약은 영문 처방전이나 의사 소견서와 함께 가져와요.',[[TGA_IN,'TGA'],['#guide/lhealth','약 가져오기']]],
   'pv_food','pv_drive','pa_sos',
-  ['tp_night','밤에 도착한다면 체크인 방법 확인','늦게 도착하면 리셉션이 닫혀 있을 수 있어요. 셀프 체크인이 되는지, 공항에서 숙소까지 가는 길을 미리 확인해요. SkyBus는 새벽 1시까지 다녀요.',[[SKYBUS,'멜버른 공항']],1],
-  ['tp_offline','도착 첫날 정보 저장','숙소 주소·체크인 방법, 비자 승인서(Grant Notice), 보험 증권, 여권 사본을 휴대폰에 오프라인으로 저장하고 클라우드에도 백업해요. 유심을 사기 전에도 볼 수 있어요.',[],1]]},
+  ['tp_offline','도착 날 동선·체크인 확인','숙소 주소와 체크인 방법(밤에 도착하면 셀프 체크인이 되는지), 공항에서 숙소까지 가는 길을 확인하고 휴대폰에 오프라인으로 저장해요. 유심을 사기 전에도 볼 수 있어요.',[[SKYBUS,'공항 버스']],1]]},
  {id:'comp',ic:'two',opt:1,t:'동행 준비',w:'동행이 있다면 · 진행률에 넣지 않아요',sw:'동행',g:'같이 가는 사람이 출발 전에 챙길 것이에요.',items:[
   ['tp_eta','동행: ETA 받기 (한국 여권)','호주 밖에서 Australian ETA 앱으로 신청해요. 앱 수수료는 AUD 20이고, 12개월 동안 들어올 때마다 최대 3개월 머물 수 있어요. 승인 전에는 여행 예약을 하지 말라고 안내해요.',[[ETA601,'Home Affairs']]],
   ['tp_cins','동행: 여행자 보험','메디케어가 없으면 병원비를 전액 내요. 2주 여행이라도 보험을 들어 두세요.',[['#guide/lhealth','병원·약국']],1],
@@ -3458,17 +3416,19 @@ const TRIP=[
   ['tp_bills','공과금·인터넷 확인','렌트에 빌이 포함인지, 아니면 전기·가스·인터넷이 누구 이름으로 돼 있고 어떻게 나누는지 확인해요.',[],1]]},
  {id:'d13',ic:'flag',day:13,t:'동행이 떠나기 전 마무리',g:'혼자 남아도 이어 갈 수 있게 정리해요.',f:[['낮','서로 공유하기'],['저녁','다음 2주 계획']],items:[
   ['tp_share','서로 공유해 두기','비상 연락처, 새 집 주소, 보험 증권, 여권 사본 위치를 서로 알려 둬요.',[],1],
-  'pw_slip',
-  ['tp_next','다음 할 일 정하기','지원은 계속하고, 한 고용주 6개월 제한과 세컨 비자 조건(지정 근무)은 준비 체크리스트에서 이어 봐요.',[['#prep','준비 체크리스트']],1]]}];
+  'pw_slip']},
+ {id:'after',ic:'case',later:1,t:'일 시작한 뒤',w:'첫 달부터',sw:'일 시작',g:'일을 계속하면서 비자 조건을 지켜요.',items:['pw_8547','pw_2nd']},
+ {id:'leave',ic:'box',later:1,t:'떠나기 전',w:'귀국 1~2개월 전',sw:'귀국 전',g:'본드·세금·슈퍼를 챙기고 떠나요.',items:['hs8','pl_tax','pl_dasp','pl_close']}];
 const PHASES=[
  {t:'출발 전',w:'한국에서',g:'서류·돈·첫 숙소를 한국에서 끝내요.',days:['pre','pre2','comp']},
  {t:'자리 잡기',w:'Day 1–2',g:'번호·교통·TFN·은행 계좌부터 만들어요. 번호가 있어야 지원하고 방을 문의할 수 있어요.',days:['d1','d2']},
  {t:'시티 집중',w:'Day 3–6',g:'공고와 방이 가장 많은 시티에서 시작해요. 오전엔 방을 보고 오후엔 워크인을 해요.',days:['d3','d4','d5','d6']},
  {t:'동네 넓히기',w:'Day 7–9',g:'남쪽·북서쪽 동네를 보고, 지원한 곳에 다시 연락하고, 트라이얼을 봐요.',days:['d7','d8','d9']},
- {t:'정하고 시작하기',w:'Day 10–13',g:'방에 서명하고, 일 시작 서류를 내고, 이사해요.',days:['d10','d11','d12','d13']}];
+ {t:'정하고 시작하기',w:'Day 10–13',g:'방에 서명하고, 일 시작 서류를 내고, 이사해요.',days:['d10','d11','d12','d13']},
+ {t:'2주 뒤',w:'일 시작 후 · 귀국 전',g:'2주 진행률에는 넣지 않아요. 일을 시작한 뒤와 떠나기 전에 볼 것이에요.',days:['after','leave']}];
 /* who does it: 'me' needs the WHV holder's passport or signature, 'pair' a companion can do or share */
 const WHO_ME=new Set('pv_visa pv_passport phone tfn bank tp_vevo tp_apply hs6 tp_decl super pw_pay'.split(' ')),
-  WHO_PAIR=new Set('hs1 hs2 hs3 tp_cv2 tp_eng tp_night pa_sos tp_app tp_offline tp_air tp_ftz tp_print hs4 tp_book hs5 hs9 tp_wkinsp tp_east tp_compare pa_gp tp_review tp_south tp_result tp_north tp_keep tp_shift hs7 tp_bills tp_share tp_next'.split(' '));
+  WHO_PAIR=new Set('hs1 hs2 hs3 tp_eng pa_sos tp_app tp_offline tp_air tp_ftz tp_print hs4 tp_book hs5 hs9 tp_wkinsp tp_east tp_compare pa_gp tp_review tp_south tp_result tp_north tp_keep tp_shift hs7 tp_bills tp_share'.split(' '));
 const whoOf=k=>WHO_ME.has(k)?'me':WHO_PAIR.has(k)?'pair':'';
 const tripRow=x=>typeof x==='string'?(/^hs\d/.test(x)?hsRow(x):prepRow(x)):x;
 const tripItems=d=>d.items.map(tripRow).filter(Boolean);
@@ -3479,17 +3439,19 @@ const WD='일월화수목금토',isoDay=t=>new Date(t).toISOString().slice(0,10)
 let PLAN_TAB='days',PLAN_F='all';
 function planDay(day){const a=LS.get('mwh.arrive','');if(!/^\d{4}-\d{2}-\d{2}$/.test(a))return null;
   const t=Date.parse(a+'T00:00:00Z')+(day-1)*DAY,d=new Date(t);return {iso:isoDay(t),md:`${d.getUTCMonth()+1}/${d.getUTCDate()}`,wd:WD[d.getUTCDay()],txt:`${d.getUTCMonth()+1}/${d.getUTCDate()} ${WD[d.getUTCDay()]}`,we:d.getUTCDay()%6===0}}
-/* which day it is now: 0 before arrival, 1..13 during, 14 after; null without an arrival date */
+/* which day it is now: 0 before arrival, 1..13 during, 14 after; null without an arrival date.
+   opt days (동행 준비) and later days (2주 뒤) are not in the 2-week count; a phase of only later days counts them. */
 function planToday(){const w=prepWhen();return w?(w.d>0?0:Math.min(14,1-w.d)):null}
 /* the day to look at: by date when there is one, else the first day with something left */
 function planNowId(){const n=planToday();
-  if(n==null){const d=TRIP.find(d=>!d.opt&&tripItems(d).some(r=>!CHECK[r[0]]));return d?d.id:''}
-  return n===0?(prepWhen().d>14?'pre':'pre2'):n<14?'d'+n:''}
-function planHead(){const all=TRIP.filter(d=>!d.opt).flatMap(tripItems),[done,tot]=planCount(all);
+  if(n==null){const d=TRIP.find(d=>!d.opt&&!d.later&&tripItems(d).some(r=>!CHECK[r[0]]));return d?d.id:''}
+  if(n>=14){const l=TRIP.filter(d=>d.later),d=l.find(d=>tripItems(d).some(r=>!CHECK[r[0]]));return (d||l[l.length-1]).id}
+  return n===0?(prepWhen().d>14?'pre':'pre2'):'d'+n}
+function planHead(){const all=TRIP.filter(d=>!d.opt&&!d.later).flatMap(tripItems),[done,tot]=planCount(all);
   $('#planNum').textContent=`${done} / ${tot}`;$('#planBar').style.width=(tot?done/tot*100:0)+'%';
   const n=planToday(),now=planNowId(),cur=now&&tripDay(now),left=cur?tripItems(cur).filter(r=>!CHECK[r[0]]).length:0,
-    tag=n==null?'다음':n===0?'지금':'오늘';
-  const head=n==null?'호주 도착일을 넣으면 Day마다 날짜·요일과 공휴일이 표시돼요.':n===0?`도착까지 D-${prepWhen().d}`:n<14?`도착 ${n}일째`:'2주 플랜이 끝났어요. 이후 할 일은 준비 체크리스트에서 이어 가요.';
+    tag=n==null?'다음':n===0||n>=14?'지금':'오늘';
+  const head=n==null?'호주 도착일을 넣으면 Day마다 날짜·요일과 공휴일이 표시돼요.':n===0?`도착까지 D-${prepWhen().d}`:n<14?`도착 ${n}일째`:'2주가 지났어요. 지원은 계속하고, 아래 2주 뒤 할 일을 이어 가요.';
   $('#planNow').innerHTML=esc(head)+(cur?`<span class="pn-cur">${tag}: <b>${esc(cur.day?'Day '+cur.day+' '+cur.t:cur.t)}</b> · ${left?`남은 일 ${left}개`:'다 했어요'} <button type="button" class="linkbtn" data-day="${cur.id}">열기</button></span>`:'');
   for(const d of TRIP){const its=tripItems(d),[k]=planCount(its),fin=k===its.length,el=$('#pl-'+d.id),c=$('#tl-'+d.id);
     if(el){el.querySelector('.pp-n').textContent=`${k}/${its.length}`;el.classList.toggle('done',fin);el.classList.toggle('now',d.id===now);el.querySelector('.pp-now').textContent=tag}
@@ -3510,8 +3472,8 @@ function planDates(){const a=planDay(1);if(!a)return `<div class="card pdates"><
   return `<div class="card pdates"><h4>이 기간에 알아둘 날</h4>${out.length?`<ul>${out.map(([k,t,d,u])=>{const x=new Date(k+'T00:00:00Z');return `<li><b>${x.getUTCMonth()+1}/${x.getUTCDate()} ${WD[x.getUTCDay()]}</b><span>${esc(t)}<small>${esc(d)} <a href="${u}" target="_blank" rel="noopener">출처</a></small></span></li>`}).join('')}</ul>`:'<p class="pl-empty">이 기간에는 빅토리아 공휴일이 없어요.</p>'}</div>`}
 function stripHTML(){return `<div class="ptl" aria-label="일정 한눈에">${PHASES.map((p,i)=>`<div class="ptl-g"><span class="ptl-p">${i?i+'. ':''}${esc(p.t)}</span><div class="ptl-r">${p.days.map(id=>{
     const d=tripDay(id),dt=d.day?planDay(d.day):null,ph=dt&&VICPH[dt.iso];
-    const top=d.day?`Day ${d.day}`:d.opt?'있다면':'출발 전',big=d.day?(dt?dt.md:String(d.day)):d.sw,sub=dt?dt.wd:'';
-    return `<button type="button" class="ptl-c${d.z?' zc-'+d.z:''}${d.opt?' opt':''}" id="tl-${id}" data-day="${id}" title="${esc((d.day?'Day '+d.day+(dt?' '+dt.txt:'')+' · ':'')+d.t)}"><small>${esc(top)}</small><b>${esc(big)}</b>${sub?`<span class="${ph?'tl-ph':dt.we?'tl-we':''}">${sub}${ph?' 공휴일':''}</span>`:''}</button>`}).join('')}</div></div>`).join('')}</div>
+    const top=d.day?`Day ${d.day}`:d.opt?'있다면':d.later?'2주 뒤':'출발 전',big=d.day?(dt?dt.md:String(d.day)):d.sw,sub=dt?dt.wd:'';
+    return `<button type="button" class="ptl-c${d.z?' zc-'+d.z:''}${d.opt||d.later?' opt':''}" id="tl-${id}" data-day="${id}" title="${esc((d.day?'Day '+d.day+(dt?' '+dt.txt:'')+' · ':'')+d.t)}"><small>${esc(top)}</small><b>${esc(big)}</b>${sub?`<span class="${ph?'tl-ph':dt.we?'tl-we':''}">${sub}${ph?' 공휴일':''}</span>`:''}</button>`}).join('')}</div></div>`).join('')}</div>
   <p class="ptl-k">${ZONES.map(z=>`<span class="zc-${z.id}">${esc(z.short)}</span>`).join('')}<span class="ptl-nz">색 없음: 동네 상관없는 날</span></p>`}
 function dayHTML(d,open){const its=tripItems(d),dt=d.day?planDay(d.day):null,ph=dt&&VICPH[dt.iso],z=d.z&&zoneOf(d.z),bank=its.some(r=>r[0]==='bank');
   const when=d.day?`Day ${d.day}${dt?' · '+dt.txt:''}`:d.w;
@@ -3570,7 +3532,7 @@ function planFilter(f){PLAN_F=f;const P=$('#planBody .pdays');if(!P)return;P.dat
 function planDayGo(id,smooth){if(PLAN_TAB!=='days')planShow('days');const el=$('#pl-'+id);if(!el)return;
   if(PLAN_F!=='all'&&!el.offsetParent)planFilter('all');el.open=true;
   requestAnimationFrame(()=>el.scrollIntoView({block:'start',behavior:smooth?'smooth':'auto'}))}
-/* router entry: #plan, #plan/<day>, #plan/mine, #plan/zones, #plan/tips */
+/* router entry: #plan, #plan/<day> (pre…d13, after, leave), #plan/mine, #plan/zones, #plan/tips; the old 준비 links land here */
 function planOpen(id){const t=['mine','zones','tips'].includes(id)?id:'days';PLAN_TAB=t;renderPlan();
   if(t==='days'&&id&&tripDay(id))planDayGo(id);else requestAnimationFrame(()=>{const b=$('#planBody .ptabs');if(b&&b.getBoundingClientRect().top<0)b.scrollIntoView({block:'start'})})}
 /* ---------- 내 할 일 (#plan/mine) ----------
@@ -4282,7 +4244,7 @@ async function syncNow(manual){if(!SB_ON||!SESS||SYNC.busy)return;SYNC.busy=true
     let n=mergeState(rows&&rows[0]&&rows[0].data),ln=0;
     if(SPACE){n+=await spaceStateSync();ln=await logSync()}
     await sbFetch('/rest/v1/user_state?on_conflict=user_id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:SESS.uid,data:localState(),updated_at:new Date().toISOString()})});
-    SYNC.at=Date.now();LS.set('mwh.syncAt',SYNC.at);if(n||ln){renderTracker();if(!$('#v-prep').hidden)renderPrep();if(!$('#v-plan').hidden)renderPlan()}
+    SYNC.at=Date.now();LS.set('mwh.syncAt',SYNC.at);if(n||ln){renderTracker();if(!$('#v-plan').hidden)renderPlan()}
     if(manual)toast(n?`변경 ${n}건을 합쳤어요`:'동기화했어요')}
   catch(e){SYNC.err=String(e.message||e);if(manual)toast('동기화 실패: '+SYNC.err)}
   finally{SYNC.busy=false;renderAcct()}}

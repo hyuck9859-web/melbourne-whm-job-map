@@ -13,8 +13,7 @@
   </div>
   <nav class="tabs" aria-label="화면">
     <a href="#jobs" data-v="map">지도·목록</a>
-    <a href="#prep" data-v="prep">준비</a>
-    <a href="#plan" data-v="plan">2주 플랜</a>
+    <a href="#plan" data-v="plan">준비·2주 플랜</a>
     <a href="#me" data-v="me">내 이력서<span class="lg">&nbsp;·&nbsp;지원 관리</span></a>
     <a href="#guide" data-v="guide">워홀 가이드</a>
     <a href="#sources" data-v="sources">출처</a>
@@ -76,31 +75,18 @@
   </div>
 </main>
 
-<main class="view page" id="v-prep" hidden>
-  <div class="wrap prep">
-    <h2>워홀 준비 체크리스트</h2>
-    <p class="lead">출국 전부터 귀국까지 챙길 것을 단계별로 모았어요. 규칙과 숫자는 공식 기관 페이지에서 확인한 내용이고 항목마다 출처를 달았어요. <span class="pill">실전 팁</span> 표시는 규정이 아닌 조언이에요. 체크한 내용은 이 기기에 저장돼요.</p>
-    <section class="card ptop" aria-label="진행">
-      <div class="ptop-row"><b id="prepNum">0 / 0</b><span>완료</span><label class="pdate">호주 도착일 <input type="date" id="prepDate" min="2026-01-01" max="2030-12-31"></label></div>
-      <div class="pbar" aria-hidden="true"><i id="prepBar"></i></div>
-      <p class="pnow" id="prepNow"></p>
-    </section>
-    <div id="prepList"></div>
-    <p class="note">2026년 12월 13일에 각 기관 페이지에서 확인했어요. 규정은 바뀔 수 있으니 중요한 결정 전에는 출처를 열어 보세요.</p>
-  </div>
-</main>
 
 <main class="view page" id="v-plan" hidden>
   <div class="wrap plan">
-    <h2>도착 2주 플랜</h2>
-    <p class="lead">처음 멜버른에 온 워홀러가 2주 안에 방과 일을 잡는 순서예요. 위의 날짜 띠에서 하루를 고르면 그날 할 일이 열려요. 준비 체크리스트의 출국 전·도착 첫 주·집 구하기 항목이 모두 들어 있어요.</p>
+    <h2>워홀 준비와 도착 2주 플랜</h2>
+    <p class="lead">출국 전 준비부터 도착 2주 동안 방과 일을 잡는 순서, 그 뒤 일을 시작하고 떠나기 전까지 할 일을 한곳에 모았어요. 위의 날짜 띠에서 하루를 고르면 그날 할 일이 열려요.</p>
     <section class="card ptop" aria-label="진행">
       <div class="ptop-row"><b id="planNum">0 / 0</b><span>완료</span><label class="pdate">호주 도착일 <input type="date" id="planDate" min="2026-01-01" max="2030-12-31"></label></div>
       <div class="pbar" aria-hidden="true"><i id="planBar"></i></div>
       <p class="pnow" id="planNow"></p>
     </section>
     <div id="planBody"></div>
-    <p class="note">규칙과 숫자는 항목마다 단 공식 출처(2026년 12월 확인)를 따르고, '실전 팁' 표시가 있는 항목과 일정·동네 추천은 경험에서 나온 조언이에요. 동네 숫자는 지금 지도에 있는 공고·매물로 다시 계산해요. 도착일은 준비 체크리스트와 같이 쓰고 이 기기에만 저장돼요.</p>
+    <p class="note">규칙과 숫자는 항목마다 단 공식 출처(2026년 12월 확인)를 따르고, '실전 팁' 표시가 있는 항목과 일정·동네 추천은 경험에서 나온 조언이에요. 동네 숫자는 지금 지도에 있는 공고·매물로 다시 계산해요. 도착일은 이 기기에만 저장돼요.</p>
   </div>
 </main>
 
@@ -111,7 +97,7 @@
     <div class="gbar" id="gbar"><div class="gseg" id="gseg" role="tablist" aria-label="가이드 고르기"><a role="tab" href="#guide/work" data-gp="work" aria-selected="true" aria-controls="g-work"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg>일 구하기</a><a role="tab" href="#guide/house" data-gp="house" aria-selected="false" aria-controls="g-house"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>집 구하기</a><a role="tab" href="#guide/life" data-gp="life" aria-selected="false" aria-controls="g-life"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg>도착·생활</a></div></div>
 
     <section id="g-work" data-gpart="work" role="tabpanel" aria-label="일 구하기">
-    <p class="gnote">Fair Work·ATO·내무부(Home Affairs) 기준 · 2026년 12월에 확인 · 시급은 2026.7.1부터 · <span class="pill">실전 팁</span>은 공식 규정이 아닌 조언 · 처음 보는 말은 <a href="#guide/wwords">모르는 말 풀이</a> · 출국부터 귀국까지 할 일은 <a href="#prep">준비 체크리스트</a></p>
+    <p class="gnote">Fair Work·ATO·내무부(Home Affairs) 기준 · 2026년 12월에 확인 · 시급은 2026.7.1부터 · <span class="pill">실전 팁</span>은 공식 규정이 아닌 조언 · 처음 보는 말은 <a href="#guide/wwords">모르는 말 풀이</a> · 출국부터 귀국까지 할 일은 <a href="#plan">준비·2주 플랜</a></p>
 
     <h3 class="h" id="g-wkey">이것만 먼저 기억하세요</h3>
     <p class="lead">시급·세금처럼 꼭 알아야 할 숫자 여섯 개예요. 누르면 자세한 설명으로 가요.</p>
@@ -125,7 +111,7 @@
     </div>
 
     <h3 class="h" id="g-wsteps">순서대로 보기</h3>
-    <p class="lead">지금 필요한 단계만 눌러서 펼치세요. 할 일 체크는 준비 체크리스트와 같이 저장되고, 로그인하면 기기끼리 맞춰져요.</p>
+    <p class="lead">지금 필요한 단계만 눌러서 펼치세요. 할 일 체크는 준비·2주 플랜과 같이 저장되고, 로그인하면 기기끼리 맞춰져요.</p>
     <div class="gsteps">
 
     <details class="gst card" id="g-roles">
@@ -447,7 +433,7 @@
     </div>
 
     <h3 class="h" id="g-lsteps">순서대로 보기</h3>
-    <p class="lead">도착 첫날부터 필요한 순서예요. 할 일 체크는 준비 체크리스트·2주 플랜과 같이 저장되고, 로그인하면 기기끼리 맞춰져요.</p>
+    <p class="lead">도착 첫날부터 필요한 순서예요. 할 일 체크는 준비·2주 플랜과 같이 저장되고, 로그인하면 기기끼리 맞춰져요.</p>
     <div class="gsteps">
 
     <details class="gst card" id="g-lphone" data-hs="phone">
@@ -641,8 +627,7 @@
 
 <nav class="bnav" aria-label="화면">
   <a href="#jobs" data-v="map"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 20l-6-2V4l6 2 6-2 6 2v14l-6-2-6 2zM9 6v14M15 4v14"/></svg>지도</a>
-  <a href="#prep" data-v="prep"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v4H9z"/><path d="M9 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-3"/><path d="m9 14 2 2 4-4"/></svg>준비</a>
-  <a href="#plan" data-v="plan"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h3v3H8z"/></svg>2주 플랜</a>
+  <a href="#plan" data-v="plan"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h3v3H8z"/></svg>준비·플랜</a>
   <a href="#me" data-v="me"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>내 이력서</a>
   <a href="#guide" data-v="guide"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>가이드</a>
   <a href="#sources" data-v="sources"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>출처</a>

@@ -79,7 +79,7 @@ const drop=$('#drop');['dragenter','dragover'].forEach(t=>drop.addEventListener(
 drop.addEventListener('drop',e=>takeFile(e.dataTransfer.files[0]));
 $('#pasteGo').onclick=()=>{const t=$('#paste').value.trim();if(!t){toast('내용을 붙여 넣어 주세요');return}applyAnalysis(t,'');$('#paste').value=''};
 /* ---------- guide ---------- */
-/* the first-week list moved to the 준비 checklist (61-prep.js), same CHECK keys */
+/* the first-week list moved to 준비·2주 플랜 (PREP in 61-prep.js, shown by 62-plan.js), same CHECK keys */
 const HFIND={bond_high:'본드·디파짓 5주 이상, 2개월 이상, 또는 한 달 치 렌트를 넘는 금액',advance_high:'N주 선불 (3주 이상)',no_inspect:'인스펙션 불가·선입금·디파짓 먼저·사진만 보고 계약·해외에 있어 열쇠를 보낸다는 말',price_low:'시티에서 비슷한 거리(5km 안·5~15km·15km 밖)의 같은 방(독방·마스터룸) 중간값의 55%보다 싼 금액 (자동 계산)'};
 const CAVB='https://www.consumer.vic.gov.au/housing/renting/rent-bond-bills-and-condition-reports/bond/';
 /* housing steps: checked items go to CHECK like the first-week list (synced with sign-in). '!x' = an in-app action button */
@@ -112,9 +112,9 @@ function renderGuide(){
   $$('.gst[data-hs]').forEach(d=>{d.querySelector('.gst-ck').innerHTML=d.dataset.hs.split(' ').map(k=>prepItemHTML(gstRow(k))).join('')});
   $('#sgsteps').innerHTML=ckList(SIGN);$('#inspList').innerHTML=INSPECT.map(t=>`<li>${esc(t)}</li>`).join('');rcalc();renderAreas();gstHead();gstFoot();
   $$('[data-tpls]').forEach(el=>{el.innerHTML=el.dataset.tpls.split(' ').map(k=>{const[t,d,body]=TPL[k];return `<div class="tpl card"><h4>${t}</h4><p>${d}</p><pre>${esc(body)}</pre><button class="btn sm" type="button" data-tpl="${k}">복사</button></div>`}).join('')});
-  calc();renderPrep()}
+  calc()}
 const flagFx=(a,find,check,u,cls)=>`<details class="fx"><summary><span>찾는 말: ${find}</span><b><span class="badge ${cls}">${a}</span></b></summary><ul><li>${esc(check)}</li></ul>${u?`<p class="fx-src"><a class="src" href="${u}" target="_blank" rel="noopener">근거</a></p>`:''}</details>`;
-/* guide steps (<details class="gst" data-hs="tfn pw_pay">): the same rows as the 준비 checklist (HSTEPS or PREP, same CHECK keys),
+/* guide steps (<details class="gst" data-hs="tfn pw_pay">): the same rows as 준비·2주 플랜 (HSTEPS or PREP, same CHECK keys),
    without the links back into the guide itself; the rent step also counts the sign-before list.
    In the housing guide the first step with something left gets '다음'. */
 const prepRow=k=>{for(const p of PREP)for(const x of p.items)if(Array.isArray(x)&&x[0]===k)return x.slice()};
@@ -225,9 +225,10 @@ function guideGo(id){const el=id?(id.startsWith('roles-')?$('#role-'+id.slice(6)
   const S=$('#g-'+part);requestAnimationFrame(()=>{if(S.getBoundingClientRect().top<gbarBottom())S.scrollIntoView({block:'start'})})}
 /* ---------- router ---------- */
 function route(){let h=decodeURIComponent(location.hash.replace(/^#/,''))||MODE;
-  if(h==='map')h='jobs';else if(h.startsWith('map/'))h='jobs/p:'+h.slice(4);else if(h==='roles')h='me';else if(h==='rules')h='guide';else if(h==='guide/week1')h='prep';
+  if(h==='map')h='jobs';else if(h.startsWith('map/'))h='jobs/p:'+h.slice(4);else if(h==='roles')h='me';else if(h==='rules')h='guide';else if(h==='guide/week1'||h==='prep')h='plan';
+  else if(h.startsWith('prep/'))h={pre:'plan/pre',arrive:'plan/d1',work:'plan/after',home:'plan/d3',leave:'plan/leave'}[h.slice(5)]||'plan';
   const i=h.indexOf('/'),v=i<0?h:h.slice(0,i),id=i<0?'':h.slice(i+1);
-  const view=['me','guide','sources','prep','plan'].includes(v)?v:'map';
+  const view=['me','guide','sources','plan'].includes(v)?v:'map';
   $$('main.view').forEach(m=>m.hidden=m.id!=='v-'+view);
   $$('[data-v]').forEach(a=>a.dataset.v===view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   if(view==='map'){const m=v==='homes'?'homes':'jobs';if(m!==MODE)setMode(m,!!id);
@@ -235,8 +236,7 @@ function route(){let h=decodeURIComponent(location.hash.replace(/^#/,''))||MODE;
   else if(view==='me'){renderMe();if(id==='track'||id==='acct')requestAnimationFrame(()=>$('#'+id).scrollIntoView({block:'start'}))}
   else if(view==='guide')guideGo(id);
   else if(view==='sources')renderSources();
-  else if(view==='plan')planOpen(id);
-  else if(view==='prep'){renderPrep();const el=id&&$('#pp-'+id);if(el){el.open=true;requestAnimationFrame(()=>el.scrollIntoView({block:'start'}))}}}
+  else if(view==='plan')planOpen(id)}
 addEventListener('hashchange',route);
 
 /* ---------- init ---------- */
