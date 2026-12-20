@@ -455,7 +455,8 @@ body{height:100vh;height:100dvh}
 
 /* chip bar: scrolls sideways; edges fade and arrows appear only where more chips are hidden */
 .cbar{position:absolute;top:12px;left:12px;right:12px;z-index:2;pointer-events:none}
-.cbar .chips{position:relative;inset:auto;padding:2px 2px 8px;margin-bottom:-6px;scroll-behavior:smooth;overscroll-behavior-x:contain}
+.cbar .chips{position:relative;inset:auto;padding:2px 2px 8px;margin-bottom:-6px;scroll-behavior:smooth;overscroll-behavior-x:contain;pointer-events:auto;width:max-content;max-width:100%;touch-action:pan-x;-webkit-overflow-scrolling:touch}
+/* the row takes touches only as wide as its chips, so it can be swiped on phones; beside it the map still drags */
 .cbar.r .chips{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 64px),transparent calc(100% - 8px));mask-image:linear-gradient(90deg,#000 calc(100% - 64px),transparent calc(100% - 8px))}
 .cbar.l .chips{-webkit-mask-image:linear-gradient(90deg,transparent 8px,#000 64px);mask-image:linear-gradient(90deg,transparent 8px,#000 64px)}
 .cbar.l.r .chips{-webkit-mask-image:linear-gradient(90deg,transparent 8px,#000 64px,#000 calc(100% - 64px),transparent calc(100% - 8px));mask-image:linear-gradient(90deg,transparent 8px,#000 64px,#000 calc(100% - 64px),transparent calc(100% - 8px))}
@@ -1153,3 +1154,32 @@ table.cut tr.more{display:none}
 .pzone{overflow:hidden}
 @media (max-width:560px){.pphotos{padding:0 14px 12px}.pphotos.n2 .pph-img img{aspect-ratio:4/3}.pzone>.pph-img{margin:-14px -14px 2px}.pzone>.pph-img figcaption{padding:0 14px}.pd-ic{width:36px;height:36px;border-radius:10px}}
 .pph-img figcaption b{display:block;font-weight:600;color:var(--text-2)}
+/* 2주 플랜: 내 할 일 */
+.pmine-top{padding:16px 18px;margin-bottom:12px}
+.pmine-top p{margin:8px 0 0;font-size:13px;color:var(--text-2);line-height:1.55}
+.pmine-g{margin-bottom:12px;overflow:hidden}
+.pmine-g .pph-h{padding:14px 18px 4px}
+.pmine-g .pph-h h4{font-size:15px}
+.pmine-g>.pl-empty{padding:16px 18px}
+.td{display:flex;align-items:flex-start;gap:6px}
+.td>label{flex:1;min-width:0}
+.td small{white-space:normal;overflow-wrap:anywhere}
+.td-act{display:flex;gap:2px;flex:none;margin:-4px -8px 0 0}
+.td-b{width:34px;height:34px;border:0;background:none;color:var(--text-3);border-radius:8px;display:grid;place-items:center;cursor:pointer}
+.td-b:hover{background:var(--muted);color:var(--text)}
+.td-b svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.td.edit{display:block}
+.td-ed{display:flex;flex-direction:column;gap:8px}
+.td-ed label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--text-2);cursor:auto}
+.td-ed textarea,.td-ed input,.td-form input,.td-form select,.pmine-paste textarea{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--border-2);border-radius:var(--r-el);background:var(--surface);color:var(--text);width:100%;box-sizing:border-box}
+.td-ed .acts2{display:flex;gap:8px}
+.td-undo{margin:0 0 12px;padding:10px 14px;border-radius:var(--r-el);background:var(--b-yellow);color:var(--t-yellow);font-size:13px}
+.pmine-add{padding:16px 18px}
+.pmine-add h4{margin:0 0 10px;font:600 15px/1.3 var(--font)}
+.td-form{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;gap:8px;align-items:center}
+.td-form #tdNG{grid-column:1/3}
+.pmine-paste{margin-top:14px;border-top:1px solid var(--border);padding-top:12px}
+.pmine-paste summary{cursor:pointer;font-weight:600;font-size:14px}
+.pmine-paste p{font-size:13px;color:var(--text-2);margin:8px 0}
+.pmine-paste textarea{min-height:160px;margin-bottom:8px;resize:vertical}
+@media (max-width:560px){.pmine-top,.pmine-add{padding:14px}.pmine-g .pph-h{padding:12px 14px 4px}.td-form{grid-template-columns:1fr auto}.td-form #tdT{grid-column:1/3}.td-form #tdNG{grid-column:1/2}}

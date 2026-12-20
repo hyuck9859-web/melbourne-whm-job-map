@@ -152,8 +152,8 @@ components:
 - 구글 로그인(PKCE, 라이브러리 없음): 64자 무작위 verifier를 `mwh.pkce`에 두고 SHA-256(base64url) challenge로 `/auth/v1/authorize?provider=google&redirect_to=<페이지 주소>&code_challenge_method=s256`. 돌아온 `?code=`를 `POST /auth/v1/token?grant_type=pkce`{auth_code, code_verifier}로 세션과 바꾸고 주소에서 지운다(토큰이 주소창·해시에 남지 않아 해시 라우터와 안 부딪힘). verifier는 15분 지나면 버린다.
 - 이메일 코드(예비): `POST /auth/v1/otp`(`create_user`=signup) → `POST /auth/v1/verify`(type email).
 - 세션 `mwh.sb`{at, rt, exp, email, uid, name}, 만료 1분 전 `grant_type=refresh_token`으로 갱신, 401이면 한 번 갱신 후 재시도.
-- 개인 행: `user_state(user_id pk, data)` — `data`={app, v:2, saved, del, hide, check, checkT, checkU, alerts}. 숨긴 글(hide)과 알림 읽음(alerts={read, picks}: 공고·추천 id 문자열, 각각 최근 500·200개)은 개인 행에만.
-- 같이 관리: `spaces`(초대 코드) · `space_members`(한 사람 한 공간, 이름 1~20자) · `space_state`(rev, data={saved, del, check, checkT}) · `space_log`. 만들기·참여·새 코드·나가기는 security definer 함수(`create_space`, `join_space` 두 명까지, `new_invite_code`, `leave_space` 마지막 사람이 나가면 공간 삭제)로만. RLS는 `is_member()`로 자기 공간만.
+- 개인 행: `user_state(user_id pk, data)` — `data`={app, v:2, saved, del, hide, check, checkT, checkU, todo, alerts}. 숨긴 글(hide)과 알림 읽음(alerts={read, picks}: 공고·추천 id 문자열, 각각 최근 500·200개)은 개인 행에만.
+- 같이 관리: `spaces`(초대 코드) · `space_members`(한 사람 한 공간, 이름 1~20자) · `space_state`(rev, data={saved, del, check, checkT, todo}) · `space_log`. 만들기·참여·새 코드·나가기는 security definer 함수(`create_space`, `join_space` 두 명까지, `new_invite_code`, `leave_space` 마지막 사람이 나가면 공간 삭제)로만. RLS는 `is_member()`로 자기 공간만.
 - 공유 쓰기: `space_state`를 읽고 병합한 뒤 `PATCH ...&rev=eq.<읽은 rev>`로 rev+1과 함께 쓴다. 그 사이 상대가 썼으면 0행이 돌아오고 다시 읽어 병합(최대 4번). 내용이 같으면 쓰지 않는다.
 - 병합: `putSaved()`가 바뀐 항목에 `u`(시각)를, 지운 항목에 `DEL[id]`(시각)를 남긴다. `mergeState()`는 항목마다 더 최근 변경을 고르고, 항목보다 최근의 삭제가 있으면 지운다. 체크리스트는 항목마다 `CHECKT[k]`가 최근인 쪽(예전 데이터는 `checkU` 한 시각을 모든 항목에 씀). 4개월 지난 삭제 기록은 버린다. 서버·파일에서 온 항목은 `cleanItem()`으로 문자열 필드만 남긴다.
 - 변경 기록: `putSaved()`가 직전 사본(`PREVS`)과 비교해 `logDiff()` → 항목 `{i, at, item, title, kind, act(add·del·status·memo·date·insp·check·uncheck), from, to, by, u}`를 `mwh.log`(600개)에. 아직 안 올린 같은 사람·같은 항목·같은 종류는 묶는다(상태·일정 2분, 메모 1분, 인스펙션 5분; 처음 값으로 돌아오면 지움). 서버에서 합쳐진 변경은 기록하지 않는다(상대의 기록은 `space_log`에서 옴). 체크리스트는 `setCheck()`.
@@ -187,10 +187,11 @@ components:
 - 인스펙션 체크: 저장한 집의 메모 편집기 아래 10항목, `saved[id].ck`에 '0'/'1' 문자열(동기화·백업 포함). 지원 현황에 '점검 n/10'.
 - 집 비교표: 지원 현황의 집 카드에서 2개 이상이면 '비교표' — 가로 스크롤 표, 첫 열 고정, 가장 싼 렌트 초록.
 - 집 가이드(`#guide/house`, `section[data-gpart=house]`): 길게 읽히지 않도록 요약 → 단계 → 자세히 순서로 쌓는다. 핵심 숫자 카드 6개(`.gkey`, 각 단계로 링크) → 7단계 아코디언(`details.gst#g-<id>`: abroad·budget·ask·inspect·rent·movein·live). 단계의 `data-hs`에 그 단계의 `HSTEPS` 키(체크는 `CHECK`의 `hs1~hs9`, 가이드 안으로 가는 링크는 빼고 그림)를 두고, 계약 단계(`data-sg`)는 서명 전 `SIGN`도 센다. 요약 줄에 n/m·'완료', 남은 첫 단계에 '다음'. 규정은 `details.fx`(이름 + 한 줄 규칙, 펼치면 항목과 출처 링크), 계약 형태 네 가지는 `details.gtype` 카드(루밍하우스 규칙은 여기 한곳에 모음), 끝에 상담 전화(`tel:`)와 용어 풀이. 렌트 계산(세금 15% 가정, 실수령 30%·40%), 동네별 시세(최근 30일, 4건 이상 동네, 3km 안 공고 수, 처음 8곳만 보이고 '더 보기'), 단기 가능·동네·예산 버튼은 해당 필터로 부동산 지도를 연다. 문의 문구(`home`·`homeEn`)는 3단계, '집 볼 때 물어볼 것'(`homeQ`)은 4단계에 `[data-tpls]`로 그린다.
-- 도착 2주 플랜(`src/js/62-plan.js`): 탭 세 개(`#plan` 하루 일정, `#plan/zones` 동네 지도, `#plan/tips` 전략·동행, `.gbar.ptabs` sticky; 라우터는 `planOpen(id)`, `#plan/d3`은 그날을 펼침). 상태는 `PLAN_TAB`·`PLAN_F`(all·left·pair, 메모리만)이고, 다시 그릴 때 펼친 날과 날짜 띠 스크롤을 지킨다.
+- 도착 2주 플랜(`src/js/62-plan.js`): 탭 네 개(`#plan` 하루 일정, `#plan/mine` 내 할 일, `#plan/zones` 동네 지도, `#plan/tips` 전략·동행, `.gbar.ptabs` sticky; 라우터는 `planOpen(id)`, `#plan/d3`은 그날을 펼침). 상태는 `PLAN_TAB`·`PLAN_F`(all·left·pair, 메모리만)이고, 다시 그릴 때 펼친 날과 날짜 띠 스크롤을 지킨다.
   - 일정 `TRIP`: 날마다 `ic`(아이콘 `PICON`), `g`(접혀도 보이는 목표), `f`(오전·오후·저녁 흐름), `z`(동네), `ph`(사진 키). 항목은 `PREP`과 같은 형식이고 문자열은 같은 키의 준비·집 가이드 항목을 그대로 쓴다(`tripRow`). `comp`(동행 준비)는 `opt`라 진행률에 넣지 않는다. `PHASES`가 날을 다섯 단계로 묶고 단계별 개수를 단다.
   - 누가 하는지: `WHO_ME`(본인: 여권·서명), `WHO_PAIR`(같이) → `li.w-me`/`li.w-pair`와 배지. 체크한 항목은 `li.ok`. 보기 필터는 CSS(`.pdays[data-f]`, `:has()`)로 숨기고 '동행이 도울 일'은 모든 날을 펼친다.
   - 날짜: `mwh.arrive`(준비와 공유, 이 기기만). `VICPH`(2027 빅토리아 공휴일), `PLAN_EV`(개강)를 도착 7일 전~12일 뒤에서 보여 주고, 주말·공휴일인 날에 `bank` 항목이 있으면 노란 경고를 단다. '지금/오늘/다음' 표시는 `planNowId`(날짜가 없으면 처음 남은 날).
+  - 내 할 일: `TODO`={items:{id:{t,g,n,d,o,u}}, del:{id:시각}}를 `mwh.todo`에 저장. 사람마다의 목록이라 사이트 코드에 넣지 않는다. 동기화는 개인 행과 같이 관리 공유 상태 둘 다(`todo`), 병합은 `mergeTodo`가 항목마다 새 변경이 이기고 더 새 삭제가 지운다(삭제 표시는 4개월). 붙여넣기는 `todoParse`(`- [ ]`·`[x]`·`☐` 줄 = 할 일, 그 아래 `- ` 줄 = 설명, 나머지 줄 = 그룹)이고 같은 그룹·제목은 건너뛴다. 글은 모두 `esc()`로만 그린다.
   - 동네: `ZONES`(영문 동네 이름 `x.area` 목록)로 `zoneStat`이 `jobBase`·`homeBase`를 통과한 공고·매물만 센다(지도 기본 필터와 같은 숫자). 버튼은 `planMap`이 필터를 비우고 `FJ/FH.area='z:<id>'`, `areaN`=짧은 이름으로 지도를 연다. 지도 필터는 `areaIs(x,a)`가 마커 묶음(`ckey`)과 동네 묶음(`z:`)을 같이 처리한다. 동네 설명에는 바뀔 수 있는 숫자를 쓰지 않고, 시티 대비 방값 차이는 매번 계산한다. 색은 `.zc-<id>`의 `--zc`(날짜 띠·아이콘·카드 윗선).
   - 사진 `PHOTO`: Wikimedia Commons 사진을 표준 썸네일 크기(500px, 960px — 다른 폭은 거절됨)로 `upload.wikimedia.org`에서 불러오고(`loading=lazy`, CSP `img-src https:`), 사진마다 작가·라이선스 링크를 단다. 링크 `!z:<id>:jobs|homes`·`!ko`(한인 최근 3일)·`!cat:<분야>`·`!short`는 `planGo`. 체크는 `CHECK`라 동기화·같이 관리 기록(`ckTitle`이 `tripTitle`로 이름을 찾음)이 그대로 된다. `prepItemHTML`의 네 번째 인자 `{cls,badge}`는 플랜에서만 쓴다.
 - 도착·생활 가이드(`#guide/life`, `section[data-gpart=life]`): 숫자 카드 6개 → 6단계(`lphone`·`lbank`·`ldocs`·`lhdocs`·`lhealth`·`lsos`) → 말 풀이(`lwords`). 서류 표는 `table.stack`에 `data-l`을 직접 달아 휴대폰에서 라벨-값으로 쌓인다. 단계 체크(`data-hs`)는 준비 항목 `phone`·`bank`·`tfn`·`super`·`pv_ins`·`pa_gp`·`pa_sos`·`pa_transit`. 일·집 가이드는 서류를 여기로 링크한다(`#guide/ldocs`·`#guide/lhdocs`).
@@ -202,7 +203,7 @@ components:
 ## 컴포넌트
 
 - **잡 / 부동산 토글**: 앱 바 가운데 알약 세그먼트, 각 탭에 개수. URL은 `#jobs`, `#homes`, 상세는 `#jobs/<id>`, `#homes/<id>`, 가게는 `#jobs/p:<id>`.
-- **칩 줄**(`.cbar`): 가로 스크롤. 넘치는 쪽만 가장자리가 흐려지고(mask) 데스크톱에서는 그쪽에 원형 화살표 버튼이 생긴다(터치 기기는 숨김). 세로 휠도 가로로 넘긴다. 선택한 칩은 보이는 곳으로 스크롤.
+- **칩 줄**(`.cbar`): 가로 스크롤. `.chips`는 칩 너비만큼만(`width:max-content; max-width:100%`) 터치를 받고 `touch-action:pan-x`라 휴대폰에서 손가락으로 넘긴다(옆 빈 곳은 지도가 끌림, 스크롤바는 숨김). 넘치는 쪽만 가장자리가 흐려지고(mask) 데스크톱에서는 그쪽에 원형 화살표 버튼이 생긴다(터치 기기는 숨김). 세로 휠도 가로로 넘긴다. 선택한 칩은 보이는 곳으로 스크롤.
 - **한인/현지 토글**(`#kseg`): 전체 · 한인 잡(호주바다 한국어 공고) · 현지 잡(영어 공고), 각 개수 표시, 선택은 `mwh.src`에 저장.
 - **출처 줄**(`#srcline`): 요약 타일 아래 한 줄로 지금 목록의 출처와 수집 시각, 출처 페이지 링크.
 - **목록 끝 '다른 사이트에서 더 찾기'**: 현재 직종·직무·검색어로 SEEK·Backpacker Job Board 카테고리·Indeed 검색 링크와 페이스북 그룹 검색(로그인 필요·사기 주의). 부동산은 Flatmates·realestate·Domain.

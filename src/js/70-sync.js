@@ -1,14 +1,14 @@
 /* ---------- account: Google sign-in (or an emailed code), 같이 관리 (a space two people share), history, backup ----------
    Synced to the person's own row: saved jobs/places/homes with status, memo and next date (saved, DEL), hidden posts (HIDE),
-   the checklists (CHECK, CHECKT), and which job alerts were read (alerts; personal, never sent to a space). In a space, the tracker and checklists are also shared with the other member, and every
+   the checklists (CHECK, CHECKT), the person's own to-do list from 2주 플랜 (TODO; shared in a space like the checklists), and which job alerts were read (alerts; personal, never sent to a space). In a space, the tracker and checklists are also shared with the other member, and every
    change is logged with the name each person chose (space_log). Hidden posts stay personal.
    Not synced: the resume profile and the arrival date. They stay on this device, as the resume page promises. */
 /* var, not const/let: putSaved() may call onLocalChange() while the page is still starting, before this file has run */
 var SB_ON=!!(SB.url&&SB.key);
 var SESS=LS.get('mwh.sb',null),SYNC={busy:false,at:LS.get('mwh.syncAt',0),err:'',step:'email',email:'',mail:false,join:false};
 var SPACE=LS.get('mwh.space',null);   // {id, me, code, members:[{uid,name}]}
-const localState=()=>({app:'mwh',v:2,saved,del:DEL,hide:HIDE,check:CHECK,checkT:CHECKT,checkU:LS.get('mwh.checkU',0),alerts:alertSyncState()});
-const sharedState=()=>({app:'mwh',v:2,saved,del:DEL,check:CHECK,checkT:CHECKT});
+const localState=()=>({app:'mwh',v:2,saved,del:DEL,hide:HIDE,check:CHECK,checkT:CHECKT,checkU:LS.get('mwh.checkU',0),todo:TODO,alerts:alertSyncState()});
+const sharedState=()=>({app:'mwh',v:2,saved,del:DEL,check:CHECK,checkT:CHECKT,todo:TODO});
 
 /* only the fields the tracker shows, as plain strings/numbers: data from a file or the server is never trusted as markup */
 function cleanItem(v){if(!v||typeof v!=='object'||typeof v.title!=='string')return null;const o={};
@@ -30,6 +30,7 @@ function mergeState(r){if(!r||typeof r!=='object')return 0;let n=0;const rs=r.sa
   if(rc&&rt){for(const k in rc){if(typeof rc[k]!=='boolean'||k.length>40)continue;const t=+rt[k]||0;if(t>(+CHECKT[k]||0)){if(CHECK[k]!==rc[k])n++;CHECK[k]=rc[k];CHECKT[k]=t}}}
   else if(rc&&(+r.checkU||0)>LS.get('mwh.checkU',0)){for(const k in rc)if(typeof rc[k]==='boolean'&&k.length<=40){if(CHECK[k]!==rc[k])n++;CHECK[k]=rc[k];CHECKT[k]=+r.checkU}}
   LS.set('mwh.check',CHECK);LS.set('mwh.checkT',CHECKT);if((+r.checkU||0)>LS.get('mwh.checkU',0))LS.set('mwh.checkU',+r.checkU);
+  n+=mergeTodo(r.todo);
   if(Array.isArray(r.log))mergeLog(r.log);
   mergeAlertSync(r.alerts);   // read marks only; ignored when nobody is signed in
   LASTS=sigs();PREVS=JSON.parse(JSON.stringify(saved));LS.set('mwh.saved',saved);LS.set('mwh.del',DEL);

@@ -59,27 +59,32 @@ const PICON={doc:'<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5
   list:'<path d="M4 6h2M4 12h2M4 18h2M9 6h11M9 12h11M9 18h11"/>',map:'<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/>',
   cup:'<path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M16 10h2a2 2 0 0 1 0 4h-2M8 3v3M12 3v3"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>',
   key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/>',case:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2M3 13h18"/>',
-  box:'<path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"/>',flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>'};
+  box:'<path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"/>',flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+  pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>'};
 const picon=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${PICON[k]||''}</svg>`;
 /* Items: [key, title, text, [[link, label]…], tip]; a string is a 준비 or housing-guide row with the same key.
    '!x' links run planGo(x). Days: t title, g goal (shown folded), f time-of-day flow, z zone of the day. */
 const TRIP=[
  {id:'pre',ic:'doc',t:'서류·돈·예약',w:'지금부터 출발 3~4주 전까지',sw:'4주 전',g:'한국에서 끝내 둘수록 도착해서 방과 일에만 집중할 수 있어요.',items:[
-  'pv_visa','pv_passport','pv_ins','pv_money','resume','pv_docs','hs2','hs3','hs1',
+  'pv_visa','pv_passport','pv_ins','pv_money','resume',
+  ['tp_cv2','이력서는 두 가지로','카페·매장용(1페이지, 고객 응대·멀티태스킹 위주)과 원래 경력 분야용을 따로 만들어 두면, 빨리 일을 구하면서 원래 분야에도 같이 지원할 수 있어요.',[['#me','내 이력서'],['#guide/tpl','지원 문구']],1],
+  ['tp_eng','일할 때 쓰는 영어 연습','카페 주문과 옵션(우유 종류, 샷 추가 등), 바쁜 시간 응대, 짧은 면접 질문을 소리 내어 연습해 두면 트라이얼과 워크인이 편해요.',[],1],
+  'pv_docs','hs2','hs3','hs1',
   ['tp_bankpre','은행 계좌 미리 신청 (되는 은행만)','도착 전에 온라인으로 신청하고, 도착하면 지점에서 여권으로 확인해요. 신청 가능 기간과 지점 방문 기한은 은행마다 달라요.',[['#guide/lbank','은행 계좌']],1],
   ['tp_event','행사 스태프 공고는 지금 확인','페스티벌·행사 스태프는 행사보다 먼저 뽑아요. 예를 들어 멜버른 국제 코미디 페스티벌은 12월에 이미 2027년 인력을 모집하고 있었어요(매표 코디네이터 1/3 마감, 12/10 확인).',[['!cat:events','이벤트 공고 보기'],[MICF,'코미디 페스티벌 채용']],1]]},
  {id:'pre2',ic:'bag',t:'앱·휴대폰·짐',w:'출발 전 1~2주',sw:'1주 전',g:'도착 첫날 바로 움직일 수 있게 휴대폰과 짐을 챙겨요.',items:[
   ['tp_app','이 앱 로그인하고 같이 관리 켜기','공고·방을 저장해 두고, 동행이 있다면 둘 다 로그인해 같이 관리를 켜요. 저장한 공고·방, 진행 상태, 이 체크리스트가 둘에게 같이 보여요.',[['#me/acct','같이 관리']],1],
   ['tp_phonepre','휴대폰 잠금 해제·eSIM 확인','호주 유심을 쓰려면 폰이 통신사 잠금이 없어야 해요. 한국 번호는 본인인증 문자를 받아야 하니 유지 방법도 정해 두세요.',[['#guide/lphone','휴대폰 개통']],1],
-  ['tp_card','첫 며칠 쓸 카드·현금','은행 계좌가 열리기 전에는 한국 카드로 써요. 해외 결제·ATM 출금 수수료를 카드사에 미리 확인해요.',[],1],
+  ['tp_card','첫 며칠 쓸 카드·현금','은행 계좌가 열리기 전에는 한국 카드로 써요. 해외 결제·ATM 출금 수수료를 카드사에 확인하고, 수수료가 없거나 낮은 카드를 하나 더 준비해 앱·해외 결제 설정까지 해 둬요.',[],1],
   ['tp_pack','짐: 플러그 어댑터·약','호주 콘센트는 한국과 모양이 달라(I형) 어댑터가 필요해요. 약은 3개월 치까지 가져올 수 있고, 처방약은 영문 처방전이나 의사 소견서와 함께 가져와요.',[[TGA_IN,'TGA'],['#guide/lhealth','약 가져오기']]],
   'pv_food','pv_drive','pa_sos',
-  ['tp_offline','도착 첫날 정보 저장','숙소 주소·체크인 방법, 보험 증권, 여권 사본을 휴대폰에 오프라인으로 저장해요. 유심을 사기 전에도 볼 수 있어요.',[],1]]},
+  ['tp_night','밤에 도착한다면 체크인 방법 확인','늦게 도착하면 리셉션이 닫혀 있을 수 있어요. 셀프 체크인이 되는지, 공항에서 숙소까지 가는 길을 미리 확인해요. SkyBus는 새벽 1시까지 다녀요.',[[SKYBUS,'멜버른 공항']],1],
+  ['tp_offline','도착 첫날 정보 저장','숙소 주소·체크인 방법, 비자 승인서(Grant Notice), 보험 증권, 여권 사본을 휴대폰에 오프라인으로 저장하고 클라우드에도 백업해요. 유심을 사기 전에도 볼 수 있어요.',[],1]]},
  {id:'comp',ic:'two',opt:1,t:'동행 준비',w:'동행이 있다면 · 진행률에 넣지 않아요',sw:'동행',g:'같이 가는 사람이 출발 전에 챙길 것이에요.',items:[
   ['tp_eta','동행: ETA 받기 (한국 여권)','호주 밖에서 Australian ETA 앱으로 신청해요. 앱 수수료는 AUD 20이고, 12개월 동안 들어올 때마다 최대 3개월 머물 수 있어요. 승인 전에는 여행 예약을 하지 말라고 안내해요.',[[ETA601,'Home Affairs']]],
   ['tp_cins','동행: 여행자 보험','메디케어가 없으면 병원비를 전액 내요. 2주 여행이라도 보험을 들어 두세요.',[['#guide/lhealth','병원·약국']],1],
   ['tp_croom','동행: 첫 숙소 2명 가능한지','단기 숙소를 같이 쓴다면 2명이 머물 수 있는지, 추가 요금이 있는지 예약 전에 물어봐요.',[],1]]},
- {id:'d1',ic:'pin',ph:['skybus','tram'],day:1,t:'도착: 번호·교통·TFN',z:'city',g:'번호가 생기면 지원과 방 문의를 시작할 수 있어요.',f:[['도착','SkyBus로 시티'],['오후','유심 개통·TFN 신청'],['저녁','숙소 주변 익히기']],items:[
+ {id:'d1',ic:'pin',ph:['skybus','tram'],day:1,t:'도착: 번호·교통·TFN',z:'city',g:'번호가 생기면 지원과 방 문의를 시작할 수 있어요. 밤에 도착하면 숙소로 먼저 가고, 유심 개통·TFN 신청은 다음 날 해도 돼요.',f:[['도착','SkyBus로 시티'],['오후','유심 개통·TFN 신청'],['저녁','숙소 주변 익히기']],items:[
   ['tp_air','공항에서 시티로','SkyBus City Express가 새벽 4시부터 새벽 1시까지 공항과 시티(서던크로스역)를 오가요. 표는 온라인이나 정류장 키오스크에서 사요.',[[SKYBUS,'멜버른 공항']]],
   'phone','pa_transit',
   ['tp_ftz','시티 안 트램은 무료','시티(CBD)·도클랜즈의 Free Tram Zone 안에서만 타면 무료라 카드를 찍지 않아요. 구역 밖으로 가는 트램과 기차·버스는 찍고 타요.',[[FTZ,'Transport Victoria']]],
@@ -141,7 +146,7 @@ const PHASES=[
  {t:'정하고 시작하기',w:'Day 10–13',g:'방에 서명하고, 일 시작 서류를 내고, 이사해요.',days:['d10','d11','d12','d13']}];
 /* who does it: 'me' needs the WHV holder's passport or signature, 'pair' a companion can do or share */
 const WHO_ME=new Set('pv_visa pv_passport phone tfn bank tp_vevo tp_apply hs6 tp_decl super pw_pay'.split(' ')),
-  WHO_PAIR=new Set('hs1 hs2 hs3 pa_sos tp_app tp_offline tp_air tp_ftz tp_print hs4 tp_book hs5 hs9 tp_wkinsp tp_east tp_compare pa_gp tp_review tp_south tp_result tp_north tp_keep tp_shift hs7 tp_bills tp_share tp_next'.split(' '));
+  WHO_PAIR=new Set('hs1 hs2 hs3 tp_cv2 tp_eng tp_night pa_sos tp_app tp_offline tp_air tp_ftz tp_print hs4 tp_book hs5 hs9 tp_wkinsp tp_east tp_compare pa_gp tp_review tp_south tp_result tp_north tp_keep tp_shift hs7 tp_bills tp_share tp_next'.split(' '));
 const whoOf=k=>WHO_ME.has(k)?'me':WHO_PAIR.has(k)?'pair':'';
 const tripRow=x=>typeof x==='string'?(/^hs\d/.test(x)?hsRow(x):prepRow(x)):x;
 const tripItems=d=>d.items.map(tripRow).filter(Boolean);
@@ -195,7 +200,7 @@ function dayHTML(d,open){const its=tripItems(d),dt=d.day?planDay(d.day):null,ph=
   ${note?`<p class="pl-note warn">${esc(note)}</p>`:''}
   <ul class="ck">${its.map(planItemHTML).join('')}</ul>
   ${z?`<p class="pl-note">이날 동네: <b>${esc(z.n)}</b> <button type="button" class="linkbtn" data-go="z:${z.id}:jobs">공고</button> · <button type="button" class="linkbtn" data-go="z:${z.id}:homes">방</button></p>`:''}</details>`}
-const PTABS=[['days','하루 일정'],['zones','동네 지도'],['tips','전략·동행']];
+const PTABS=[['days','하루 일정'],['mine','내 할 일'],['zones','동네 지도'],['tips','전략·동행']];
 function renderPlan(){if(!$('#planBody'))return;$('#planDate').value=LS.get('mwh.arrive','');
   const was=$('#planBody .pdays')?new Set($$('#planBody .pday[open]').map(e=>e.id.slice(3))):null,now=planNowId(),sx=$('#planBody .ptl')?$('#planBody .ptl').scrollLeft:null;
   const tot=LOADED?JOBS.filter(jobBase):[],ko=tot.filter(j=>j.lang==='ko').length,c=LOADED?zoneStat(ZONES[0]):null;
@@ -210,6 +215,7 @@ function renderPlan(){if(!$('#planBody'))return;$('#planDate').value=LS.get('mwh
       ${p.days.map(id=>dayHTML(tripDay(id),was?was.has(id):PLAN_F==='pair'||id===now)).join('')}</section>`).join('')}
       <p class="pl-empty pl-none">이 보기에 남은 일이 없어요.</p></div>
   </section>
+  <section ${tab('mine')}><div id="planMine">${mineHTML()}</div></section>
   <section ${tab('zones')}>
     <p class="lead">지금 지도에 있는 공고·매물을 동네 묶음별로 센 숫자예요(지도의 기본 필터와 같아요). 버튼을 누르면 그 동네만 지도에 보여요.</p>
     <ol class="proute" aria-label="추천 순서">${ZONES.map(z=>`<li class="zc-${z.id}"><b>${esc(z.short)}</b><span>${esc(z.when)}</span></li>`).join('')}</ol>
@@ -242,9 +248,63 @@ function planFilter(f){PLAN_F=f;const P=$('#planBody .pdays');if(!P)return;P.dat
 function planDayGo(id,smooth){if(PLAN_TAB!=='days')planShow('days');const el=$('#pl-'+id);if(!el)return;
   if(PLAN_F!=='all'&&!el.offsetParent)planFilter('all');el.open=true;
   requestAnimationFrame(()=>el.scrollIntoView({block:'start',behavior:smooth?'smooth':'auto'}))}
-/* router entry: #plan, #plan/<day>, #plan/zones, #plan/tips */
-function planOpen(id){const t=id==='zones'||id==='tips'?id:'days';PLAN_TAB=t;renderPlan();
+/* router entry: #plan, #plan/<day>, #plan/mine, #plan/zones, #plan/tips */
+function planOpen(id){const t=['mine','zones','tips'].includes(id)?id:'days';PLAN_TAB=t;renderPlan();
   if(t==='days'&&id&&tripDay(id))planDayGo(id);else requestAnimationFrame(()=>{const b=$('#planBody .ptabs');if(b&&b.getBoundingClientRect().top<0)b.scrollIntoView({block:'start'})})}
+/* ---------- 내 할 일 (#plan/mine) ----------
+   The person's own list, pasted from a notes app or added here. It is their data, never part of the site's code:
+   kept in mwh.todo, synced to their own row after sign-in and, in a 같이 관리 space, shared with the other member like
+   the checklists. Items merge one by one: the newer change wins, a removal newer than the item removes it.
+   Text from storage or the server is shown only through esc(). */
+var TODO=LS.get('mwh.todo',null);if(!TODO||typeof TODO!=='object')TODO={};if(!TODO.items||typeof TODO.items!=='object')TODO.items={};if(!TODO.del||typeof TODO.del!=='object')TODO.del={};
+let TD_EDIT='',TD_UNDO=null;
+function cleanTodo(v){if(!v||typeof v!=='object'||typeof v.t!=='string'||!v.t.trim())return null;
+  return {t:v.t.slice(0,300),g:typeof v.g==='string'?v.g.slice(0,80):'',n:typeof v.n==='string'?v.n.slice(0,800):'',d:v.d===true,o:+v.o||0,u:+v.u||0}}
+function mergeTodo(r){if(!r||typeof r!=='object')return 0;let n=0;const ri=r.items&&typeof r.items==='object'?r.items:{},rd=r.del&&typeof r.del==='object'?r.del:{};
+  for(const id of new Set([...Object.keys(TODO.items),...Object.keys(ri),...Object.keys(TODO.del),...Object.keys(rd)])){if(id.length>40)continue;
+    const L=TODO.items[id],R=cleanTodo(ri[id]),del=Math.max(+TODO.del[id]||0,+rd[id]||0),win=R&&(!L||R.u>(L.u||0))?R:L||null,wu=win?win.u||0:-1;
+    if(del&&del>wu){if(L){delete TODO.items[id];n++}TODO.del[id]=del}
+    else{if(win&&win!==L){TODO.items[id]=win;n++}if(del)TODO.del[id]=del}}
+  const old=Date.now()-120*DAY;for(const k in TODO.del)if(TODO.del[k]<old)delete TODO.del[k];
+  LS.set('mwh.todo',TODO);return n}
+const todoSave=()=>{LS.set('mwh.todo',TODO);onLocalChange()};
+const todoList=()=>Object.entries(TODO.items).sort((a,b)=>a[1].o-b[1].o||a[1].u-b[1].u);
+function todoAdd(t,g,n,o,d){const id='t'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+  TODO.items[id]={t:t.trim().slice(0,300),g:(g||'').trim().slice(0,80),n:(n||'').trim().slice(0,800),d:!!d,o,u:Date.now()};return id}
+/* a pasted checklist: '- [ ]' / '[x]' / '☐' lines are tasks, '- ' lines under a task are its notes, other lines are group titles */
+function todoParse(txt){const out=[];let g='',last=null;
+  for(const raw of String(txt).split(/\r?\n/)){const l=raw.trim();if(!l)continue;
+    let m=l.match(/^(?:[-*•]\s*)?\[([ xXvV✓✔]?)\]\s*(.+)$/);
+    if(m){last={t:m[2],g,n:'',d:/\S/.test(m[1])};out.push(last);continue}
+    m=l.match(/^([☐□☑✅])\s*(.+)$/);
+    if(m){last={t:m[2],g,n:'',d:m[1]!=='☐'&&m[1]!=='□'};out.push(last);continue}
+    m=l.match(/^[-*•·]\s*(.+)$/);
+    if(m){if(last&&last.g===g)last.n+=(last.n?'\n':'')+m[1];else{last={t:m[1],g,n:'',d:false};out.push(last)}continue}
+    g=l.replace(/^#+\s*/,'').slice(0,80);last=null}
+  return out}
+function todoImport(txt){const rows=todoParse(txt),have=new Set(Object.values(TODO.items).map(i=>i.g+'\n'+i.t));let o=Math.max(0,...Object.values(TODO.items).map(i=>i.o||0))+1,k=0;
+  for(const r of rows){if(have.has(r.g+'\n'+r.t.slice(0,300)))continue;todoAdd(r.t,r.g,r.n,o++,r.d);k++}
+  if(k)todoSave();return [k,rows.length-k]}
+function todoLI(id,it){
+  if(TD_EDIT===id)return `<li class="td edit" data-td="${id}"><div class="td-ed"><label>할 일<textarea data-tde="t" rows="2" maxlength="300">${esc(it.t)}</textarea></label><label>설명 (선택)<textarea data-tde="n" rows="3" maxlength="800">${esc(it.n)}</textarea></label><label>그룹<input data-tde="g" maxlength="80" value="${esc(it.g)}"></label><div class="acts2"><button type="button" class="btn sm pri" data-tdsave>저장</button><button type="button" class="btn sm" data-tdcancel>취소</button></div></div></li>`;
+  return `<li class="td${it.d?' ok':''}" data-td="${id}"><label><input type="checkbox" data-tdck ${it.d?'checked':''}><span>${esc(it.t)}${it.n?`<small>${esc(it.n).replace(/\n/g,'<br>')}</small>`:''}</span></label><span class="td-act"><button type="button" class="td-b" data-tdedit aria-label="수정" title="수정">${picon('pen')}</button><button type="button" class="td-b" data-tddel aria-label="지우기" title="지우기">${picon('x')}</button></span></li>`}
+function mineHTML(){const its=todoList(),G=new Map();for(const [id,it] of its){const g=it.g||'그룹 없음';if(!G.has(g))G.set(g,[]);G.get(g).push([id,it])}
+  const done=its.filter(([,i])=>i.d).length;
+  return `<div class="card pmine-top"><div class="ptop-row"><b>${done} / ${its.length}</b><span>완료</span></div>
+    <p>나만 보는 목록이에요. 공개 사이트에는 올라가지 않고 이 기기에 저장돼요. 로그인하면 내 계정으로 동기화되고, 같이 관리 중이면 상대에게도 보여요.</p></div>
+  ${TD_UNDO?`<p class="td-undo">'${esc(TD_UNDO.it.t.slice(0,40))}'을(를) 지웠어요. <button type="button" class="linkbtn" data-tdundo>되돌리기</button></p>`:''}
+  ${its.length?[...G].map(([g,xs])=>{const k=xs.filter(([,i])=>i.d).length;return `<div class="card pmine-g"><div class="pph-h"><h4>${esc(g)}</h4><span class="pp-c${k===xs.length?' ok':''}">${k}/${xs.length}</span></div><ul class="ck">${xs.map(([id,it])=>todoLI(id,it)).join('')}</ul></div>`}).join('')
+    :'<div class="card pmine-g"><p class="pl-empty">아직 할 일이 없어요. 아래에서 하나씩 넣거나, 메모 앱의 체크리스트를 통째로 붙여 넣으세요.</p></div>'}
+  <div class="card pmine-add"><h4>할 일 넣기</h4>
+    <form id="tdForm" class="td-form"><input id="tdT" maxlength="300" placeholder="예: 국제운전면허증 발급" required aria-label="할 일">
+      <select id="tdG" aria-label="그룹">${[...G.keys()].filter(g=>g!=='그룹 없음').map(g=>`<option>${esc(g)}</option>`).join('')}<option value="">새 그룹…</option></select>
+      <input id="tdNG" maxlength="80" placeholder="새 그룹 이름 (예: 1월 중)" aria-label="새 그룹 이름"${[...G.keys()].some(g=>g!=='그룹 없음')?' hidden':''}>
+      <button class="btn sm pri" type="submit">넣기</button></form>
+    <details class="pmine-paste"${its.length?'':' open'}><summary>붙여넣기로 한 번에 넣기</summary>
+      <p>메모 앱의 체크리스트를 그대로 붙여 넣으세요. '- [ ]'로 시작하는 줄은 할 일, 그 바로 아래 '- '로 시작하는 줄은 설명, 나머지 줄은 그룹 제목이 돼요. 이미 있는 할 일은 건너뛰어요.</p>
+      <textarea id="tdP" rows="8" placeholder="출국 한 달 전&#10;- [ ] 여권 사본 출력&#10;- [ ] 영문 이력서 쓰기&#10;- 카페용 1페이지"></textarea>
+      <button type="button" class="btn sm pri" data-tdimport>목록 만들기</button></details></div>`}
+function renderMine(){const el=$('#planMine');if(el)el.innerHTML=mineHTML()}
 /* plan buttons: short stays, a zone on the map, Korean new jobs, a job category */
 function planMap(o){const H=o.mode==='homes',F_=H?FH:FJ;
   if(H)Object.assign(FH,{area:null,areaN:'',short:false,max:0,room:null,saved:false,old:false,hid:false,recent:false,bills:false});
@@ -260,8 +320,24 @@ function planGo(v){if(v==='short'){goHomes({short:true});return}
 $('#v-plan').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){e.preventDefault();planGo(g.dataset.go);return}
   const d=e.target.closest('[data-day]');if(d){e.preventDefault();planDayGo(d.dataset.day,true);history.replaceState(null,'','#plan/'+d.dataset.day);return}
   const f=e.target.closest('[data-f]');if(f){planFilter(f.dataset.f);return}
-  const pf=e.target.closest('[data-pf]');if(pf){planShow('days');planFilter(pf.dataset.pf);history.replaceState(null,'','#plan');requestAnimationFrame(()=>$('#planBody .ptabs').scrollIntoView({block:'start'}))}});
-$('#v-plan').addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.ck;if(!k)return;setCheck(k,e.target.checked);
+  const pf=e.target.closest('[data-pf]');if(pf){planShow('days');planFilter(pf.dataset.pf);history.replaceState(null,'','#plan');requestAnimationFrame(()=>$('#planBody .ptabs').scrollIntoView({block:'start'}));return}
+  const li=e.target.closest('li[data-td]'),id=li&&li.dataset.td;
+  if(e.target.closest('[data-tdedit]')){TD_EDIT=id;TD_UNDO=null;renderMine();const t=$(`#planMine li[data-td="${id}"] textarea`);t&&t.focus();return}
+  if(e.target.closest('[data-tdcancel]')){TD_EDIT='';renderMine();return}
+  if(e.target.closest('[data-tdsave]')){const v=k=>li.querySelector(`[data-tde="${k}"]`).value.trim();if(!v('t')){toast('할 일을 적어 주세요');return}
+    Object.assign(TODO.items[id],{t:v('t').slice(0,300),n:v('n').slice(0,800),g:v('g').slice(0,80),u:Date.now()});TD_EDIT='';todoSave();renderMine();return}
+  if(e.target.closest('[data-tddel]')){const it=TODO.items[id];if(!it)return;TD_UNDO={id,it:{...it}};delete TODO.items[id];TODO.del[id]=Date.now();todoSave();renderMine();return}
+  if(e.target.closest('[data-tdundo]')&&TD_UNDO){const {id:i,it}=TD_UNDO;TODO.items[i]={...it,u:Date.now()};delete TODO.del[i];TD_UNDO=null;todoSave();renderMine();return}
+  if(e.target.closest('[data-tdimport]')){const ta=$('#tdP'),[k,skip]=todoImport(ta.value);
+    if(!k&&!skip){toast("넣을 할 일을 찾지 못했어요. '- [ ]'로 시작하는 줄이 있는지 확인하세요");return}
+    TD_UNDO=null;renderMine();toast(`할 일 ${k}개를 넣었어요${skip?` (이미 있는 ${skip}개는 건너뜀)`:''}`)}});
+$('#v-plan').addEventListener('change',e=>{
+  if(e.target.matches('[data-tdck]')){const li=e.target.closest('li[data-td]'),it=li&&TODO.items[li.dataset.td];if(!it)return;it.d=e.target.checked;it.u=Date.now();todoSave();renderMine();return}
+  if(e.target.id==='tdG'){$('#tdNG').hidden=!!e.target.value;if(!e.target.value)$('#tdNG').focus();return}
+  const k=e.target.dataset&&e.target.dataset.ck;if(!k)return;setCheck(k,e.target.checked);
   const li=e.target.closest('li');if(li){li.classList.toggle('ok',e.target.checked);const b=li.querySelector('.ckby');if(b)b.remove();if(e.target.checked&&SPACE){const s=li.querySelector('small');s&&s.insertAdjacentHTML('afterend',ckBy(k))}}
   planHead()});
+$('#v-plan').addEventListener('submit',e=>{if(e.target.id!=='tdForm')return;e.preventDefault();const t=$('#tdT').value.trim();if(!t)return;
+  const g=$('#tdG').value||$('#tdNG').value.trim(),o=Math.max(0,...Object.values(TODO.items).map(i=>i.o||0))+1;todoAdd(t,g,'',o,false);TD_UNDO=null;todoSave();renderMine();
+  const f=$('#tdT');f&&f.focus()});
 $('#planDate').addEventListener('change',e=>{const v=e.target.value;LS.set('mwh.arrive',/^\d{4}-\d{2}-\d{2}$/.test(v)?v:'');renderPlan()});
