@@ -5,6 +5,7 @@
    first-week and housing items), so they sync between devices after sign-in. The arrival date stays on this device. */
 const HA417='https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/work-holiday-417/first-working-holiday-417',
   HA417B='https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/work-holiday-417/',
+  WHMREG='https://immi.homeaffairs.gov.au/what-we-do/whm-program/latest-news/new-registration-and-invitation-process-for-second-and-third-whms',
   RHCA='https://www.servicesaustralia.gov.au/when-reciprocal-health-care-agreements-apply-and-you-visit-australia',
   DAFF='https://www.agriculture.gov.au/biosecurity-trade/travelling/to-australia',
   VICR='https://www.vicroads.vic.gov.au/licences/convert-your-licence/driving-with-your-overseas-licence',
@@ -28,7 +29,7 @@ const PREP=[
   ['pv_drive','운전할 계획이면 면허 챙기기','유효한 해외 면허로는 빅토리아에 산 지 6개월이 안 됐을 때만 운전할 수 있어요. 면허가 영어가 아니면 영어 번역본이나 영문 국제운전면허증도 같이 가지고 다녀야 해요. 6개월 넘게 운전하려면 빅토리아 면허로 바꿔야 해요.',[[VICR,'VicRoads']]],
   ['pv_food','짐 쌀 때: 음식은 신고 대상','음식·동물성 제품·식물(나무 제품 포함)은 도착할 때 신고서에 적어 신고하거나 공항 폐기함에 버려야 해요. 거짓으로 신고하면 최대 $7,280 벌금을 받을 수 있고 비자가 취소될 수도 있어요.',[[DAFF,'농림부 검역 안내']]]]},
  {id:'arrive',t:'도착 첫 주',w:'도착 1~7일',items:[
-  ['phone','호주 휴대폰 번호 만들기','공항이나 시내 통신사 매장·슈퍼에서 선불 유심(또는 eSIM)을 사요. 개통할 때 여권으로 본인 확인을 해요. 지원 문자와 면접 연락을 받을 번호예요.',[['https://www.acma.gov.au/id-checks-prepaid-mobiles','ACMA'],['#guide/lphone','휴대폰 개통']]],
+  ['phone','호주 휴대폰 번호 만들기','공항이나 시내 통신사 매장·슈퍼마켓에서 선불 유심(또는 eSIM)을 사요. 개통할 때 여권으로 본인 확인을 해요. 지원 문자와 면접 연락을 받을 번호예요.',[['https://www.acma.gov.au/id-checks-prepaid-mobiles','ACMA'],['#guide/lphone','휴대폰 개통']]],
   ['pa_sos','긴급 번호 저장','응급 상황은 000 (휴대폰에서는 112도 같은 곳으로 연결돼요). 여권 분실 같은 일은 외교부 영사콜센터 +82-2-3210-0404 (24시간, 유료 전화).',[[TZERO,'Triple Zero'],[MOFA,'영사콜센터']]],
   ['pa_transit','교통: 카드나 휴대폰을 찍고 타기','기차·트램·버스에서 Mastercard·Visa 카드, 휴대폰, 스마트워치를 찍어 탈 수 있고, 내릴 때도 같은 것으로 찍어요. myki 카드도 쓸 수 있어요. 외국 카드가 되는지는 공식 안내에 나와 있지 않아요.',[[TAPGO,'Transport Victoria']]],
   ['bank','은행 계좌 열기','여권을 들고 지점에 가서 본인 확인을 해요. 한국에서 미리 신청할 수 있는 은행도 있어요. 급여와 렌트를 계좌로 주고받아 기록을 남기세요.',[['#guide/lbank','은행 계좌']],1],
@@ -41,7 +42,7 @@ const PREP=[
   ['super','슈퍼 계좌 정보 주기','고용주가 급여와 별도로 12%를 슈퍼(퇴직연금)로 내요. 계좌 정보를 고용주에게 알려 주세요.',[[SUPER_EMP,'ATO']]],
   ['pw_slip','급여명세서 받고 모아 두기','현금으로 받더라도 고용주는 급여일 후 1영업일 안에 급여명세서를 줘야 해요. 세금과 슈퍼가 맞게 들어갔는지 확인하세요.',[[FW_SLIP,'Fair Work']]],
   ['pw_8547','한 고용주 최대 6개월','같은 고용주 밑에서는 6개월까지 일할 수 있어요 (조건 8547). 더 일하자는 제안을 받으면 예외와 허가 신청을 확인하세요.',[[HA417B+'6-month-work-limitation','Home Affairs']]],
-  ['pw_2nd','세컨 비자를 원하면 지정 근무 확인','지정 근무 3개월(88일)이 필요해요. 멜버른 시내 카페·식당 일은 해당하지 않으니 업종과 우편번호를 먼저 확인하세요.',[[HA417B+'specified-work','Home Affairs']]]]},
+  ['pw_2nd','세컨 비자를 원하면 지정 근무 확인','지정 근무 3개월(88일)이 필요해요. 멜버른 시내 카페·식당 일은 해당하지 않으니 업종과 우편번호를 먼저 확인하세요. 2027년 3월 1일부터는 관심 등록을 하고 초대를 받아야 신청할 수 있어요. 등록은 지정 근무를 시작하기 전에도 돼요.',[[HA417B+'specified-work','Home Affairs · 지정 근무'],[WHMREG,'Home Affairs · 등록·초대']]]]},
  {id:'home',t:'집 구하기',w:'도착 후 1~3주',items:['hs2','hs3','hs4','hs9','hs5','hs6','hs7']},
  {id:'leave',t:'떠나기 전',w:'귀국 1~2개월 전',items:[
   'hs8',

@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-bDRQUc5jS2QbQKuQKOErn/2J8U53RwUK5NjKEW5lUKc=' https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/; worker-src 'self' blob: https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; frame-src https://www.google.com https://maps.google.com; connect-src 'self' https://hyuck9859-web.github.io https://cdn.jsdelivr.net https://*.supabase.co; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-JvzHQKkr6wkFR6kHLUv/w8kqAHtasIeyn/FOHeNqOE8=' https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/; worker-src 'self' blob: https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; frame-src https://www.google.com https://maps.google.com; connect-src 'self' https://hyuck9859-web.github.io https://cdn.jsdelivr.net https://*.supabase.co; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>멜버른 워홀 잡·집 지도</title>
@@ -1204,6 +1204,17 @@ table.cut tr.more{display:none}
 .pmine-paste p{font-size:13px;color:var(--text-2);margin:8px 0}
 .pmine-paste textarea{min-height:160px;margin-bottom:8px;resize:vertical}
 @media (max-width:560px){.pmine-top,.pmine-add{padding:14px}.pmine-g .pph-h{padding:12px 14px 4px}.td-form{grid-template-columns:1fr auto}.td-form #tdT{grid-column:1/3}.td-form #tdNG{grid-column:1/2}}
+/* 어려운 말 툴팁 (63-glossary.js) */
+.tt{font:inherit;color:inherit;letter-spacing:inherit;background:none;border:0;padding:0 1px;margin:0 -1px;border-radius:3px;cursor:help;
+  text-decoration:underline dotted;text-decoration-color:var(--text-3);text-decoration-thickness:1.5px;text-underline-offset:3px;-webkit-tap-highlight-color:transparent;vertical-align:baseline;line-height:inherit;text-align:inherit}
+.tt:hover,.tt[aria-expanded=true]{background:var(--b-blue);color:var(--t-blue);text-decoration-color:currentColor}
+.tt:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.gtip{position:fixed;z-index:1000;left:0;top:0;width:max-content;max-width:min(300px,calc(100vw - 16px));box-sizing:border-box;padding:10px 12px;border-radius:10px;background:#1f2430;color:#fff;
+  font-size:13px;line-height:1.5;font-weight:400;box-shadow:0 8px 24px rgba(0,0,0,.22);pointer-events:none;text-align:left;white-space:normal}
+.gtip b{font-weight:600;font-size:14px}
+.gtip small{margin-left:6px;font-size:12px;color:#c8ceda}
+.gtip span{display:block;margin-top:3px;color:#eef1f6}
+@media (prefers-reduced-motion:no-preference){.gtip:not([hidden]){animation:gtip .12s ease-out}@keyframes gtip{from{opacity:0;transform:translateY(-2px)}}}
 </style>
 </head>
 <body>
@@ -1386,7 +1397,7 @@ table.cut tr.more{display:none}
           <details class="fx"><summary><span>급여명세서</span><b>급여일 후 1영업일 안에</b></summary><ul><li>현금으로 받더라도 고용주는 급여명세서를 줘야 해요.</li><li>세금과 슈퍼가 맞게 들어갔는지 확인해요.</li></ul><p class="fx-src"><a class="src" href="https://www.fairwork.gov.au/pay-and-wages/paying-wages/pay-slips" target="_blank" rel="noopener">Fair Work · Pay slips</a></p></details>
           <details class="fx"><summary><span>슈퍼애뉴에이션 (퇴직연금)</span><b>급여의 12% 별도</b></summary><ul><li>2025.7.1부터 슈퍼 개런티는 12%예요.</li><li>워홀러에게도 고용주가 급여와 별도로 내요.</li><li>2026.7.1부터는 급여를 줄 때마다 슈퍼도 같이 내야 해요(Payday Super).</li><li>출국 후 DASP로 돌려받을 수 있고, 워홀러 DASP 세율은 65%예요.</li></ul><p class="fx-src"><a class="src" href="https://www.ato.gov.au/tax-rates-and-codes/key-superannuation-rates-and-thresholds/super-guarantee" target="_blank" rel="noopener">ATO · Super guarantee</a><a class="src" href="https://www.ato.gov.au/individuals-and-families/super-for-individuals-and-families/super/temporary-residents-and-superannuation/departing-australia-superannuation-payment-dasp" target="_blank" rel="noopener">ATO · DASP</a></p></details>
           <details class="fx"><summary><span>워홀 비자 조건 8547</span><b>한 고용주 최대 6개월</b></summary><ul><li>같은 고용주 밑에서 6개월까지 일할 수 있어요.</li><li>같은 고용주라도 근무지가 다르면(한 근무지에서 6개월 이하) 허가 없이 더 일할 수 있어요. 농장 재배·축산 일 같은 다른 예외도 있어요.</li><li>예외에 해당하지 않으면 연장 허가를 신청할 수 있어요. 장기 근무 제안을 받으면 원문을 확인하세요.</li></ul><p class="fx-src"><a class="src" href="https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/work-holiday-417/6-month-work-limitation" target="_blank" rel="noopener">Home Affairs</a></p></details>
-          <details class="fx"><summary><span>세컨 비자 (417)</span><b>지정 근무 3개월 (88일)</b></summary><ul><li>관광·호스피탈리티는 북부·외곽(Remote·Very Remote) 지정 우편번호에서 한 일만 인정돼요.</li><li>멜버른 시내 카페·식당 근무는 해당하지 않아요. 지정 업종·우편번호를 원문에서 확인하세요.</li></ul><p class="fx-src"><a class="src" href="https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/work-holiday-417/specified-work" target="_blank" rel="noopener">Home Affairs · Specified work</a></p></details>
+          <details class="fx"><summary><span>세컨 비자 (417)</span><b>지정 근무 3개월 (88일)</b></summary><ul><li>관광·호스피탈리티는 북부·외곽(Remote·Very Remote) 지정 우편번호에서 한 일만 인정돼요.</li><li>멜버른 시내 카페·식당 근무는 해당하지 않아요. 지정 업종·우편번호를 원문에서 확인하세요.</li><li>2027년 3월 1일부터는 신청하기 전에 관심 등록을 하고, 뽑혀서 초대를 받아야 해요(영국 여권 제외). 등록은 호주 안팎 어디서든, 지정 근무를 시작하기 전에도 할 수 있어요. 초대를 받아도 비자가 보장되지는 않아요.</li></ul><p class="fx-src"><a class="src" href="https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/work-holiday-417/specified-work" target="_blank" rel="noopener">Home Affairs · Specified work</a> · <a class="src" href="https://immi.homeaffairs.gov.au/what-we-do/whm-program/latest-news/new-registration-and-invitation-process-for-second-and-third-whms" target="_blank" rel="noopener">Home Affairs · 등록·초대</a></p></details>
         </div>
       </div>
     </details>
@@ -1410,11 +1421,14 @@ table.cut tr.more{display:none}
       <div><dt>TFN<small>Tax File Number</small></dt><dd>호주 세금 번호. 도착한 뒤 온라인으로 무료로 신청해요.</dd></div>
       <div><dt>ABN<small>Australian Business Number</small></dt><dd>사업자 번호. ABN으로 일하라고 하면 직원이 아니라 계약자 조건일 수 있어요.</dd></div>
       <div><dt>페이슬립<small>Payslip</small></dt><dd>급여명세서. 세금과 슈퍼가 맞게 들어갔는지 여기서 확인해요.</dd></div>
-      <div><dt>슈퍼<small>Superannuation</small></dt><dd>퇴직연금. 고용주가 급여와 별도로 12%를 넣어요.</dd></div>
+      <div><dt data-also="슈퍼애뉴에이션">슈퍼<small>Superannuation</small></dt><dd>퇴직연금. 고용주가 급여와 별도로 12%를 넣어요.</dd></div>
       <div><dt>DASP</dt><dd>호주를 떠난 뒤 슈퍼를 돌려받는 신청. 워홀러는 65%를 세금으로 떼요.</dd></div>
       <div><dt>RSA</dt><dd>술을 다루는 일에 필요한 책임 있는 주류 서비스 교육.</dd></div>
       <div><dt>조건 8547</dt><dd>한 고용주 밑에서 6개월까지만 일할 수 있다는 워홀 비자 조건.</dd></div>
-      <div><dt>세컨 비자</dt><dd>두 번째 워홀 비자. 지정 근무를 3개월(88일) 해야 신청할 수 있어요.</dd></div>
+      <div><dt>세컨 비자</dt><dd>두 번째 워홀 비자. 지정 근무 3개월(88일)이 필요하고, 2027년 3월 1일부터는 먼저 관심 등록을 하고 초대를 받아야 신청할 수 있어요.</dd></div>
+      <div><dt>지정 근무<small>Specified work</small></dt><dd>세컨 비자에 인정되는 일. 지방의 농업·어업·벌목·광업·건설, 북부·외딴 지역의 관광·숙박업, 재해 복구 일처럼 정해진 업종과 지역의 일이에요.</dd></div>
+      <div><dt>실수령<small>Take-home pay</small></dt><dd>세금을 떼고 실제로 통장에 들어오는 돈.</dd></div>
+      <div><dt>DoFoodSafely</dt><dd>빅토리아 보건부의 무료 온라인 식품 위생 과정(약 1시간). 법정 자격은 아니지만 이력서에 쓸 수 있어요.</dd></div>
       <div><dt>ATO</dt><dd>호주 국세청. 세금·TFN·슈퍼를 담당해요.</dd></div>
       <div><dt>Fair Work</dt><dd>임금과 근무 조건을 안내하고 상담해 주는 정부 기관.</dd></div>
       <div><dt>TIS</dt><dd>통역 전화 서비스. 전화해서 연결할 기관을 말하면 통역사를 붙여 줘요.</dd></div>
@@ -1608,7 +1622,7 @@ table.cut tr.more{display:none}
 
     <h3 class="h" id="g-words">모르는 말 풀이</h3>
     <div class="card gwords"><dl>
-      <div><dt>본드<small>Bond</small></dt><dd>보증금. 계약이 끝나면 돌려받아요.</dd></div>
+      <div><dt>본드<small>Bond</small></dt><dd>보증금. 계약이 끝나면 돌려받는데, 밀린 렌트나 손상이 있으면 그만큼 뗄 수 있어요.</dd></div>
       <div><dt>RTBA</dt><dd>본드를 맡아 두는 빅토리아 정부 기관. 집주인에게 냈더라도 본드는 RTBA에 등록돼야 해요.</dd></div>
       <div><dt>인스펙션<small>Inspection</small></dt><dd>집 보러 가기.</dd></div>
       <div><dt>노티스<small>Notice</small></dt><dd>나가겠다고(또는 렌트를 올리겠다고) 미리 알리는 것. 글로 해요.</dd></div>
@@ -1622,6 +1636,12 @@ table.cut tr.more{display:none}
       <div><dt>컨디션 리포트<small>Condition report</small></dt><dd>입주할 때 집 상태를 적는 서류. 나갈 때 본드를 돌려받는 근거예요.</dd></div>
       <div><dt>빌<small>Bills</small></dt><dd>전기·가스·물·인터넷 요금.</dd></div>
       <div><dt>쿨링오프<small>Cooling-off</small></dt><dd>서명한 뒤에도 취소할 수 있는 기간. 렌트 계약에는 없어요.</dd></div>
+      <div><dt data-also="쉐어하우스">쉐어<small>Share house</small></dt><dd>집 하나를 여러 사람이 나눠 쓰는 것. 보통 방마다 렌트를 따로 내요.</dd></div>
+      <div><dt>렌트 신청서<small>Rental application</small></dt><dd>방을 빌리겠다고 집주인이나 부동산에 내는 신청서. 신분 서류 2개와 렌트를 낼 수 있다는 서류 2개까지만 요구할 수 있어요.</dd></div>
+      <div><dt>고정 기간 계약<small>Fixed-term agreement</small></dt><dd>6개월·1년처럼 끝나는 날이 정해진 렌트 계약. 기간 중간에 나가면 비용을 물어야 할 수 있어요.</dd></div>
+      <div><dt>선불 렌트<small>Rent in advance</small></dt><dd>입주하면서 미리 내는 렌트. 한도가 있어요: 주 단위로 내면 14일 치, 그 밖에는 한 달 치까지(주 렌트 $900 넘는 집은 예외).</dd></div>
+      <div><dt>최소 기준<small>Rental minimum standards</small></dt><dd>빅토리아 렌트 집이 광고·입주 전에 갖춰야 하는 15가지 조건. 잠금장치, 난방, 주방, 욕실·화장실, 전기 안전, 곰팡이·습기, 환기, 창문 등이에요.</dd></div>
+      <div><dt>안전 점검<small>Gas · electrical safety check</small></dt><dd>집주인은 가스·전기 안전 점검을 2년마다 해야 하고, 계약 전에 마지막 점검 날짜를 알려 줘야 해요.</dd></div>
       <div><dt>CAV</dt><dd>빅토리아 소비자청(Consumer Affairs Victoria). 렌트 규칙을 안내하고 상담해 줘요.</dd></div>
       <div><dt>VCAT · RDRV</dt><dd>렌트 분쟁을 다루는 곳. VCAT는 빅토리아 민사·행정 재판소, RDRV는 렌트 분쟁 해결 기관이에요.</dd></div>
     </dl></div>
@@ -1796,9 +1816,17 @@ table.cut tr.more{display:none}
       <div><dt>BSB</dt><dd>은행 지점 번호 6자리. 계좌번호와 같이 알려 줘야 돈을 받을 수 있어요.</dd></div>
       <div><dt>VEVO</dt><dd>비자 조건을 온라인으로 확인하는 내무부 시스템.</dd></div>
       <div><dt>추천인<small>Referee</small></dt><dd>나에 대해 말해 줄 수 있는 사람(전 직장 상사, 전 집주인 등).</dd></div>
-      <div><dt>WWC Check</dt><dd>아이와 관련된 일을 하려면 받아야 하는 빅토리아 확인 절차.</dd></div>
+      <div><dt data-also="Working With Children Check">WWC Check</dt><dd>아이와 관련된 일을 하려면 받아야 하는 빅토리아 확인 절차.</dd></div>
       <div><dt>화이트카드<small>White Card</small></dt><dd>건설 현장에서 일하려면 받아야 하는 안전 교육 카드.</dd></div>
-      <div><dt>프리 트램존<small>Free Tram Zone</small></dt><dd>시티 중심에서 트램을 무료로 탈 수 있는 구간. 방 광고에 자주 나와요.</dd></div>
+      <div><dt data-also="Free Tram Zone">프리 트램존<small>Free Tram Zone</small></dt><dd>시티 중심에서 트램을 무료로 탈 수 있는 구간. 방 광고에 자주 나와요.</dd></div>
+      <div><dt>myki<small>마이키</small></dt><dd>빅토리아 교통카드. 지금은 Mastercard·Visa 카드나 휴대폰을 찍어도 탈 수 있어요.</dd></div>
+      <div><dt>SkyBus</dt><dd>멜버른 공항과 시티(서던크로스역)를 오가는 공항버스.</dd></div>
+      <div><dt>CBD<small>Central Business District</small></dt><dd>시티 중심가. 회사·가게·공고가 가장 많이 모인 곳이에요.</dd></div>
+      <div><dt>Nurse-On-Call</dt><dd>빅토리아 무료 간호사 전화 상담(1300 60 60 24). 24시간 받아요.</dd></div>
+      <div><dt data-also="Home Affairs">내무부<small>Home Affairs</small></dt><dd>비자와 입국을 맡는 호주 정부 부처.</dd></div>
+      <div><dt data-also="Grant Notice">비자 승인서<small>Grant Notice</small></dt><dd>비자가 승인되면 이메일로 오는 문서. 비자 번호와 조건이 적혀 있어요.</dd></div>
+      <div><dt>ETA<small>Electronic Travel Authority</small></dt><dd>한국 여권으로 관광·방문할 때 받는 호주 전자 비자. 한 번에 최대 3개월 머물 수 있어요.</dd></div>
+      <div><dt>잔고증명서<small>Bank statement</small></dt><dd>은행이 발급하는 계좌 잔액 증명. 방을 구할 때 렌트를 낼 수 있다는 서류로 써요.</dd></div>
     </dl></div>
     </section>
 
@@ -2043,6 +2071,7 @@ const SRC=[
 ['https://www.ato.gov.au/individuals-and-families/super-for-individuals-and-families/super/temporary-residents-and-superannuation/departing-australia-superannuation-payment-dasp','DASP 워홀러 세율 65%'],
 ['https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/work-holiday-417/6-month-work-limitation','워홀 6개월 조건 8547'],
 ['https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/work-holiday-417/specified-work','세컨 비자 지정 근무 3개월·지정 우편번호'],
+['https://immi.homeaffairs.gov.au/what-we-do/whm-program/latest-news/new-registration-and-invitation-process-for-second-and-third-whms','세컨·서드 워홀 비자: 2027.3.1부터 등록하고 초대받아야 신청'],
 ['https://www.vic.gov.au/rsa-training','빅토리아 RSA (1개월 안 이수 · 3년마다 리프레셔)'],
 [CAV+'rent-bond-bills-and-condition-reports/bond/bond-amounts-and-paying-a-bond','본드 한도'],
 [CAV+'rent-bond-bills-and-condition-reports/bond/lodging-the-bond-with-the-rtba','RTBA 본드 등록·영수증'],
@@ -3227,6 +3256,7 @@ const hint=$('#maphint');try{if(!localStorage.getItem('mwh.hint')){setTimeout(()
    first-week and housing items), so they sync between devices after sign-in. The arrival date stays on this device. */
 const HA417='https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/work-holiday-417/first-working-holiday-417',
   HA417B='https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/work-holiday-417/',
+  WHMREG='https://immi.homeaffairs.gov.au/what-we-do/whm-program/latest-news/new-registration-and-invitation-process-for-second-and-third-whms',
   RHCA='https://www.servicesaustralia.gov.au/when-reciprocal-health-care-agreements-apply-and-you-visit-australia',
   DAFF='https://www.agriculture.gov.au/biosecurity-trade/travelling/to-australia',
   VICR='https://www.vicroads.vic.gov.au/licences/convert-your-licence/driving-with-your-overseas-licence',
@@ -3250,7 +3280,7 @@ const PREP=[
   ['pv_drive','운전할 계획이면 면허 챙기기','유효한 해외 면허로는 빅토리아에 산 지 6개월이 안 됐을 때만 운전할 수 있어요. 면허가 영어가 아니면 영어 번역본이나 영문 국제운전면허증도 같이 가지고 다녀야 해요. 6개월 넘게 운전하려면 빅토리아 면허로 바꿔야 해요.',[[VICR,'VicRoads']]],
   ['pv_food','짐 쌀 때: 음식은 신고 대상','음식·동물성 제품·식물(나무 제품 포함)은 도착할 때 신고서에 적어 신고하거나 공항 폐기함에 버려야 해요. 거짓으로 신고하면 최대 $7,280 벌금을 받을 수 있고 비자가 취소될 수도 있어요.',[[DAFF,'농림부 검역 안내']]]]},
  {id:'arrive',t:'도착 첫 주',w:'도착 1~7일',items:[
-  ['phone','호주 휴대폰 번호 만들기','공항이나 시내 통신사 매장·슈퍼에서 선불 유심(또는 eSIM)을 사요. 개통할 때 여권으로 본인 확인을 해요. 지원 문자와 면접 연락을 받을 번호예요.',[['https://www.acma.gov.au/id-checks-prepaid-mobiles','ACMA'],['#guide/lphone','휴대폰 개통']]],
+  ['phone','호주 휴대폰 번호 만들기','공항이나 시내 통신사 매장·슈퍼마켓에서 선불 유심(또는 eSIM)을 사요. 개통할 때 여권으로 본인 확인을 해요. 지원 문자와 면접 연락을 받을 번호예요.',[['https://www.acma.gov.au/id-checks-prepaid-mobiles','ACMA'],['#guide/lphone','휴대폰 개통']]],
   ['pa_sos','긴급 번호 저장','응급 상황은 000 (휴대폰에서는 112도 같은 곳으로 연결돼요). 여권 분실 같은 일은 외교부 영사콜센터 +82-2-3210-0404 (24시간, 유료 전화).',[[TZERO,'Triple Zero'],[MOFA,'영사콜센터']]],
   ['pa_transit','교통: 카드나 휴대폰을 찍고 타기','기차·트램·버스에서 Mastercard·Visa 카드, 휴대폰, 스마트워치를 찍어 탈 수 있고, 내릴 때도 같은 것으로 찍어요. myki 카드도 쓸 수 있어요. 외국 카드가 되는지는 공식 안내에 나와 있지 않아요.',[[TAPGO,'Transport Victoria']]],
   ['bank','은행 계좌 열기','여권을 들고 지점에 가서 본인 확인을 해요. 한국에서 미리 신청할 수 있는 은행도 있어요. 급여와 렌트를 계좌로 주고받아 기록을 남기세요.',[['#guide/lbank','은행 계좌']],1],
@@ -3263,7 +3293,7 @@ const PREP=[
   ['super','슈퍼 계좌 정보 주기','고용주가 급여와 별도로 12%를 슈퍼(퇴직연금)로 내요. 계좌 정보를 고용주에게 알려 주세요.',[[SUPER_EMP,'ATO']]],
   ['pw_slip','급여명세서 받고 모아 두기','현금으로 받더라도 고용주는 급여일 후 1영업일 안에 급여명세서를 줘야 해요. 세금과 슈퍼가 맞게 들어갔는지 확인하세요.',[[FW_SLIP,'Fair Work']]],
   ['pw_8547','한 고용주 최대 6개월','같은 고용주 밑에서는 6개월까지 일할 수 있어요 (조건 8547). 더 일하자는 제안을 받으면 예외와 허가 신청을 확인하세요.',[[HA417B+'6-month-work-limitation','Home Affairs']]],
-  ['pw_2nd','세컨 비자를 원하면 지정 근무 확인','지정 근무 3개월(88일)이 필요해요. 멜버른 시내 카페·식당 일은 해당하지 않으니 업종과 우편번호를 먼저 확인하세요.',[[HA417B+'specified-work','Home Affairs']]]]},
+  ['pw_2nd','세컨 비자를 원하면 지정 근무 확인','지정 근무 3개월(88일)이 필요해요. 멜버른 시내 카페·식당 일은 해당하지 않으니 업종과 우편번호를 먼저 확인하세요. 2027년 3월 1일부터는 관심 등록을 하고 초대를 받아야 신청할 수 있어요. 등록은 지정 근무를 시작하기 전에도 돼요.',[[HA417B+'specified-work','Home Affairs · 지정 근무'],[WHMREG,'Home Affairs · 등록·초대']]]]},
  {id:'home',t:'집 구하기',w:'도착 후 1~3주',items:['hs2','hs3','hs4','hs9','hs5','hs6','hs7']},
  {id:'leave',t:'떠나기 전',w:'귀국 1~2개월 전',items:[
   'hs8',
@@ -3625,6 +3655,61 @@ $('#v-plan').addEventListener('submit',e=>{if(e.target.id!=='tdForm')return;e.pr
   const g=$('#tdG').value||$('#tdNG').value.trim(),o=Math.max(0,...Object.values(TODO.items).map(i=>i.o||0))+1;todoAdd(t,g,'',o,false);TD_UNDO=null;todoSave();renderMine();
   const f=$('#tdT');f&&f.focus()});
 $('#planDate').addEventListener('change',e=>{const v=e.target.value;LS.set('mwh.arrive',/^\d{4}-\d{2}-\d{2}$/.test(v)?v:'');renderPlan()});
+/* ---------- 어려운 말 툴팁 ----------
+   Hard words in the guide and 준비·2주 플랜 get a dotted underline; a mouse hover, keyboard focus or a tap shows what
+   they mean. The words and meanings come from the guide's '모르는 말 풀이' lists (.gwords dt/dd), so there is one place
+   to edit them: a dt's own text (split at '·') and its data-also names ('|' between them) are what gets matched.
+   Only the first use of a word in each list item or paragraph is marked, and never inside links, buttons, headings,
+   the glossary itself or the person's own list (#planMine). Rendering stays as it is: a MutationObserver marks
+   whatever the guide and the plan draw. */
+const GL=new Map();
+for(const d of $$('.gwords dl>div')){const dt=d.querySelector('dt'),dd=d.querySelector('dd');if(!dt||!dd)continue;
+  const t=[...dt.childNodes].filter(n=>n.nodeType===3).map(n=>n.data).join('').trim(),sm=dt.querySelector('small'),e={t,en:sm?sm.textContent.trim():'',d:dd.textContent.trim()};
+  for(const w of [...t.split('·'),...(dt.dataset.also||'').split('|')].map(x=>x.trim()).filter(Boolean))if(!GL.has(w))GL.set(w,e)}
+/* a Korean word may take a particle (본드는, RTBA에) but not run into another word (빌려, 체크리스트, 슈퍼마켓) */
+const GL_PART='(?:으로|에서|에게|까지|부터|처럼|보다|이나|이랑|이에요|예요|이고|이면|은|는|이|가|을|를|에|의|로|와|과|도|만|나|랑|면|요)?',
+  GL_RE=new RegExp(`(^|[^가-힣A-Za-z0-9])(${[...GL.keys()].sort((a,b)=>b.length-a.length).map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+(/[가-힣]$/.test(w)?`(?=${GL_PART}(?![가-힣]))`:'(?![A-Za-z0-9])')).join('|')})`,'g'),
+  GL_SKIP='a,button,input,textarea,select,pre,code,script,style,svg,h1,h2,h3,h4,.gwords,.gnote,.pill,.badge,.ptl,.gseg,.ckby,.fx-src,#planMine,.gtip',
+  GL_BLOCK='li,p,td,dd,figcaption,summary,.gst-s';
+function glText(n,used){const s=n.data;let m,last=0,f=null;GL_RE.lastIndex=0;
+  while((m=GL_RE.exec(s))){const w=m[2],k=GL.get(w).t;if(used.has(k))continue;used.add(k);
+    const at=m.index+m[1].length,b=document.createElement('button');b.type='button';b.className='tt';b.dataset.g=w;b.textContent=w;b.setAttribute('aria-expanded','false');
+    (f=f||document.createDocumentFragment()).append(s.slice(last,at),b);last=at+w.length}
+  if(f){f.append(s.slice(last));n.replaceWith(f)}}
+function glossify(root){if(!GL.size||!root||root.nodeType!==1||root.closest(GL_SKIP))return;
+  const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest(GL_SKIP)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}),list=[],used=new Map();
+  for(let n;(n=tw.nextNode());)if(/[가-힣A-Za-z]{2}/.test(n.data))list.push(n);
+  for(const n of list){const b=n.parentElement.closest(GL_BLOCK)||root;let u=used.get(b);
+    if(!u){u=new Set([...b.querySelectorAll('.tt')].map(x=>(GL.get(x.dataset.g)||{}).t));used.set(b,u)}
+    glText(n,u)}}
+/* our own changes come back here once and find nothing new, so this settles */
+new MutationObserver(ms=>{const S=new Set();for(const m of ms)for(const x of m.addedNodes){const e=x.nodeType===1?x:x.parentElement;if(e&&!e.classList.contains('tt'))S.add(e)}
+  for(const e of S)if(e.isConnected&&![...S].some(o=>o!==e&&o.contains(e)))glossify(e)}).observe($('#v-guide'),{childList:true,subtree:true});
+new MutationObserver(ms=>{for(const m of ms)for(const x of m.addedNodes){const e=x.nodeType===1?x:x.parentElement;if(e&&e.isConnected&&!e.classList.contains('tt'))glossify(e)}}).observe($('#v-plan'),{childList:true,subtree:true});
+glossify($('#v-guide'));glossify($('#v-plan'));
+/* one shared tooltip: hover with a mouse, tab to it, or tap (tap again or anywhere else to close) */
+const GTIP=document.createElement('div');GTIP.className='gtip';GTIP.id='gtip';GTIP.setAttribute('role','tooltip');GTIP.hidden=true;document.body.append(GTIP);
+let GT_CUR=null,GT_PIN=false,GT_T=0;
+function tipShow(b,pin){const e=GL.get(b.dataset.g);if(!e)return;clearTimeout(GT_T);if(GT_CUR&&GT_CUR!==b)tipHide();
+  GT_CUR=b;GT_PIN=pin;b.setAttribute('aria-expanded','true');b.setAttribute('aria-describedby','gtip');
+  GTIP.innerHTML=`<b>${esc(e.t)}</b>${e.en?`<small>${esc(e.en)}</small>`:''}<span>${esc(e.d)}</span>`;GTIP.hidden=false;
+  const r=b.getBoundingClientRect(),w=GTIP.offsetWidth,h=GTIP.offsetHeight,vw=document.documentElement.clientWidth;
+  let y=r.bottom+8;if(y+h>innerHeight-8&&r.top-h-8>8)y=r.top-h-8;
+  GTIP.style.left=Math.round(Math.min(Math.max(8,r.left+r.width/2-w/2),vw-w-8))+'px';GTIP.style.top=Math.round(y)+'px'}
+function tipHide(){clearTimeout(GT_T);if(!GT_CUR)return;GT_CUR.setAttribute('aria-expanded','false');GT_CUR.removeAttribute('aria-describedby');GT_CUR=null;GT_PIN=false;GTIP.hidden=true}
+/* capture: a word inside a checklist label or a step's summary must not tick the box or fold the step */
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.tt');
+  if(b){e.preventDefault();e.stopPropagation();if(GT_CUR===b&&GT_PIN)tipHide();else tipShow(b,true);return}
+  if(GT_CUR)tipHide()},true);
+document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const b=e.target.closest&&e.target.closest('.tt');
+  if(b&&b!==GT_CUR){clearTimeout(GT_T);GT_T=setTimeout(()=>tipShow(b,false),120)}});
+document.addEventListener('pointerout',e=>{if(e.pointerType!=='mouse')return;const b=e.target.closest&&e.target.closest('.tt');
+  if(b&&!b.contains(e.relatedTarget)){clearTimeout(GT_T);if(GT_CUR===b&&!GT_PIN)GT_T=setTimeout(tipHide,120)}});
+document.addEventListener('focusin',e=>{const b=e.target.closest&&e.target.closest('.tt');if(b&&b.matches(':focus-visible'))tipShow(b,false)});
+document.addEventListener('focusout',e=>{if(GT_CUR&&e.target===GT_CUR&&!GT_PIN)tipHide()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&GT_CUR){const b=GT_CUR;tipHide();b.focus()}});
+addEventListener('scroll',()=>{if(GT_CUR)tipHide()},{passive:true,capture:true});
+addEventListener('resize',tipHide);addEventListener('hashchange',tipHide);
 /* ---------- install as an app (PWA): GitHub Pages only, not inside the Claude artifact ----------
    One sheet with the steps for each kind of device, opened from the header button, the bottom banner, the guide card,
    or a link ending in ?install=1 (the QR code and the "open in browser" hand-off use it).
