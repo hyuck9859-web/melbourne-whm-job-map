@@ -60,8 +60,9 @@ function prepLine(){const w=prepWhen();if(!w)return '호주 도착일을 넣으�
   if(w.d>0)return `출국 준비 중 · 도착까지 D-${w.d}`;
   const n=-w.d,left=Math.round((Date.parse(w.a+'T00:00:00Z')+365*DAY-Date.parse(melDay()+'T00:00:00Z'))/DAY);
   return `도착 ${n+1}일째 · 입국 후 12개월까지 약 ${Math.max(0,left)}일 (정확한 날짜는 VEVO에서 확인)`}
-function prepItemHTML([k,t,d,L,tip]){
-  return `<li><label><input type="checkbox" data-ck="${k}" ${CHECK[k]?'checked':''}><span>${esc(t)}${tip?'<span class="pill">실전 팁</span>':''}${ckBy(k)}<small>${esc(d)}${(L||[]).map(([u,l])=>u.startsWith('!')?` <button type="button" class="linkbtn" data-go="${u.slice(1)}">${esc(l)}</button>`:` <a href="${u}"${u.startsWith('#')?'':' target="_blank" rel="noopener"'}>${esc(l)}</a>`).join(' ·')}</small></span></label></li>`}
+/* o (2주 플랜): {cls: li classes, badge: html after the title}; map() passes only three arguments, so it stays empty there */
+function prepItemHTML([k,t,d,L,tip],_i,_a,o){o=o||{};
+  return `<li${o.cls?` class="${o.cls}"`:''}><label><input type="checkbox" data-ck="${k}" ${CHECK[k]?'checked':''}><span>${esc(t)}${tip?'<span class="pill">실전 팁</span>':''}${o.badge||''}${ckBy(k)}<small>${esc(d)}${(L||[]).map(([u,l])=>u.startsWith('!')?` <button type="button" class="linkbtn" data-go="${u.slice(1)}">${esc(l)}</button>`:` <a href="${u}"${u.startsWith('#')?'':' target="_blank" rel="noopener"'}>${esc(l)}</a>`).join(' ·')}</small></span></label></li>`}
 function prepCount(){let all=0,done=0;for(const p of PREP)for(const r of prepItems(p)){all++;if(CHECK[r[0]])done++}return {all,done}}
 function prepHead(){const {all,done}=prepCount();
   $('#prepNum').textContent=`${done} / ${all}`;$('#prepBar').style.width=(all?done/all*100:0)+'%';$('#prepNow').textContent=prepLine();

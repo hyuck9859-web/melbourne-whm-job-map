@@ -235,7 +235,7 @@ function route(){let h=decodeURIComponent(location.hash.replace(/^#/,''))||MODE;
   else if(view==='me'){renderMe();if(id==='track'||id==='acct')requestAnimationFrame(()=>$('#'+id).scrollIntoView({block:'start'}))}
   else if(view==='guide')guideGo(id);
   else if(view==='sources')renderSources();
-  else if(view==='plan'){renderPlan();const el=id&&$('#pl-'+id);if(el){el.open=true;requestAnimationFrame(()=>el.scrollIntoView({block:'start'}))}}
+  else if(view==='plan')planOpen(id);
   else if(view==='prep'){renderPrep();const el=id&&$('#pp-'+id);if(el){el.open=true;requestAnimationFrame(()=>el.scrollIntoView({block:'start'}))}}}
 addEventListener('hashchange',route);
 
