@@ -227,7 +227,7 @@ function guideGo(id){const el=id?(id.startsWith('roles-')?$('#role-'+id.slice(6)
 function route(){let h=decodeURIComponent(location.hash.replace(/^#/,''))||MODE;
   if(h==='map')h='jobs';else if(h.startsWith('map/'))h='jobs/p:'+h.slice(4);else if(h==='roles')h='me';else if(h==='rules')h='guide';else if(h==='guide/week1')h='prep';
   const i=h.indexOf('/'),v=i<0?h:h.slice(0,i),id=i<0?'':h.slice(i+1);
-  const view=['me','guide','sources','prep'].includes(v)?v:'map';
+  const view=['me','guide','sources','prep','plan'].includes(v)?v:'map';
   $$('main.view').forEach(m=>m.hidden=m.id!=='v-'+view);
   $$('[data-v]').forEach(a=>a.dataset.v===view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   if(view==='map'){const m=v==='homes'?'homes':'jobs';if(m!==MODE)setMode(m,!!id);
@@ -235,6 +235,7 @@ function route(){let h=decodeURIComponent(location.hash.replace(/^#/,''))||MODE;
   else if(view==='me'){renderMe();if(id==='track'||id==='acct')requestAnimationFrame(()=>$('#'+id).scrollIntoView({block:'start'}))}
   else if(view==='guide')guideGo(id);
   else if(view==='sources')renderSources();
+  else if(view==='plan'){renderPlan();const el=id&&$('#pl-'+id);if(el){el.open=true;requestAnimationFrame(()=>el.scrollIntoView({block:'start'}))}}
   else if(view==='prep'){renderPrep();const el=id&&$('#pp-'+id);if(el){el.open=true;requestAnimationFrame(()=>el.scrollIntoView({block:'start'}))}}}
 addEventListener('hashchange',route);
 
@@ -248,7 +249,7 @@ async function load(pre){const[j,h,g]=await Promise.all(['jobs','homes','geo'].m
   $('#nJobs').textContent=JOBS.length.toLocaleString();$('#nHomes').textContent=HOMES.length.toLocaleString();
   $('#upd').textContent=META.jobs?`${melFmt(META.jobs.generatedAt)} 업데이트 · 매일 자동`:'2026.12.9 스냅샷';
   renderChips();renderList();renderRoles();renderAreas();
-  if(!$('#v-sources').hidden)renderSources();if(!$('#v-me').hidden)renderMe();
+  if(!$('#v-sources').hidden)renderSources();if(!$('#v-me').hidden)renderMe();if(!$('#v-plan').hidden)renderPlan();
   if(pre)return;
   if(PENDING){const id=PENDING;PENDING=null;openItem(id)}else if(!DETAIL)MAP.fit(corePts(),false)}
 /* an installed app is often resumed from memory instead of reloaded: when it comes back to the screen,

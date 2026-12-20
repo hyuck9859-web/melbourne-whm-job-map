@@ -67,7 +67,7 @@ async function sbRefresh(){const rt=SESS&&SESS.rt;if(!rt)return;
 const b64u=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 async function googleLogin(){const a=new Uint8Array(32);crypto.getRandomValues(a);const v=[...a].map(x=>x.toString(16).padStart(2,'0')).join('');
   const ch=b64u(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)));
-  LS.set('mwh.pkce',{v,t:Date.now(),back:/^#(me|prep|guide|sources|jobs|homes)\b/.test(location.hash)?location.hash:'#me'});
+  LS.set('mwh.pkce',{v,t:Date.now(),back:/^#(me|prep|plan|guide|sources|jobs|homes)\b/.test(location.hash)?location.hash:'#me'});
   location.assign(SB.url+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent(location.origin+location.pathname)+'&code_challenge='+ch+'&code_challenge_method=s256')}
 async function finishOAuth(){const q=new URLSearchParams(location.search),h=new URLSearchParams(location.hash.replace(/^#/,''));
   const code=q.get('code'),err=q.get('error_description')||q.get('error')||(h.get('error')&&(h.get('error_description')||h.get('error')));
@@ -118,7 +118,7 @@ async function syncNow(manual){if(!SB_ON||!SESS||SYNC.busy)return;SYNC.busy=true
     let n=mergeState(rows&&rows[0]&&rows[0].data),ln=0;
     if(SPACE){n+=await spaceStateSync();ln=await logSync()}
     await sbFetch('/rest/v1/user_state?on_conflict=user_id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:SESS.uid,data:localState(),updated_at:new Date().toISOString()})});
-    SYNC.at=Date.now();LS.set('mwh.syncAt',SYNC.at);if(n||ln){renderTracker();if(!$('#v-prep').hidden)renderPrep()}
+    SYNC.at=Date.now();LS.set('mwh.syncAt',SYNC.at);if(n||ln){renderTracker();if(!$('#v-prep').hidden)renderPrep();if(!$('#v-plan').hidden)renderPlan()}
     if(manual)toast(n?`변경 ${n}건을 합쳤어요`:'동기화했어요')}
   catch(e){SYNC.err=String(e.message||e);if(manual)toast('동기화 실패: '+SYNC.err)}
   finally{SYNC.busy=false;renderAcct()}}

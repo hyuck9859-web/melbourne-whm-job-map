@@ -237,14 +237,14 @@ function rescore(){const d=PROF?null:defProf();for(const j of JOBS){j._s=score(j
 
 /* ---------- filtering ---------- */
 function placeMatch(p){const q=FJ.q.toLowerCase();if(FJ.saved&&!saved['p:'+p.id])return false;return!q||[p.name,p.sub,p.gcat,p.addr,CATS[p.cat].n].join(' ').toLowerCase().includes(q)}
-function visJobs(){const q=FJ.q.toLowerCase();return JOBS.filter(j=>jobBase(j)&&!(FJ.noloc&&!isCity(j))&&!(FJ.cat&&j.cat!==FJ.cat)&&!(FJ.src==='ko'&&j.lang!=='ko')&&!(FJ.src==='en'&&j.lang!=='en')&&!(FJ.area&&ckey(j)!==FJ.area)&&!(FJ.new&&!(ageOf(j)<=3))&&!(FJ.fresh&&!NEWID.has(j.id))&&!(FJ.saved&&!saved[j.id])&&!(FJ.fit&&!(j._s&&j._s.score>=50))&&!(FJ.role&&!roleHit(j,FJ.role))&&!(q&&!j._h.includes(q)))}
+function visJobs(){const q=FJ.q.toLowerCase();return JOBS.filter(j=>jobBase(j)&&!(FJ.noloc&&!isCity(j))&&!(FJ.cat&&j.cat!==FJ.cat)&&!(FJ.src==='ko'&&j.lang!=='ko')&&!(FJ.src==='en'&&j.lang!=='en')&&!(FJ.area&&!areaIs(j,FJ.area))&&!(FJ.new&&!(ageOf(j)<=3))&&!(FJ.fresh&&!NEWID.has(j.id))&&!(FJ.saved&&!saved[j.id])&&!(FJ.fit&&!(j._s&&j._s.score>=50))&&!(FJ.role&&!roleHit(j,FJ.role))&&!(q&&!j._h.includes(q)))}
 const roleHit=(j,k)=>j._roles.some(x=>x===k||x.split(':')[0]===k);
 const roleName=k=>{const[a,i]=k.split(':'),r=ROLEBY[a];return i==null?r.n:r.subs[+i][1]};
 const maleOnly=h=>{const t=h.tags;return t.includes('male')&&!t.includes('female')&&!t.includes('any')};
 function setGender(v){FH.gender=v;LS.set('mwh.hgen',v)}
 function genderOk(h){const t=h.tags;if(FH.gender==='f')return!maleOnly(h);if(FH.gender==='m')return!(t.includes('female')&&!t.includes('male')&&!t.includes('any'));return true}
 const isKoH=h=>h.src==='hojubada';
-function visHomes(){const q=FH.q.toLowerCase();return HOMES.filter(h=>homeBase(h)&&!(FH.src==='ko'&&!isKoH(h))&&!(FH.src==='en'&&isKoH(h))&&!(FH.short&&!h.tags.includes('short'))&&!(FH.fresh&&!NEWID.has(h.id))&&!(FH.noloc&&!isCity(h))&&!(FH.room&&h.room!==FH.room)&&!(FH.area&&ckey(h)!==FH.area)&&!(FH.max&&!(h.pw&&h.pw<=FH.max))&&genderOk(h)&&!(FH.recent&&!(ageOf(h)<=7))&&!(FH.bills&&!h.tags.includes('bills'))&&!(FH.saved&&!saved[h.id])&&!(q&&!h._h.includes(q)))}
+function visHomes(){const q=FH.q.toLowerCase();return HOMES.filter(h=>homeBase(h)&&!(FH.src==='ko'&&!isKoH(h))&&!(FH.src==='en'&&isKoH(h))&&!(FH.short&&!h.tags.includes('short'))&&!(FH.fresh&&!NEWID.has(h.id))&&!(FH.noloc&&!isCity(h))&&!(FH.room&&h.room!==FH.room)&&!(FH.area&&!areaIs(h,FH.area))&&!(FH.max&&!(h.pw&&h.pw<=FH.max))&&genderOk(h)&&!(FH.recent&&!(ageOf(h)<=7))&&!(FH.bills&&!h.tags.includes('bills'))&&!(FH.saved&&!saved[h.id])&&!(q&&!h._h.includes(q)))}
 function vis(){return MODE==='jobs'?(FJ.places?P.filter(placeMatch):visJobs()):visHomes()}
 function sortJobs(a){a=a.slice();if(SORTJ==='dist')a.sort((x,y)=>(distOf(x)??1e9)-(distOf(y)??1e9)||y.when-x.when);else if(SORTJ==='rec'){const sc=x=>((x._s||x._d)?.score??0)-Math.min(ageOf(x),60)*.3;a.sort((x,y)=>sc(y)-sc(x)||y.when-x.when)}else a.sort((x,y)=>y.when-x.when);return a}
 function origin(){if(HORIGIN!=='home'){const j=IDX.get(HORIGIN);if(j&&j.ll)return{lat:j.ll[0],lon:j.ll[1],n:shortName(j)}}return HOME}

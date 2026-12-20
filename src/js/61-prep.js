@@ -22,14 +22,16 @@ const PREP=[
   ['pv_ins','건강보험 들기','Home Affairs는 건강보험 가입을 강력히 권고해요. 한국은 호주와 상호 의료 협정을 맺은 11개국에 없어서, 이 협정으로 메디케어(공공 의료) 혜택을 받을 수 없어요.',[[HA417,'Home Affairs'],[RHCA,'Services Australia · 협정 국가']]],
   ['pv_money','첫 생활비 준비','처음 머무는 동안 쓸 돈으로 보통 약 A$5,000, 그리고 호주를 떠날 항공권 값(또는 항공권)이 있어야 해요.',[[HA417,'Home Affairs']]],
   ['resume','영문 이력서·지원 문구 준비','이력서를 올리면 맞는 공고부터 보여 드려요.',[['#me','내 이력서'],['#guide/tpl','지원 문구']],1],
+  ['pv_docs','서류 파일 만들기','영문 이력서, 영문 잔고증명서(거래 내역 없는 것), 영문 경력증명서, 여권 사본을 한 폴더에 모아 두면 일·집 신청이 빨라요.',[['#guide/ldocs','일할 때 서류'],['#guide/lhdocs','집 구할 때 서류']],1],
   'hs1',
   ['pv_drive','운전할 계획이면 면허 챙기기','유효한 해외 면허로는 빅토리아에 산 지 6개월이 안 됐을 때만 운전할 수 있어요. 면허가 영어가 아니면 영어 번역본이나 영문 국제운전면허증도 같이 가지고 다녀야 해요. 6개월 넘게 운전하려면 빅토리아 면허로 바꿔야 해요.',[[VICR,'VicRoads']]],
   ['pv_food','짐 쌀 때: 음식은 신고 대상','음식·동물성 제품·식물(나무 제품 포함)은 도착할 때 신고서에 적어 신고하거나 공항 폐기함에 버려야 해요. 거짓으로 신고하면 최대 $7,280 벌금을 받을 수 있고 비자가 취소될 수도 있어요.',[[DAFF,'농림부 검역 안내']]]]},
  {id:'arrive',t:'도착 첫 주',w:'도착 1~7일',items:[
-  ['phone','호주 휴대폰 번호 만들기','지원 문자와 면접 연락을 받을 번호예요.',[],1],
+  ['phone','호주 휴대폰 번호 만들기','공항이나 시내 통신사 매장·슈퍼에서 선불 유심(또는 eSIM)을 사요. 개통할 때 여권으로 본인 확인을 해요. 지원 문자와 면접 연락을 받을 번호예요.',[['https://www.acma.gov.au/id-checks-prepaid-mobiles','ACMA'],['#guide/lphone','휴대폰 개통']]],
   ['pa_sos','긴급 번호 저장','응급 상황은 000 (휴대폰에서는 112도 같은 곳으로 연결돼요). 여권 분실 같은 일은 외교부 영사콜센터 +82-2-3210-0404 (24시간, 유료 전화).',[[TZERO,'Triple Zero'],[MOFA,'영사콜센터']]],
   ['pa_transit','교통: 카드나 휴대폰을 찍고 타기','기차·트램·버스에서 Mastercard·Visa 카드, 휴대폰, 스마트워치를 찍어 탈 수 있고, 내릴 때도 같은 것으로 찍어요. myki 카드도 쓸 수 있어요. 외국 카드가 되는지는 공식 안내에 나와 있지 않아요.',[[TAPGO,'Transport Victoria']]],
-  ['bank','은행 계좌 열기','급여와 렌트를 계좌로 주고받아 기록을 남기세요.',[],1],
+  ['bank','은행 계좌 열기','여권을 들고 지점에 가서 본인 확인을 해요. 한국에서 미리 신청할 수 있는 은행도 있어요. 급여와 렌트를 계좌로 주고받아 기록을 남기세요.',[['#guide/lbank','은행 계좌']],1],
+  ['pa_gp','아플 때 갈 곳 알아 두기','숙소 근처 약국·GP·Urgent Care Clinic을 찾아 두고 Nurse-On-Call 1300 60 60 24를 저장해요. 메디케어가 없어서 진료비는 직접 내요.',[['https://www.health.vic.gov.au/urgent-care-clinics','빅토리아 보건부'],['#guide/lhealth','병원·약국']]],
   ['tfn','TFN(세금 번호) 신청','호주에 도착한 뒤 온라인으로 무료로 신청하고, 보통 28일 안에 받아요. 일을 시작할 때 고용주에게 TFN 신고서를 내고 워홀 비자라고 알리세요.',[[TFNAPP,'ATO · TFN 신청'],[ATO_WHM,'ATO · 워홀']]]]},
  {id:'work',t:'일 구하기·일 시작',w:'첫 달',items:[
   ['track','지원 기록 시작','저장·진행 상태 버튼으로 어디에 지원했는지 남겨요.',[['#me/track','진행 상황']],1],
@@ -73,7 +75,7 @@ function renderPrep(){if(!$('#prepList'))return;
   PREP_DRAWN=true;prepHead()}
 $('#prepList').addEventListener('change',e=>{const k=e.target.dataset.ck;if(!k)return;setCheck(k,e.target.checked);prepHead();
   const li=e.target.closest('li'),b=li&&li.querySelector('.ckby');if(b)b.remove();if(e.target.checked&&SPACE){const s=li.querySelector('small');s&&s.insertAdjacentHTML('afterend',ckBy(k))}});
-function ckTitle(k){for(const p of PREP)for(const r of prepItems(p))if(r[0]===k)return r[1];const s=SIGN.find(r=>r[0]===k);return s?'서명 전: '+s[1]:k}
+function ckTitle(k){for(const p of PREP)for(const r of prepItems(p))if(r[0]===k)return r[1];const s=SIGN.find(r=>r[0]===k);return s?'서명 전: '+s[1]:tripTitle(k)||k}
 /* who ticked it, when two people share the list */
 function ckBy(k){if(!SPACE||!CHECK[k])return '';const e=[...LOG].reverse().find(x=>x.item==='ck:'+k);return e&&e.act==='check'&&e.by?`<em class="ckby">${esc(e.by)} · ${esc(logWhen(e.at))}</em>`:''}
 $('#prepList').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){e.preventDefault();goHomes({short:g.dataset.go==='short'})}});

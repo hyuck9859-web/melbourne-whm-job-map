@@ -14,6 +14,7 @@
   <nav class="tabs" aria-label="화면">
     <a href="#jobs" data-v="map">지도·목록</a>
     <a href="#prep" data-v="prep">준비</a>
+    <a href="#plan" data-v="plan">2주 플랜</a>
     <a href="#me" data-v="me">내 이력서<span class="lg">&nbsp;·&nbsp;지원 관리</span></a>
     <a href="#guide" data-v="guide">워홀 가이드</a>
     <a href="#sources" data-v="sources">출처</a>
@@ -89,11 +90,25 @@
   </div>
 </main>
 
+<main class="view page" id="v-plan" hidden>
+  <div class="wrap plan">
+    <h2>도착 2주 플랜</h2>
+    <p class="lead">처음 멜버른에 온 워홀러가 2주 안에 방과 일을 잡는 순서예요. 지도에 모인 공고·매물로 동네를 고르고, 하루씩 할 일을 정리했어요. 동행이 있다면 같이 관리를 켜고 나눠서 움직이세요.</p>
+    <section class="card ptop" aria-label="진행">
+      <div class="ptop-row"><b id="planNum">0 / 0</b><span>완료</span><label class="pdate">호주 도착일 <input type="date" id="planDate" min="2026-01-01" max="2030-12-31"></label></div>
+      <div class="pbar" aria-hidden="true"><i id="planBar"></i></div>
+      <p class="pnow" id="planNow"></p>
+    </section>
+    <div id="planBody"></div>
+    <p class="note">규칙과 숫자는 워홀 가이드와 같은 공식 출처(2026년 12월 확인)를 따르고, 일정과 동네 추천은 실전 팁이에요. 동네 숫자는 지금 지도에 있는 공고·매물로 다시 계산해요. 도착일은 준비 체크리스트와 같이 쓰고 이 기기에만 저장돼요.</p>
+  </div>
+</main>
+
 <main class="view page" id="v-guide" hidden>
   <div class="wrap">
     <div class="ghead"><h2>워홀 가이드</h2><p>멜버른에서 일하고 사는 데 필요한 규칙을 단계별로 모았어요. 필요한 단계만 펼쳐 보세요.</p></div>
     <div class="gsent" id="gsent" aria-hidden="true"></div>
-    <div class="gbar" id="gbar"><div class="gseg" id="gseg" role="tablist" aria-label="가이드 고르기"><a role="tab" href="#guide/work" data-gp="work" aria-selected="true" aria-controls="g-work"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg>일 구하기</a><a role="tab" href="#guide/house" data-gp="house" aria-selected="false" aria-controls="g-house"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>집 구하기</a></div></div>
+    <div class="gbar" id="gbar"><div class="gseg" id="gseg" role="tablist" aria-label="가이드 고르기"><a role="tab" href="#guide/work" data-gp="work" aria-selected="true" aria-controls="g-work"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg>일 구하기</a><a role="tab" href="#guide/house" data-gp="house" aria-selected="false" aria-controls="g-house"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>집 구하기</a><a role="tab" href="#guide/life" data-gp="life" aria-selected="false" aria-controls="g-life"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg>도착·생활</a></div></div>
 
     <section id="g-work" data-gpart="work" role="tabpanel" aria-label="일 구하기">
     <p class="gnote">Fair Work·ATO·내무부(Home Affairs) 기준 · 2026년 12월에 확인 · 시급은 2026.7.1부터 · <span class="pill">실전 팁</span>은 공식 규정이 아닌 조언 · 처음 보는 말은 <a href="#guide/wwords">모르는 말 풀이</a> · 출국부터 귀국까지 할 일은 <a href="#prep">준비 체크리스트</a></p>
@@ -146,6 +161,7 @@
       <summary><i class="gst-n">3</i><span class="gst-h"><b>지원하기</b><em>마음에 드는 공고를 찾으면</em></span><span class="gst-c"></span><span class="gst-s">영문 이력서를 준비하고, 아래 문구에서 [ ] 부분만 바꿔 보내요. 지원한 곳은 저장해 기록해요.</span></summary>
       <div class="gst-b">
         <ul class="ck gst-ck"></ul>
+        <p class="gst-p">지원 전에 챙길 서류(TFN·은행 계좌·RSA 등)는 <a href="#guide/ldocs">일할 때 필요한 서류</a>에 모았어요.</p>
         <h4 id="g-tpl">지원 문구 복사</h4>
         <p class="gst-p">[ ] 부분만 바꿔 쓰세요. 집 문의 문구는 <a href="#guide/htpl">집 구하기 3단계</a>에 있어요.</p>
         <div class="tpls" id="tpls" data-tpls="emailEn smsKo walkin follow"></div>
@@ -238,6 +254,7 @@
           <li>한국에서는 동네별 시세를 보고 마음에 드는 매물을 <b>저장만</b> 해요. 도착 첫 주에 몰아서 보러 가요.</li>
           <li>꼭 미리 잡아야 하면 <b>실시간 영상 통화</b>로 보고, <b>홀딩 디파짓</b>까지만 내요.</li>
         </ol>
+        <p class="gst-p">렌트 신청 때 낼 영문 잔고증명서 같은 서류는 한국에서 미리 받아 두세요. <a href="#guide/lhdocs">집 구할 때 필요한 서류</a></p>
         <h4>알아둘 규칙</h4>
         <div class="fxs">
           <details class="fx"><summary><span>단기 숙소 (호스텔·에어비앤비)</span><b>예약 조건과 취소 규정부터 확인</b></summary><ul><li>휴가용 숙소와 일부 숙박은 렌트법이 아니라 서비스 계약(호주 소비자법)으로 다뤄져요.</li><li>예약 조건과 취소 규정을 먼저 읽어요.</li></ul><p class="fx-src"><a class="src" href="https://www.consumer.vic.gov.au/housing/renting/starting-and-changing-rental-agreements/different-rental-agreements/accommodation-not-covered-by-renting-laws" target="_blank" rel="noopener">CAV · Accommodation not covered by renting laws</a></p></details>
@@ -337,7 +354,7 @@
         </div>
         <h4>신청서·계약서 규칙</h4>
         <div class="fxs">
-          <details class="fx"><summary><span>신청할 때</span><b>정해진 신청서 · 신청비 없음</b></summary><ul><li>부동산·집주인은 정해진 렌트 신청서에 있는 정보만 물을 수 있어요. 본인 확인과 렌트를 낼 수 있는지 판단하는 데 필요한 것까지예요.</li><li>신청비나 집을 보여 주는 비용은 받을 수 없어요.</li><li>광고 가격보다 높은 렌트를 제안받거나 요구하는 것도 불법이에요.</li></ul><p class="fx-src"><a class="src" href="https://www.consumer.vic.gov.au/housing/renting/starting-and-changing-rental-agreements/applying-signing-and-moving-in/applying-for-a-property" target="_blank" rel="noopener">CAV · Applying for a property</a><a class="src" href="https://www.consumer.vic.gov.au/housing/renting/new-changes-to-rental-laws" target="_blank" rel="noopener">CAV · New changes to rental laws</a></p></details>
+          <details class="fx"><summary><span>신청할 때</span><b>정해진 신청서 · 신청비 없음</b></summary><ul><li>부동산·집주인은 정해진 렌트 신청서에 있는 정보만 물을 수 있어요. 본인 확인과 렌트를 낼 수 있는지 판단하는 데 필요한 것까지예요.</li><li>서류는 신분 서류 2개, 렌트를 낼 수 있다는 서류 2개까지예요. <a href="#guide/lhdocs">집 구할 때 필요한 서류</a></li><li>신청비나 집을 보여 주는 비용은 받을 수 없어요.</li><li>광고 가격보다 높은 렌트를 제안받거나 요구하는 것도 불법이에요.</li></ul><p class="fx-src"><a class="src" href="https://www.consumer.vic.gov.au/housing/renting/starting-and-changing-rental-agreements/applying-signing-and-moving-in/applying-for-a-property" target="_blank" rel="noopener">CAV · Applying for a property</a><a class="src" href="https://www.consumer.vic.gov.au/housing/renting/new-changes-to-rental-laws" target="_blank" rel="noopener">CAV · New changes to rental laws</a></p></details>
           <details class="fx"><summary><span>서명 전에 집주인이 알려야 할 것</span><b>최소 기준·안전 점검·곰팡이 이력 등</b></summary><ul><li>이 집이 최소 기준을 갖췄는지</li><li>마지막 가스·전기 안전 점검 날짜</li><li>지난 3년간 건물 구조 때문에 생긴 곰팡이·습기로 수리 통지를 받은 적이 있는지</li><li>집을 팔 계획인지</li><li>본인이 집주인인지(아니면 빌려줄 권리가 있는지)</li><li>이 밖에도 석면, 경매(저당권 실행) 진행 여부 등 알려야 할 것이 더 있어요</li></ul><p class="fx-src"><a class="src" href="https://www.consumer.vic.gov.au/housing/renting/starting-and-changing-rental-agreements/applying-signing-and-moving-in/knowing-your-rights-when-signing-an-agreement" target="_blank" rel="noopener">CAV · Rights when signing</a></p></details>
           <details class="fx"><summary><span>계약서</span><b>정해진 양식 · 불리한 조항은 무효</b></summary><ul><li>글로 쓰는 렌트 계약은 정해진 양식을 써야 해요(5년 이하 계약은 Form 1).</li><li>법이 준 권리와 책임을 빼는 조항은 무효예요.</li><li>계약서 작성비는 받을 수 없고, 계약한 사람마다 열쇠 한 세트를 줘야 해요.</li></ul><p class="fx-src"><a class="src" href="https://www.consumer.vic.gov.au/housing/renting/starting-and-changing-rental-agreements/different-rental-agreements/residential-rental-agreements" target="_blank" rel="noopener">CAV · Residential rental agreements</a><a class="src" href="https://www.consumer.vic.gov.au/housing/renting/starting-and-changing-rental-agreements/applying-signing-and-moving-in/knowing-your-rights-when-signing-an-agreement" target="_blank" rel="noopener">CAV · Rights when signing</a></p></details>
         </div>
@@ -415,6 +432,181 @@
     </dl></div>
     </section>
 
+    <section id="g-life" data-gpart="life" role="tabpanel" aria-label="도착·생활" hidden>
+    <p class="gnote">ACMA(통신 규제 기관)·Moneysmart·ATO·빅토리아 보건부·CAV 기준 · 2026년 12월에 확인 · <span class="pill">실전 팁</span>은 공식 규정이 아닌 조언 · 처음 보는 말은 <a href="#guide/lwords">모르는 말 풀이</a> · 도착 후 2주 일정은 <a href="#plan">2주 플랜</a></p>
+
+    <h3 class="h" id="g-lkey">이것만 먼저 기억하세요</h3>
+    <p class="lead">아플 때, 서류를 낼 때 바로 필요한 것 여섯 가지예요. 누르면 자세한 설명으로 가요.</p>
+    <div class="gkey">
+      <a class="card" href="#guide/lsos"><b>000</b><span class="gk-l">응급 (경찰·소방·구급차)</span><p>휴대폰에서는 112도 같은 곳으로 연결돼요. 급하지 않은 경찰 신고는 131 444예요.</p></a>
+      <a class="card" href="#guide/lhealth"><b>24시간</b><span class="gk-l">Nurse-On-Call 간호사 상담</span><p>1300 60 60 24. 병원에 가야 할지 모를 때 먼저 전화해요.</p></a>
+      <a class="card" href="#guide/lhealth"><b>무료</b><span class="gk-l">Urgent Care Clinic</span><p>메디케어 카드·예약·의뢰서 없이 가요. 골절·화상·감염처럼 급하지만 응급은 아닐 때요.</p></a>
+      <a class="card" href="#guide/lhealth"><b>전액</b><span class="gk-l">메디케어 없는 병원비</span><p>한국은 상호 의료 협정 국가가 아니라서 공립 병원비도 전액 내요. 보험이 꼭 있어야 해요.</p></a>
+      <a class="card" href="#guide/lphone"><b>여권</b><span class="gk-l">유심·은행 본인 확인</span><p>선불 유심을 개통할 때도, 은행 계좌를 열 때도 여권으로 본인 확인을 해요.</p></a>
+      <a class="card" href="#guide/lhdocs"><b>2+2개</b><span class="gk-l">렌트 신청 서류 최대</span><p>집을 신청할 때는 신분 서류 2개, 렌트를 낼 수 있다는 서류 2개까지만 요구할 수 있어요.</p></a>
+    </div>
+
+    <h3 class="h" id="g-lsteps">순서대로 보기</h3>
+    <p class="lead">도착 첫날부터 필요한 순서예요. 할 일 체크는 준비 체크리스트·2주 플랜과 같이 저장되고, 로그인하면 기기끼리 맞춰져요.</p>
+    <div class="gsteps">
+
+    <details class="gst card" id="g-lphone" data-hs="phone">
+      <summary><i class="gst-n">1</i><span class="gst-h"><b>휴대폰 개통</b><em>도착 첫날</em></span><span class="gst-c"></span><span class="gst-s">선불 유심이나 eSIM을 사서 여권으로 본인 확인을 하면 바로 호주 번호가 생겨요. 지원·집 문의 연락을 받을 번호예요.</span></summary>
+      <div class="gst-b">
+        <ul class="ck gst-ck"></ul>
+        <h4>이렇게 하세요 <span class="pill">실전 팁</span></h4>
+        <ol class="gdo">
+          <li><b>한국에서</b> 쓰던 휴대폰이 해외 유심을 쓸 수 있는지(유심 잠금 해제), eSIM이 되는지 확인해요. 한국 번호는 은행·본인인증 문자를 받아야 하니 해지하기 전에 통신사에 유지 방법을 물어보세요.</li>
+          <li>공항 도착층이나 시내 통신사 매장, 슈퍼마켓·편의점에서 <b>선불(Prepaid) 유심</b>을 사요. eSIM은 통신사 앱이나 웹사이트에서 바로 개통할 수 있어요.</li>
+          <li>통신망은 Telstra·Optus·Vodafone 세 곳이고, 이 망을 빌려 쓰는 더 싼 통신사도 많아요. 시내라면 데이터 양과 값으로 고르고, 지방에 갈 계획이면 그 지역 커버리지 지도를 확인해요.</li>
+          <li>처음에는 약정 없는 선불 요금제로 시작하고, 살 곳과 일이 정해지면 바꿔요.</li>
+        </ol>
+        <h4>알아둘 규칙</h4>
+        <div class="fxs">
+          <details class="fx"><summary><span>선불 유심 개통</span><b>개통 전에 본인 확인 필수</b></summary><ul><li>통신사는 선불 휴대폰을 개통하기 전에 이름·주소·생년월일을 받고 신분증을 확인해야 해요.</li><li>매장에 갈 때는 여권을 챙기세요. 온라인 개통도 신분 확인 단계를 거쳐요.</li></ul><p class="fx-src"><a class="src" href="https://www.acma.gov.au/id-checks-prepaid-mobiles" target="_blank" rel="noopener">ACMA · ID checks for prepaid mobiles</a></p></details>
+          <details class="fx"><summary><span>000에 못 거는 휴대폰</span><b>개통이 거절될 수 있음</b></summary><ul><li>통신사는 000(긴급 전화)에 걸 수 없는 휴대폰에는 서비스를 줄 수 없어요.</li><li>새로 가입하면 통신사가 휴대폰을 확인하고, 해당하면 알려 줘요. 오래된 기종이라면 유심을 사기 전에 매장에서 물어보세요.</li></ul><p class="fx-src"><a class="src" href="https://www.acma.gov.au/ensuring-mobiles-can-reach-000-after-3g-shutdown" target="_blank" rel="noopener">ACMA · Mobiles and 000</a></p></details>
+          <details class="fx"><summary><span>사기 문자·전화 <span class="pill">실전 팁</span></span><b>문자 속 링크 대신 직접 확인</b></summary><ul><li>은행·통신사·정부 기관을 사칭하는 문자와 전화가 있어요. 문자 속 링크를 누르지 말고 공식 앱이나 직접 찾은 번호로 확인하세요.</li><li>은행은 비밀번호나 인증 코드를 묻지 않아요.</li></ul><p class="fx-src"><a class="src" href="https://www.scamwatch.gov.au/" target="_blank" rel="noopener">Scamwatch</a><a class="src" href="https://moneysmart.gov.au/banking/transaction-accounts-and-debit-cards" target="_blank" rel="noopener">Moneysmart</a></p></details>
+        </div>
+      </div>
+    </details>
+
+    <details class="gst card" id="g-lbank" data-hs="bank">
+      <summary><i class="gst-n">2</i><span class="gst-h"><b>은행 계좌</b><em>도착 1~3일</em></span><span class="gst-c"></span><span class="gst-s">급여와 렌트를 계좌로 주고받아 기록을 남겨요. 한국에서 미리 신청하고 도착해서 지점에서 여권으로 확인하면 빨라요.</span></summary>
+      <div class="gst-b">
+        <ul class="ck gst-ck"></ul>
+        <h4>이렇게 하세요 <span class="pill">실전 팁</span></h4>
+        <ol class="gdo">
+          <li><b>한국에서</b> 큰 은행(CommBank·NAB·Westpac·ANZ 등)의 '호주에 오기 전 계좌 열기'로 미리 신청할 수 있어요. 미리 신청할 수 있는 기간과 지점에서 확인해야 하는 기한은 은행마다 달라요.</li>
+          <li>도착하면 <b>여권</b>을 들고 지점에 가서 본인 확인을 마치고 카드를 받아요. 숙소 주소와 호주 휴대폰 번호도 적어야 하니 유심부터 개통하세요.</li>
+          <li>계좌가 열리면 <b>BSB</b>(지점 번호 6자리)와 계좌번호를 적어 두세요. 고용주에게는 급여 받을 계좌로, 집주인에게는 렌트 낼 때 알려 줘요.</li>
+          <li>TFN을 받으면 은행 앱에도 TFN을 등록해요.</li>
+          <li>한국에서 돈을 보낼 때는 송금 수수료와 적용 환율을 합쳐서 비교해요.</li>
+        </ol>
+        <p class="gst-p">은행별 안내: <a href="https://www.commbank.com.au/moving-to-australia/banking.html" target="_blank" rel="noopener">CommBank</a> · <a href="https://www.nab.com.au/personal/banking-in-australia" target="_blank" rel="noopener">NAB</a> · <a href="https://www.westpac.com.au/international-travel/new-to-australia/" target="_blank" rel="noopener">Westpac</a> (특정 은행을 추천하는 건 아니에요)</p>
+        <h4>알아둘 규칙</h4>
+        <div class="fxs">
+          <details class="fx"><summary><span>계좌 고르기</span><b>월 수수료·ATM 수수료 비교</b></summary><ul><li>입출금 계좌(Transaction account) 중에는 매달 계좌 유지 수수료를 받는 것도 있어요.</li><li>다른 은행 ATM을 쓰면 수수료가 붙을 수 있고, 잔액이 모자랄 때 수수료를 받는 계좌도 있어요.</li><li>자주 쓰는 방법(카드·ATM·지점)에 맞춰 수수료가 낮은 계좌를 고르세요.</li></ul><p class="fx-src"><a class="src" href="https://moneysmart.gov.au/banking/transaction-accounts-and-debit-cards" target="_blank" rel="noopener">Moneysmart · Transaction accounts</a></p></details>
+          <details class="fx"><summary><span>TFN과 이자</span><b>안 알리면 이자에서 최고 세율로 떼요</b></summary><ul><li>은행에 TFN이 없으면 이자에서 최고 세율로 세금을 떼요.</li><li>뗀 세금은 세금 신고 때 돌려받을 수 있지만, TFN을 알리면 처음부터 떼지 않아요.</li></ul><p class="fx-src"><a class="src" href="https://www.ato.gov.au/individuals-and-families/your-tax-return/instructions-to-complete-your-tax-return/mytax-instructions/2026/income/australian-income-or-losses-from-investments-or-property/interest" target="_blank" rel="noopener">ATO · Interest</a></p></details>
+        </div>
+      </div>
+    </details>
+
+    <details class="gst card" id="g-ldocs" data-hs="tfn super">
+      <summary><i class="gst-n">3</i><span class="gst-h"><b>일할 때 필요한 서류</b><em>첫 지원 전</em></span><span class="gst-c"></span><span class="gst-s">모든 일에 TFN·은행 계좌·슈퍼 계좌가 필요하고, 술·음식·아이·건설 일은 따로 받아야 하는 자격이 있어요.</span></summary>
+      <div class="gst-b">
+        <ul class="ck gst-ck"></ul>
+        <h4>모든 일에 필요해요</h4>
+        <div class="card tablecard"><table class="stack"><thead><tr><th>서류</th><th>받는 방법</th><th>비용·기간</th></tr></thead><tbody>
+          <tr><td data-l="서류"><b>여권·비자</b></td><td data-l="받는 방법">고용주는 VEVO로 일할 수 있는 비자인지 확인해요. 본인도 VEVO에서 비자 조건을 보고 결과를 고용주에게 보낼 수 있어요.</td><td data-l="비용·기간">무료 · 바로 <a href="https://immi.homeaffairs.gov.au/visas/already-have-a-visa/check-visa-details-and-conditions/check-conditions-online" target="_blank" rel="noopener">VEVO</a></td></tr>
+          <tr><td data-l="서류"><b>TFN (세금 번호)</b></td><td data-l="받는 방법">도착 후 ATO 웹사이트에서 온라인으로 신청하면 호주 주소로 우편이 와요. 일을 시작할 때 TFN 신고서에 적어 내요.</td><td data-l="비용·기간">무료 · 보통 28일 안 <a href="https://www.ato.gov.au/individuals-and-families/tax-file-number/apply-for-a-tfn/foreign-passport-holders-permanent-migrants-and-temporary-visitors-tfn-application" target="_blank" rel="noopener">ATO</a></td></tr>
+          <tr><td data-l="서류"><b>은행 계좌</b></td><td data-l="받는 방법">급여를 받을 BSB와 계좌번호. <a href="#guide/lbank">은행 계좌</a> 단계를 보세요.</td><td data-l="비용·기간">수수료 없는 계좌도 있어요</td></tr>
+          <tr><td data-l="서류"><b>슈퍼 계좌</b></td><td data-l="받는 방법">고용주가 급여와 별도로 12%를 넣는 퇴직연금 계좌예요. 일을 시작할 때 계좌 정보를 고용주에게 알려요.</td><td data-l="비용·기간"><a href="https://www.ato.gov.au/individuals-and-families/super-for-individuals-and-families/super/growing-and-keeping-track-of-your-super/super-from-your-employer" target="_blank" rel="noopener">ATO</a></td></tr>
+          <tr><td data-l="서류"><b>영문 이력서·추천인</b> <span class="pill">실전 팁</span></td><td data-l="받는 방법">이력서 1~2장과 연락 가능한 추천인(Referee) 2명. 한국 경력은 영문 경력증명서를 받아 두면 좋아요. <a href="#me">내 이력서</a>에 올리면 맞는 공고부터 보여 줘요.</td><td data-l="비용·기간">한국에서 준비</td></tr>
+        </tbody></table></div>
+        <h4>이런 일이면 따로 필요해요</h4>
+        <div class="card tablecard"><table class="stack"><thead><tr><th>자격·서류</th><th>필요한 일</th><th>받는 방법</th><th>비용·기간</th></tr></thead><tbody>
+          <tr><td data-l="자격·서류"><b>RSA</b></td><td data-l="필요한 일">술을 따르거나 주문·결제를 받는 일 (바·레스토랑·바틀숍)</td><td data-l="받는 방법">빅토리아에서 인정하는 RSA 과정을 들어요.</td><td data-l="비용·기간">처음 주류를 다룬 날부터 1개월 안 <a href="https://www.vic.gov.au/rsa-training" target="_blank" rel="noopener">vic.gov.au</a></td></tr>
+          <tr><td data-l="자격·서류"><b>식품 위생 교육 (DoFoodSafely)</b></td><td data-l="필요한 일">주방·카페 (법정 자격은 아니지만 이력서에 쓰기 좋아요)</td><td data-l="받는 방법">빅토리아 보건부의 온라인 과정. 7개 주제와 퀴즈를 마치면 수료증이 나와요.</td><td data-l="비용·기간">무료 · 약 1시간 <a href="https://dofoodsafely.health.vic.gov.au/" target="_blank" rel="noopener">DoFoodSafely</a></td></tr>
+          <tr><td data-l="자격·서류"><b>경찰 확인서 (National Police Certificate)</b></td><td data-l="필요한 일">고용주가 요구할 때 (간병·청소·보안 일에서 자주 요구해요)</td><td data-l="받는 방법">AFP 웹사이트에서 신분 서류를 올려 신청하면 디지털 증명서가 이메일로 와요.</td><td data-l="비용·기간">$57 (지문 확인이 없을 때) <a href="https://www.afp.gov.au/our-services/national-police-checks" target="_blank" rel="noopener">AFP</a></td></tr>
+          <tr><td data-l="자격·서류"><b>아동 관련 일 확인 (WWC Check)</b></td><td data-l="필요한 일">베이비시터·보육처럼 아이와 하는 유급 일</td><td data-l="받는 방법">온라인으로 신청하고 신분을 확인해요. 2026년 10월 19일부터 아동 안전 교육 수료가 필수예요. 일을 시작하기 전에 신청해야 해요.</td><td data-l="비용·기간">직원용 $139.20 (2026.7~2027.6) · 5년 유효 <a href="https://www.vic.gov.au/check-explained" target="_blank" rel="noopener">vic.gov.au</a></td></tr>
+          <tr><td data-l="자격·서류"><b>화이트카드 (건설 안전 교육)</b></td><td data-l="필요한 일">건설 현장</td><td data-l="받는 방법">WorkSafe 승인 교육기관에서 6시간 이상 대면 교육을 들어요. 온라인 과정은 인정되지 않아요. 카드는 우편으로 와요.</td><td data-l="비용·기간">교육기관마다 다름 · 카드는 최대 60일 <a href="https://www.worksafe.vic.gov.au/construction-induction-training-white-card" target="_blank" rel="noopener">WorkSafe</a></td></tr>
+          <tr><td data-l="자격·서류"><b>운전면허</b></td><td data-l="필요한 일">배달·운전이 필요한 일</td><td data-l="받는 방법">한국 면허와 영어 번역본 또는 국제운전면허증을 같이 가지고 다녀요. 국제운전면허증은 한국에서 받아 와요.</td><td data-l="비용·기간">빅토리아에 산 지 6개월까지 <a href="https://www.vicroads.vic.gov.au/licences/convert-your-licence/driving-with-your-overseas-licence" target="_blank" rel="noopener">VicRoads</a></td></tr>
+        </tbody></table></div>
+      </div>
+    </details>
+
+    <details class="gst card" id="g-lhdocs">
+      <summary><i class="gst-n">4</i><span class="gst-h"><b>집 구할 때 필요한 서류</b><em>집 보러 가기 전</em></span><span class="gst-c"></span><span class="gst-s">부동산·집주인은 정해진 렌트 신청서에 있는 것만 물을 수 있어요. 신분 서류 2개, 렌트를 낼 수 있다는 서류 2개까지예요.</span></summary>
+      <div class="gst-b">
+        <h4>렌트 신청서로 요구할 수 있는 것</h4>
+        <div class="fxs">
+          <details class="fx" open><summary><span>신분 서류</span><b>최대 2개</b></summary><ul><li>워홀러는 보통 '외국 여권과 호주 비자'를 내요.</li><li>그 밖에 운전면허, 현재 주소로 온 공과금 고지서나 정부 기관 편지 등이 목록에 있어요.</li></ul><p class="fx-src"><a class="src" href="https://www.consumer.vic.gov.au/housing/renting/starting-and-changing-rental-agreements/applying-signing-and-moving-in/applying-for-a-property" target="_blank" rel="noopener">CAV · Applying for a property</a></p></details>
+          <details class="fx" open><summary><span>렌트를 낼 수 있다는 서류</span><b>최대 2개</b></summary><ul><li>급여명세서, 거래 내역이 없는 은행 잔고 증명.</li><li>정기 소득이 없거나 캐주얼로 일하면 이전 직장 정보나 저축 증명 같은 다른 서류를 요구할 수 있어요.</li></ul><p class="fx-src"><a class="src" href="https://www.consumer.vic.gov.au/housing/renting/starting-and-changing-rental-agreements/applying-signing-and-moving-in/applying-for-a-property" target="_blank" rel="noopener">CAV · Applying for a property</a></p></details>
+          <details class="fx"><summary><span>거주 이력·추천인</span><b>연락처만</b></summary><ul><li>이전에 산 주소와 그때 집주인 연락처를 물을 수 있어요.</li><li>개인 추천인의 이름·전화·이메일·관계를 물을 수 있어요.</li><li>원하는 계약 기간과 입주 날짜를 적어요.</li></ul><p class="fx-src"><a class="src" href="https://www.consumer.vic.gov.au/housing/renting/starting-and-changing-rental-agreements/applying-signing-and-moving-in/applying-for-a-property" target="_blank" rel="noopener">CAV · Applying for a property</a></p></details>
+          <details class="fx"><summary><span>물을 수 없는 것</span><b>분쟁 이력·본드 이력·거래 내역</b></summary><ul><li>집주인과 분쟁하거나 소송한 적이 있는지, 본드 이력은 물을 수 없어요.</li><li>거래 내역이 보이는 통장을 요구할 수 없어요. 내야 한다면 개인 거래는 가려도 돼요.</li><li>신청비나 집을 보여 주는 비용도 받을 수 없어요.</li></ul><p class="fx-src"><a class="src" href="https://www.consumer.vic.gov.au/housing/renting/starting-and-changing-rental-agreements/applying-signing-and-moving-in/applying-for-a-property" target="_blank" rel="noopener">CAV · Applying for a property</a></p></details>
+        </div>
+        <h4>이렇게 준비하세요 <span class="pill">실전 팁</span></h4>
+        <ol class="gdo">
+          <li><b>한국에서</b> 영문 잔고증명서(거래 내역 없는 것), 영문 재직·경력증명서를 받아 PDF로 저장해요.</li>
+          <li>영어 자기소개 5~6줄을 써 두세요: 하는 일(또는 찾는 일), 머물 기간, 생활 패턴, 흡연·반려동물 여부.</li>
+          <li>일을 시작하면 첫 급여명세서를 바로 추가해요. 소득 서류로 가장 확실해요.</li>
+          <li>쉐어하우스 방(기존 세입자에게 빌리는 서블렛·하숙)은 보통 서류가 훨씬 간단해요. 대신 렌트·본드·노티스를 문자나 글로 받아 두세요. <a href="#guide/types">계약 형태</a></li>
+          <li>여권 사본은 신청서를 낼 때만 보내요. 집을 보기 전에 신분증 사진부터 달라고 하면 의심하세요.</li>
+        </ol>
+      </div>
+    </details>
+
+    <details class="gst card" id="g-lhealth" data-hs="pv_ins pa_gp">
+      <summary><i class="gst-n">5</i><span class="gst-h"><b>병원·약국</b><em>아프기 전에 미리</em></span><span class="gst-c"></span><span class="gst-s">메디케어가 없어서 진료비를 직접 내요. 어디로 가야 할지 순서를 알아 두면 돈과 시간을 아껴요.</span></summary>
+      <div class="gst-b">
+        <ul class="ck gst-ck"></ul>
+        <h4>어디로 가야 할까</h4>
+        <ol class="gdo">
+          <li><b>가벼운 증상</b>(감기·두통·작은 상처) → <b>약국</b>(Pharmacy·Chemist). 약사가 상담해 주고 처방전 없이 파는 약을 줘요.</li>
+          <li><b>병원에 가야 할지 모르겠으면</b> → <a href="tel:1300606024">Nurse-On-Call 1300 60 60 24</a>. 24시간 간호사가 상담하고, 심하면 000으로 연결해 줘요.</li>
+          <li><b>진료가 필요하면</b> → <b>GP</b>(동네 일반의). 예약하고 가요. 아래 '예약하는 법'을 보세요.</li>
+          <li><b>급하지만 응급은 아니면</b>(골절·삠·화상·감염·열) → <b>Urgent Care Clinic</b>. 메디케어 카드·예약·GP 의뢰서 없이 가고 무료예요. 빅토리아에 38곳이 있고 매일 이른 아침부터 늦게까지 열어요.</li>
+          <li><b>생명이 위급하면</b> → <a href="tel:000">000</a> 또는 공립 병원 응급실(Emergency Department).</li>
+        </ol>
+        <h4>GP 예약하는 법 <span class="pill">실전 팁</span></h4>
+        <ol class="gdo">
+          <li>지도에서 숙소 근처 'GP clinic'이나 'medical centre'를 찾고, 클리닉 웹사이트·전화·예약 앱(HotDoc·HealthEngine 등)으로 시간을 잡아요.</li>
+          <li>예약할 때 <b>"I don't have Medicare"</b>라고 말하고 진료비를 먼저 물어보세요. 메디케어 카드가 있어야 받는 무료 진료(Bulk billing)는 해당하지 않아요.</li>
+          <li>진료비는 그 자리에서 카드로 내고, 진료 내역이 적힌 영수증으로 보험사에 청구해요.</li>
+          <li>여권, 보험 증권 번호, 먹고 있는 약 이름을 챙겨 가요.</li>
+        </ol>
+        <h4>알아둘 규칙</h4>
+        <div class="fxs">
+          <details class="fx"><summary><span>메디케어 없는 병원비</span><b>공립 병원도 전액 본인 부담</b></summary><ul><li>한국은 상호 의료 협정(RHCA) 국가가 아니라서 메디케어를 받을 수 없어요. 공립 병원에서 치료받으면 비용을 전액 내요.</li><li>보험이 없으면 병원·구급차·의사 비용을 모두 내야 하고, 상황이 심각하면 아주 큰돈이 들 수 있어요.</li><li>해외 방문자 보험은 약값 보장이 적은 경우가 많고 대기 기간이 있을 수 있어요. 가입 전에 확인하세요.</li></ul><p class="fx-src"><a class="src" href="https://www.betterhealth.vic.gov.au/health/servicesandsupport/overseas-visitors-and-healthcare" target="_blank" rel="noopener">Better Health · Overseas visitors</a></p></details>
+          <details class="fx"><summary><span>Urgent Care Clinic</span><b>무료 · 메디케어·예약 필요 없음</b></summary><ul><li>급하지만 응급 대응까지는 필요 없는 상태(감염, 열, 베임, 화상, 골절, 삠)를 치료해요.</li><li>메디케어 카드, 예약, GP 의뢰서가 없어도 돼요.</li><li>빅토리아 38곳, 일주일 내내 이른 아침부터 늦게까지 열어요. 가까운 곳과 운영 시간은 Better Health에서 찾아요.</li></ul><p class="fx-src"><a class="src" href="https://www.health.vic.gov.au/urgent-care-clinics" target="_blank" rel="noopener">빅토리아 보건부 · Urgent Care Clinics</a><a class="src" href="https://www.betterhealth.vic.gov.au/urgent-care-clinics" target="_blank" rel="noopener">위치 찾기</a></p></details>
+          <details class="fx"><summary><span>약국·Nurse-On-Call</span><b>가벼운 증상은 여기부터</b></summary><ul><li>약사는 두통·기침·감기 같은 증상을 상담하고 처방전 없이 파는 약과 붕대 등을 줘요.</li><li>Nurse-On-Call(1300 60 60 24)은 24시간 간호사 상담이에요. 통화료만 내요.</li><li>밤이나 주말에 여는 클리닉은 가기 전에 전화로 예약 가능 여부, 대기 시간, 진료비를 물어보세요.</li></ul><p class="fx-src"><a class="src" href="https://www.betterhealth.vic.gov.au/health/servicesandsupport/after-hours-healthcare-options" target="_blank" rel="noopener">Better Health · After-hours care</a></p></details>
+          <details class="fx"><summary><span>구급차</span><b>회원이 아니면 청구서가 와요</b></summary><ul><li>000으로 부른 구급차는 Ambulance Victoria 회원이 아니면 비용을 청구해요.</li><li>회원 가입은 빅토리아에 사는 사람 등 자격 조건이 있으니 AV에 확인하고, 보험이 구급차 비용을 보장하는지도 확인하세요.</li><li>회원이라고 구급차가 먼저 오지는 않아요.</li></ul><p class="fx-src"><a class="src" href="https://www.ambulance.vic.gov.au/membership" target="_blank" rel="noopener">Ambulance Victoria · Membership</a></p></details>
+          <details class="fx"><summary><span>통역</span><b>공립 병원은 무료</b></summary><ul><li>빅토리아 공립 병원은 통역을 무료로 제공해요. 직접 만나서, 전화로, 화상으로 할 수 있어요.</li><li>의사·간호사·접수처에 "Korean interpreter, please"라고 요청하세요.</li><li>가족이나 친구에게 통역을 맡기지 않는 게 원칙이에요.</li></ul><p class="fx-src"><a class="src" href="https://www.betterhealth.vic.gov.au/health/servicesandsupport/cultural-and-linguistic-diversity-and-hospital" target="_blank" rel="noopener">Better Health · Interpreters</a></p></details>
+          <details class="fx"><summary><span>한국에서 약 가져오기</span><b>3개월치까지 · 영문 처방전</b></summary><ul><li>처방약은 3개월치까지 가져올 수 있어요.</li><li>약 이름과 하루 사용량, 본인이 쓸 약이라는 내용이 적힌 영문 처방전이나 의사 소견서를 같이 가져와요.</li><li>원래 포장 그대로, 들고 타는 짐에 넣어요. 코데인이 든 약도 처방전이나 소견서가 있어야 해요.</li></ul><p class="fx-src"><a class="src" href="https://www.tga.gov.au/resources/consumer-information-and-resources/travelling-medicines-and-medical-devices/entering-australia" target="_blank" rel="noopener">TGA · Entering Australia</a></p></details>
+          <details class="fx"><summary><span>마음이 힘들 때</span><b>Lifeline 13 11 14 · 24시간</b></summary><ul><li>전화 13 11 14, 문자 0477 13 11 14, 웹사이트 채팅 모두 24시간이에요.</li><li>목숨이 위험하면 000에 전화해요.</li></ul><p class="fx-src"><a class="src" href="https://www.lifeline.org.au/131114" target="_blank" rel="noopener">Lifeline</a></p></details>
+        </div>
+      </div>
+    </details>
+
+    <details class="gst card" id="g-lsos" data-hs="pa_sos pa_transit">
+      <summary><i class="gst-n">6</i><span class="gst-h"><b>긴급 연락처·교통</b><em>도착하면 저장</em></span><span class="gst-c"></span><span class="gst-s">휴대폰에 번호를 저장해 두고, 교통은 카드나 휴대폰을 찍고 타요.</span></summary>
+      <div class="gst-b">
+        <ul class="ck gst-ck"></ul>
+        <div class="ghelp-g lsos">
+          <a href="tel:000"><b>000 응급</b><span>경찰·소방·구급차. 휴대폰에서는 112도 같은 곳으로 연결돼요</span></a>
+          <a href="tel:131444"><b>131 444 경찰 비긴급</b><span>이미 일어난 범죄 신고처럼 급하지 않은 일. 24시간</span></a>
+          <a href="tel:1300606024"><b>1300 60 60 24 Nurse-On-Call</b><span>24시간 간호사 건강 상담</span></a>
+          <a href="tel:131114"><b>13 11 14 Lifeline</b><span>24시간 위기 상담. 문자 0477 13 11 14</span></a>
+          <a href="tel:+82232100404"><b>+82-2-3210-0404 영사콜센터</b><span>여권 분실 같은 일. 24시간, 유료 국제전화</span></a>
+          <a href="tel:131394"><b>13 13 94 Fair Work</b><span>임금·근무 조건 상담. 통역은 TIS 13 14 50</span></a>
+        </div>
+        <p class="fx-src gst-src"><a class="src" href="https://www.infrastructure.gov.au/media-communications/phone/triple-zero" target="_blank" rel="noopener">Triple Zero</a><a class="src" href="https://www.police.vic.gov.au/contact" target="_blank" rel="noopener">Victoria Police</a><a class="src" href="https://www.0404.go.kr/" target="_blank" rel="noopener">영사콜센터</a></p>
+        <h4>교통</h4>
+        <div class="fxs">
+          <details class="fx"><summary><span>타는 법</span><b>카드·휴대폰을 찍고 타기</b></summary><ul><li>기차·트램·버스에서 Mastercard·Visa 카드, 휴대폰, 스마트워치를 찍어 탈 수 있어요. 내릴 때도 같은 것으로 찍어요.</li><li>myki 카드도 쓸 수 있어요.</li><li>외국 카드가 되는지는 공식 안내에 나와 있지 않으니, 호주 은행 카드를 받기 전에는 myki를 준비하세요. <span class="pill">실전 팁</span></li></ul><p class="fx-src"><a class="src" href="https://transport.vic.gov.au/tickets-and-payments/contactless" target="_blank" rel="noopener">Transport Victoria</a></p></details>
+        </div>
+      </div>
+    </details>
+    </div>
+
+    <h3 class="h" id="g-lwords">모르는 말 풀이</h3>
+    <div class="card gwords"><dl>
+      <div><dt>GP<small>General Practitioner</small></dt><dd>동네 일반의. 아프면 먼저 가는 곳이에요.</dd></div>
+      <div><dt>메디케어<small>Medicare</small></dt><dd>호주 공공 의료보험. 한국 워홀러는 받을 수 없어요.</dd></div>
+      <div><dt>벌크빌링<small>Bulk billing</small></dt><dd>메디케어 카드가 있으면 진료비를 따로 내지 않는 방식.</dd></div>
+      <div><dt>Urgent Care Clinic</dt><dd>급하지만 응급은 아닌 상태를 무료로 치료하는 빅토리아 클리닉.</dd></div>
+      <div><dt>파머시·케미스트<small>Pharmacy · Chemist</small></dt><dd>약국. 약사가 가벼운 증상을 상담해 줘요.</dd></div>
+      <div><dt>선불 유심<small>Prepaid SIM</small></dt><dd>먼저 돈을 내고 쓰는 약정 없는 요금제 유심.</dd></div>
+      <div><dt>eSIM</dt><dd>휴대폰에 내장된 디지털 유심. 매장에 가지 않고 개통할 수 있어요.</dd></div>
+      <div><dt>BSB</dt><dd>은행 지점 번호 6자리. 계좌번호와 같이 알려 줘야 돈을 받을 수 있어요.</dd></div>
+      <div><dt>VEVO</dt><dd>비자 조건을 온라인으로 확인하는 내무부 시스템.</dd></div>
+      <div><dt>추천인<small>Referee</small></dt><dd>나에 대해 말해 줄 수 있는 사람(전 직장 상사, 전 집주인 등).</dd></div>
+      <div><dt>WWC Check</dt><dd>아이와 관련된 일을 하려면 받아야 하는 빅토리아 확인 절차.</dd></div>
+      <div><dt>화이트카드<small>White Card</small></dt><dd>건설 현장에서 일하려면 받아야 하는 안전 교육 카드.</dd></div>
+      <div><dt>프리 트램존<small>Free Tram Zone</small></dt><dd>시티 중심에서 트램을 무료로 탈 수 있는 구간. 방 광고에 자주 나와요.</dd></div>
+    </dl></div>
+    </section>
+
     <div class="card instcard"><img src="icons/icon-192.png" alt="" width="40" height="40"><div><b>휴대폰·PC에 앱으로 받기</b><span>아이폰·안드로이드·PC 모두 받을 수 있어요. 지금 기기에 맞는 방법을 보여 드려요.</span></div><button class="btn sm" type="button" id="instOpen">앱 다운로드</button></div>
   </div>
 </main>
@@ -450,6 +642,7 @@
 <nav class="bnav" aria-label="화면">
   <a href="#jobs" data-v="map"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 20l-6-2V4l6 2 6-2 6 2v14l-6-2-6 2zM9 6v14M15 4v14"/></svg>지도</a>
   <a href="#prep" data-v="prep"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v4H9z"/><path d="M9 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-3"/><path d="m9 14 2 2 4-4"/></svg>준비</a>
+  <a href="#plan" data-v="plan"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h3v3H8z"/></svg>2주 플랜</a>
   <a href="#me" data-v="me"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>내 이력서</a>
   <a href="#guide" data-v="guide"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>가이드</a>
   <a href="#sources" data-v="sources"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>출처</a>
