@@ -13,8 +13,8 @@ const FLAGL={
  cash:['현금 지급 언급','캐쉬·캐시·현금·cash pay','현금으로 받더라도 고용주는 급여일 후 1영업일 안에 급여명세서를 줘야 합니다. 세금·슈퍼가 처리되는지 확인하세요.',FW_SLIP],
  abn:['ABN 계약 언급','ABN','직원(캐주얼·파트타임) 고용이 아니라 계약자 조건일 수 있습니다. 면접 때 고용 형태를 확인하세요.',''],
  commission:['커미션 언급','커미션·commission','기본 시급이 따로 있는지 확인하세요.',''],
- unpaid:['무급 언급','무급·unpaid','무급 트라이얼은 기술을 보여주는 데 필요한 만큼(한 시간~한 시프트), 직접 감독 아래에서만 허용됩니다. 그 이상은 최저시급 이상을 받아야 합니다.',FW_TRIAL],
- trial:['트라이얼 있음','트라이얼·trial shift','트라이얼이 한 시프트를 넘거나 실제 영업 업무라면 유급이어야 합니다.',FW_TRIAL]};
+ unpaid:['무급 언급','무급·unpaid','무급 트라이얼은 직접 감독 아래 기술을 보여주는 데 필요한 시간만 허용됩니다(일에 따라 한 시간~한 시프트 정도). 그보다 길거나 실제 업무를 하면 최저시급 이상을 받아야 합니다.',FW_TRIAL],
+ trial:['트라이얼 있음','트라이얼·trial shift','트라이얼이 기술을 보여주는 데 필요한 시간보다 길거나, 감독 없이 실제 영업 업무를 하면 유급이어야 합니다.',FW_TRIAL]};
 const HTAGL={bills:'빌 포함',nobills:'빌 별도',female:'여성',male:'남성',any:'성별 무관',couple:'커플 가능',furnished:'가구',ensuite:'개인 욕실',short:'단기',parking:'주차',tram:'트램',train:'기차역',gym:'헬스·수영장'};
 const SCAMW='https://www.scamwatch.gov.au/about-us/news-and-alerts/fake-rental-properties-and-shared-accommodation-listings';
 const HFLAGL={
