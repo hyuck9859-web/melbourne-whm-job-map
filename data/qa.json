@@ -1,18 +1,17 @@
 {
- "checkedAt": "2026-12-30T20:12:47Z",
- "homes": 590,
- "jobs": 668,
+ "checkedAt": "2026-12-31T19:59:01Z",
+ "homes": 308,
+ "jobs": 679,
  "ok": true,
  "severe": [],
  "warn": [
   {
-   "check": "price_odd",
-   "count": 2,
+   "check": "stale_source",
+   "count": 1,
    "ids": [
-    "ff:1743097",
-    "ff:1741623"
+    "jobs:crown"
    ],
-   "label": "주 금액이 이상함: 80달러 미만 또는 1500달러 초과 (앱에 \"금액 표기 확인 필요\" 표시)"
+   "label": "출처 수집이 36시간 넘게 안 됨 또는 실패"
   }
  ]
 }
